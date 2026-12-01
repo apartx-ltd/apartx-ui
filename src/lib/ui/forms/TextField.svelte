@@ -25,6 +25,10 @@
   // `id` wins.
   const fallbackId = $props.id();
   const inputId = $derived(id ?? fallbackId);
+  // The error text gets an id so the input can point at it (aria-describedby):
+  // screen readers then read the error with the field. Consumer aria-* in
+  // restProps still win.
+  const errorId = $derived(`${inputId}-error`);
 
   function handleInput(e) {
     value = e.target.value;
@@ -82,6 +86,8 @@
       oninput={handleInput}
       onfocus={handleFocus}
       onblur={handleBlur}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={error ? errorId : undefined}
       {...restProps}
     />
 
@@ -91,6 +97,6 @@
   </div>
 
   {#if error}
-    <span class="text-label-sm text-error">{error}</span>
+    <span id={errorId} class="text-label-sm text-error">{error}</span>
   {/if}
 </div>
