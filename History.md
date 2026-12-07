@@ -18,6 +18,16 @@
 
 **Консьюмерам:** бамп указателя; ничего менять не нужно, пока `layout` не задан.
 
+### feat(display): `SplitButton` — кнопка с выбором действия
+
+* **Что.** Основная часть (`Button` с подписью выбранного значения) зовёт `onclick(event, value)`;
+  стрелка открывает меню значений, выбор меняет `value` и подпись и `onclick` не зовёт. Пропсы:
+  `options` (`{value, label}[]`, ≥ 2), `value` (bindable, по умолчанию первое), `variant`/`color`/
+  `size`/`loading`/`disabled` как у `Button`, `menuLabel` (aria-label стрелки). `data-testid` уходит
+  на основную часть (`<id>`, `data-value`), плюс `<id>-toggle` и `<id>-option-<value>`. Клики
+  не всплывают. Подпись основной части переносится, корень `max-w-full`.
+* Тест: `src/lib/ui/display/split-button.dom.test.ts`; пример — страница `/display`.
+
 ## 2026-12-01
 
 ### Версия 0.26.2
