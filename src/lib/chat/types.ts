@@ -126,6 +126,10 @@ export interface SlotSet {
   time?: any;
   footer?: any;
   media?: any;
+  /** Message row layout for this type. Absent = `'bubble'`. `'center'` renders only the `body` slot,
+   *  centred in the feed with no bubble, header, time or footer; the row opens no tap menu
+   *  (`menuOnClick` ignored; right-click still works). Removed messages keep the usual plaque. */
+  layout?: 'bubble' | 'center';
   /** Estimated rendered BUBBLE height (px) for this message type — app knowledge the kit can't
    *  derive (e.g. a booking card ≈ 140). Feeds cold-open positioning (see estimateMessageHeight);
    *  return undefined to fall back to the kit's built-in text/media heuristics. */

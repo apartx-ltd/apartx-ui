@@ -2,7 +2,7 @@
   import type { Message } from './types';
   import MessageRenderer from './MessageRenderer.svelte';
   import { groupStart, groupEnd, showDate, isFullBleedMedia } from './helpers';
-  import { resolveComponents } from './registry.svelte';
+  import { resolveComponents, getSlotContext } from './registry.svelte';
 
   let {
     message, prev = null, next = null, meUserId,
@@ -34,6 +34,14 @@
   // the time over the media when there's no caption). Audio/document and text keep the padded bubble.
   const slots = $derived(resolveComponents(message.type));
   const fullBleed = $derived(!removed && !isService && !!slots.media && isFullBleedMedia(message.type));
+
+  // Per-type `layout: 'center'`: the body alone, centred in the feed, no bubble/header/time/footer.
+  // Removed messages keep the regular «deleted» plaque. Body gets the same props MessageRenderer passes.
+  const centered = $derived(!removed && !isService && slots.layout === 'center');
+  const centerProps = $derived({
+    ...getSlotContext(), message, meUserId, me: mine, authorName, timeLabel,
+    isGroupStart, isGroupEnd, fullBleed: false,
+  });
 
   // Group-aware corner squaring: on the speaker's side (right for me, left for others) square the top
   // corner when this isn't the group's first message and the bottom corner when it isn't the last, so a
@@ -74,6 +82,17 @@
 
 {#if isService}
   <div class="my-1 text-center text-body-sm text-on-surface-variant">{serviceLabel || message.text || ''}</div>
+{:else if centered}
+<div
+  data-message-id={message._id} data-testid="chat-message" data-layout="center"
+  class="my-1 flex justify-center"
+  oncontextmenu={onContextMenu ? openMenu : undefined}
+>
+  {#if slots.body}
+    {@const Body = slots.body}
+    <div class="max-w-[90%]"><Body {...centerProps} /></div>
+  {/if}
+</div>
 {:else}
 <!-- Telegram-style menu target: the whole ROW is tappable (menuOnClick), so a tap on the small bubble
      OR in the empty gutter across from it opens the menu — "as if the message spanned full width". Media
