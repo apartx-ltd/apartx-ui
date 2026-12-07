@@ -19,3 +19,4 @@
   <SplitButton {options} bind:value {onclick} data-testid="sb" menuLabel="More" {...rest} />
 </div>
 <span data-testid="outer-value">{value}</span>
+<button type="button" data-testid="set-outer" onclick={() => (value = 'approve_remember')}>set</button>

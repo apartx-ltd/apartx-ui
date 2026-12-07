@@ -100,13 +100,20 @@ describe('SplitButton', () => {
     expect(onparentclick).not.toHaveBeenCalled();
   });
 
-  it('bind:value: смена родителем меняет подпись', async () => {
+  it('bind:value в обе стороны: родитель меняет подпись, выбор меняет значение родителя', async () => {
     setup({ value: 'approve' });
-    expect(byTestId('sb')!.dataset.value).toBe('approve');
-    unmount(comp);
-    document.body.innerHTML = '';
-    setup({ value: 'approve_remember' });
+    expect(byTestId('outer-value')!.textContent).toBe('approve');
+
+    byTestId('set-outer')!.click();
+    await settle();
     expect(byTestId('sb')!.textContent).toContain('Approve and remember');
-    expect(byTestId('outer-value')!.textContent).toBe('approve_remember');
+    expect(byTestId('sb')!.dataset.value).toBe('approve_remember');
+
+    byTestId('sb-toggle')!.click();
+    await settle();
+    byTestId('sb-option-approve')!.click();
+    await settle();
+    expect(byTestId('outer-value')!.textContent).toBe('approve');
+    expect(byTestId('sb')!.dataset.value).toBe('approve');
   });
 });
