@@ -34,4 +34,43 @@ describe('RadioGroup', () => {
     expect(await utilityApplies(a.querySelector('span')!, 'scale-100')).toBe(true);
     expect(await utilityApplies(b.querySelector('span')!, 'scale-100')).toBe(false);
   });
+
+  it('description рисуется под подписью, input ссылается на неё через aria-describedby', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    comp = mount(RadioGroup, {
+      target: host,
+      props: {
+        value: 'a',
+        options: [
+          { value: 'a', label: 'A', description: 'Описание A' },
+          { value: 'b', label: 'B' },
+        ],
+      },
+    });
+    flushSync();
+
+    const [a] = [...host.querySelectorAll('button')] as HTMLButtonElement[];
+    const id = a.getAttribute('aria-describedby');
+    expect(id).toBeTruthy();
+    const desc = host.ownerDocument.getElementById(id!);
+    expect(desc?.textContent).toContain('Описание A');
+    expect(desc?.closest('label')).toBe(a.closest('label'));
+  });
+
+  it('без description нет aria-describedby и лишнего элемента', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    comp = mount(RadioGroup, {
+      target: host,
+      props: { value: 'a', options: [{ value: 'a', label: 'A' }] },
+    });
+    flushSync();
+
+    const btn = host.querySelector('button')!;
+    expect(btn.hasAttribute('aria-describedby')).toBe(false);
+    const label = btn.closest('label')!;
+    expect(label.querySelectorAll('span').length).toBe(2); // точка + подпись
+    expect(label.children.length).toBe(2); // button + span подписи
+  });
 });

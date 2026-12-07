@@ -28,6 +28,10 @@
   не всплывают. Подпись основной части переносится, корень `max-w-full`.
 * Тест: `src/lib/ui/display/split-button.dom.test.ts`; пример — страница `/display`.
 
+### feat(forms): `RadioGroup` — описание у варианта
+
+* **Что.** Вариант принимает необязательное `description`: вторая строка (`text-body-sm text-on-surface-variant`) под подписью, `aria-describedby` у input ссылается на неё. Без `description` разметка прежняя. Тест: `radio-group.dom.test.ts`; пример — `/forms`.
+
 ## 2026-12-01
 
 ### Версия 0.26.2
