@@ -83,6 +83,7 @@
 {#if isService}
   <div class="my-1 text-center text-body-sm text-on-surface-variant">{serviceLabel || message.text || ''}</div>
 {:else if centered}
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   data-message-id={message._id} data-testid="chat-message" data-layout="center"
   class="my-1 flex justify-center"

@@ -12,7 +12,7 @@ let host: HTMLElement;
 const msg = (over: Partial<Msg> = {}): Msg =>
   ({ _id: 'm1', chatId: 'c', userId: 'u1', type: 'probe_center', createdAt: new Date('2026-12-07T10:00:00Z'), ...over }) as Msg;
 
-function render(props: Record<string, any>) {
+function render(props: { message: Msg } & Record<string, any>) {
   host = document.createElement('div');
   document.body.appendChild(host);
   app = mount(Message, { target: host, props });
