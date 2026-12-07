@@ -56,7 +56,7 @@
     class={cn('flex gap-2', orientation === 'horizontal' ? 'flex-row flex-wrap gap-4' : 'flex-col')}
     {...restProps}
   >
-    {#each options as opt (opt.value)}
+    {#each options as opt, i (opt.value)}
       <label
         class={cn(
           'inline-flex gap-2 cursor-pointer',
@@ -67,7 +67,7 @@
         <BitsRadioGroup.Item
           value={opt.value}
           disabled={opt.disabled}
-          aria-describedby={opt.description ? `${uid}-desc-${opt.value}` : undefined}
+          aria-describedby={opt.description ? `${uid}-desc-${i}` : undefined}
           class={cn(
             opt.description && 'mt-0.5',
             'group/radio-item relative w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors',
@@ -84,7 +84,7 @@
             {#if opt.label}
               <span class="text-body-md text-on-surface">{opt.label}</span>
             {/if}
-            <span id="{uid}-desc-{opt.value}" class="text-body-sm text-on-surface-variant">{opt.description}</span>
+            <span id="{uid}-desc-{i}" class="text-body-sm text-on-surface-variant">{opt.description}</span>
           </span>
         {:else if opt.label}
           <span class="text-body-md text-on-surface">{opt.label}</span>

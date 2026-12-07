@@ -58,6 +58,22 @@ describe('RadioGroup', () => {
     expect(desc?.closest('label')).toBe(a.closest('label'));
   });
 
+  it('value с пробелом: aria-describedby остаётся одним id и находит описание', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    comp = mount(RadioGroup, {
+      target: host,
+      props: { value: 'a b', options: [{ value: 'a b', label: 'AB', description: 'Описание AB' }] },
+    });
+    flushSync();
+
+    const btn = host.querySelector('button')!;
+    const id = btn.getAttribute('aria-describedby')!;
+    expect(id).toBeTruthy();
+    expect(/\s/.test(id)).toBe(false);
+    expect(document.getElementById(id)?.textContent).toContain('Описание AB');
+  });
+
   it('без description нет aria-describedby и лишнего элемента', () => {
     host = document.createElement('div');
     document.body.appendChild(host);
