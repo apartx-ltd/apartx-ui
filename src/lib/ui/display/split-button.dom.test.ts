@@ -30,9 +30,9 @@ afterEach(() => {
 describe('SplitButton', () => {
   it('основная часть — подпись первого значения, data-value', () => {
     setup();
-    expect(byTestId('sb')!.textContent).toContain('Approve');
-    expect(byTestId('sb')!.textContent).not.toContain('remember');
-    expect(byTestId('sb')!.dataset.value).toBe('approve');
+    expect(byTestId('sb')!.textContent).toContain('Save');
+    expect(byTestId('sb')!.textContent).not.toContain('close');
+    expect(byTestId('sb')!.dataset.value).toBe('save');
   });
 
   it('клик по основной части зовёт onclick со значением', () => {
@@ -40,7 +40,7 @@ describe('SplitButton', () => {
     setup({ onclick });
     byTestId('sb')!.click();
     expect(onclick).toHaveBeenCalledTimes(1);
-    expect(onclick.mock.calls[0][1]).toBe('approve');
+    expect(onclick.mock.calls[0][1]).toBe('save');
   });
 
   it('стрелка открывает меню, выбор меняет значение и подпись без onclick', async () => {
@@ -55,24 +55,24 @@ describe('SplitButton', () => {
     expect(byTestId('sb-toggle')!.getAttribute('aria-expanded')).toBe('true');
     expect(onclick).not.toHaveBeenCalled();
 
-    byTestId('sb-option-approve_remember')!.click();
+    byTestId('sb-option-save_and_close')!.click();
     await settle();
     expect(byTestId('sb-toggle')!.getAttribute('aria-expanded')).toBe('false');
-    expect(byTestId('sb')!.textContent).toContain('Approve and remember');
-    expect(byTestId('sb')!.dataset.value).toBe('approve_remember');
+    expect(byTestId('sb')!.textContent).toContain('Save and close');
+    expect(byTestId('sb')!.dataset.value).toBe('save_and_close');
     expect(onclick).not.toHaveBeenCalled();
 
     byTestId('sb')!.click();
     expect(onclick).toHaveBeenCalledTimes(1);
-    expect(onclick.mock.calls[0][1]).toBe('approve_remember');
+    expect(onclick.mock.calls[0][1]).toBe('save_and_close');
   });
 
   it('текущее значение в меню отмечено галочкой', async () => {
     setup();
     byTestId('sb-toggle')!.click();
     await settle();
-    expect(byTestId('sb-option-approve')!.querySelector('svg')).not.toBeNull();
-    expect(byTestId('sb-option-approve_remember')!.querySelector('svg')).toBeNull();
+    expect(byTestId('sb-option-save')!.querySelector('svg')).not.toBeNull();
+    expect(byTestId('sb-option-save_and_close')!.querySelector('svg')).toBeNull();
   });
 
   for (const flag of ['disabled', 'loading'] as const) {
@@ -95,25 +95,25 @@ describe('SplitButton', () => {
     byTestId('sb')!.click();
     byTestId('sb-toggle')!.click();
     await settle();
-    byTestId('sb-option-approve_remember')!.click();
+    byTestId('sb-option-save_and_close')!.click();
     await settle();
     expect(onparentclick).not.toHaveBeenCalled();
   });
 
   it('bind:value в обе стороны: родитель меняет подпись, выбор меняет значение родителя', async () => {
-    setup({ value: 'approve' });
-    expect(byTestId('outer-value')!.textContent).toBe('approve');
+    setup({ value: 'save' });
+    expect(byTestId('outer-value')!.textContent).toBe('save');
 
     byTestId('set-outer')!.click();
     await settle();
-    expect(byTestId('sb')!.textContent).toContain('Approve and remember');
-    expect(byTestId('sb')!.dataset.value).toBe('approve_remember');
+    expect(byTestId('sb')!.textContent).toContain('Save and close');
+    expect(byTestId('sb')!.dataset.value).toBe('save_and_close');
 
     byTestId('sb-toggle')!.click();
     await settle();
-    byTestId('sb-option-approve')!.click();
+    byTestId('sb-option-save')!.click();
     await settle();
-    expect(byTestId('outer-value')!.textContent).toBe('approve');
-    expect(byTestId('sb')!.dataset.value).toBe('approve');
+    expect(byTestId('outer-value')!.textContent).toBe('save');
+    expect(byTestId('sb')!.dataset.value).toBe('save');
   });
 });

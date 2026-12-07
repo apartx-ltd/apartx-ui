@@ -10,8 +10,8 @@
   }: { value?: string; onclick?: (e: MouseEvent, v: string) => void; onparentclick?: () => void; [k: string]: any } = $props();
 
   const options = [
-    { value: 'approve', label: 'Approve' },
-    { value: 'approve_remember', label: 'Approve and remember' },
+    { value: 'save', label: 'Save' },
+    { value: 'save_and_close', label: 'Save and close' },
   ];
 </script>
 
@@ -19,4 +19,4 @@
   <SplitButton {options} bind:value {onclick} data-testid="sb" menuLabel="More" {...rest} />
 </div>
 <span data-testid="outer-value">{value}</span>
-<button type="button" data-testid="set-outer" onclick={() => (value = 'approve_remember')}>set</button>
+<button type="button" data-testid="set-outer" onclick={() => (value = 'save_and_close')}>set</button>
