@@ -1,5 +1,37 @@
 # История изменений — apartx-ui
 
+## 2026-12-07
+
+### Версия 0.27.0
+
+### feat(chat): раскладка типа сообщения `layout: 'center'`
+
+* **Зачем.** Всё в ленте было пузырём слева или справа; строке-событию (не реплика участника) нужно
+  встать по центру без пузыря.
+* **Что.** Новое необязательное поле `SlotSet.layout?: 'bubble' | 'center'` (нет поля — `'bubble'`).
+  Для `'center'` строка `data-layout="center"` (`my-1 flex justify-center`) рисует только слот
+  `body` (те же пропсы и контекст слота, обёртка `max-w-[90%]`): без пузыря, шапки, времени и
+  подвала. Тап по строке меню не открывает (`menuOnClick` игнорируется), `oncontextmenu` работает как
+  у пузыря. `onRead` — как у обычного входящего. Удалённое сообщение — прежняя плашка, `type ===
+  'service'` без изменений.
+* Тест: `src/lib/chat/message-layout.dom.test.ts`.
+
+**Консьюмерам:** бамп указателя; ничего менять не нужно, пока `layout` не задан.
+
+### feat(display): `SplitButton` — кнопка с выбором действия
+
+* **Что.** Основная часть (`Button` с подписью выбранного значения) зовёт `onclick(event, value)`;
+  стрелка открывает меню значений, выбор меняет `value` и подпись и `onclick` не зовёт. Пропсы:
+  `options` (`{value, label}[]`, ≥ 2), `value` (bindable, по умолчанию первое), `variant`/`color`/
+  `size`/`loading`/`disabled` как у `Button`, `menuLabel` (aria-label стрелки). `data-testid` уходит
+  на основную часть (`<id>`, `data-value`), плюс `<id>-toggle` и `<id>-option-<value>`. Клики
+  не всплывают. Подпись основной части переносится, корень `max-w-full`.
+* Тест: `src/lib/ui/display/split-button.dom.test.ts`; пример — страница `/display`.
+
+### feat(forms): `RadioGroup` — описание у варианта
+
+* **Что.** Вариант принимает необязательное `description`: вторая строка (`text-body-sm text-on-surface-variant`) под подписью, `aria-describedby` у input ссылается на неё. Без `description` разметка прежняя. Тест: `radio-group.dom.test.ts`; пример — `/forms`.
+
 ## 2026-12-01
 
 ### Версия 0.26.2
