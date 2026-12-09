@@ -496,7 +496,7 @@ describe('widget blocks: upload, section', () => {
     expect(rows().length).toBe(0)
   })
 
-  it('while a file uploads model.busy is true; after it, false; unmounting mid-upload clears busy', async () => {
+  it('while a file uploads model.busy is true; after it, false', async () => {
     const d = deferred<any>()
     const upload = vi.fn().mockReturnValue(d.promise)
     const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
@@ -506,16 +506,69 @@ describe('widget blocks: upload, section', () => {
     d.resolve({ fileId: 'f1', name: 'a.png', status: 'uploaded' })
     await settle()
     expect(model.busy).toBe(false)
+  })
 
-    const late = deferred<any>()
-    upload.mockReturnValueOnce(late.promise)
-    pickFiles([mkFile('b.png')])
+  it('unmount mid-upload: busy stays, the result lands in the model, the remounted row shows it uploaded', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const handlers = { act: vi.fn(), upload }
+    const blocks = [uploadBlock()]
+    const model = render(blocks, { handlers })
+    pickFiles([mkFile('a.png')])
+    unmount(comp)
     expect(model.busy).toBe(true)
-    unmount(comp); comp = null
-    expect(model.busy).toBe(false)
-    late.resolve({ fileId: 'f2', name: 'b.png', status: 'uploaded' })
+    d.resolve({ fileId: 'f2', name: 'a.png', status: 'uploaded' })
     await Promise.resolve(); await Promise.resolve()
-    expect(model.input.docs).toEqual(['f1'])
+    expect(model.busy).toBe(false)
+    expect(model.input.docs).toEqual(['f2'])
+    comp = mount(Harness, { target, props: { blocks, model, handlers } as any })
+    flushSync()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f2')
+  })
+
+  it('upload inside a section survives collapse and expand; Remove drops the id', async () => {
+    const upload = vi.fn().mockResolvedValue({ fileId: 'f5', name: 'a.png', status: 'uploaded' })
+    const model = render([{ type: 'section', alt: 'S', title: 'T', blocks: [uploadBlock()] } as any], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    await settle()
+    expect(model.input.docs).toEqual(['f5'])
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(q('widget-section-body')).toBeNull()
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f5')
+    q('widget-upload-remove')!.click()
+    flushSync()
+    expect(model.input.docs).toEqual([])
+    expect(rows().length).toBe(0)
+  })
+
+  it('sync to a view where the block is readonly clears the upload state and busy', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    expect(model.busy).toBe(true)
+    const view = { ...(widgetFixtures.choice_chips as WidgetViewData), version: 99, blocks: [uploadBlock({ readonly: true })] }
+    model.sync(view as WidgetViewData)
+    flushSync()
+    expect(model.busy).toBe(false)
+  })
+
+  it('retry respects maxFiles', async () => {
+    const upload = vi.fn().mockRejectedValueOnce(new Error('x')).mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ maxFiles: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    await settle()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    pickFiles([mkFile('b.png')])
+    expect(upload).toHaveBeenCalledTimes(2)
+    q('widget-upload-retry')!.click()
+    flushSync()
+    expect(upload).toHaveBeenCalledTimes(2)
   })
 
   it('readonly: no add and no remove buttons, the view files are shown; the same without an upload handler', () => {

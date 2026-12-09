@@ -19,6 +19,8 @@ export interface WidgetModel {
   readonly expanded: Record<string, boolean>
   setBusy(blockKey: string, value: boolean): void
   setExpanded(index: number, value: boolean): void
+  /** Per-block scratch state that survives unmounting of the block: the same reactive object for the same key; dropped on sync when the block is gone or readonly. */
+  local<T extends object>(blockKey: string, init: () => T): T
   /** For `fields` — the whole object of field values. */
   setValue(blockKey: string, value: unknown): void
   press(action: WidgetAction, option?: string): Promise<void>
@@ -64,6 +66,7 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
   let failed = $state(false)
   let uploading = $state.raw<Record<string, boolean>>({})
   let expanded = $state.raw<Record<string, boolean>>({})
+  const locals = new Map<string, object>()
 
   let lastPress: Press | null = null
   let changeTimer: ReturnType<typeof setTimeout> | null = null
@@ -85,6 +88,11 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     draft = Object.fromEntries(Object.entries(draft).filter(([k]) => keep.has(k)))
     errors = {}
     view = next
+    for (const key of [...locals.keys()]) {
+      if (keep.has(key)) continue
+      locals.delete(key)
+      if (uploading[key]) uploading = { ...uploading, [key]: false }
+    }
   }
 
   // `sent` — the input of a change: on ok only the draft entries it carried are cleared, typing since then stays.
@@ -149,6 +157,13 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     get expanded() { return expanded },
     setBusy(blockKey, value) {
       uploading = { ...uploading, [blockKey]: value }
+    },
+    local<T extends object>(blockKey: string, init: () => T): T {
+      const existing = locals.get(blockKey)
+      if (existing) return existing as T
+      const fresh = $state(init())
+      locals.set(blockKey, fresh)
+      return fresh
     },
     setExpanded(index, value) {
       expanded = { ...expanded, [String(index)]: value }

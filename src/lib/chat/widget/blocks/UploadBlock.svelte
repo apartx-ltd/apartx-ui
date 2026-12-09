@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte'
   import Fa from 'svelte-fa'
   import { faFile, faXmark } from '@fortawesome/free-solid-svg-icons'
   import Button from '../../../ui/display/Button.svelte'
@@ -27,27 +26,50 @@
     file?: File
     retryable: boolean
   }
+  type Scratch = { rows: Row[], removed: string[], seq: number }
+
+  // The rows live in the model, so uploads outlive this component (collapsed section, recycled feed row).
+  const key = block.key
+  const scratch = $derived(model?.local<Scratch>(key, () => ({ rows: [], removed: [], seq: 0 })))
+  const local = $derived(scratch?.rows ?? [])
 
   let input = $state<HTMLInputElement>()
-  let local = $state<Row[]>([])
-  let removed = $state<string[]>([])
-  let seq = 0
-  let destroyed = false
 
   const locked = $derived(!model || !!block.readonly || !upload)
   const ids = $derived<string[]>(model ? ((model.input[block.key] as string[] | undefined) ?? []) : (block.files ?? []).filter((f) => (f.status ?? 'uploaded') === 'uploaded').map((f) => f.fileId))
   const viewFiles = $derived(
-    (block.files ?? []).filter((f) => !removed.includes(f.fileId) && !local.some((r) => r.fileId === f.fileId) && ((f.status ?? 'uploaded') !== 'uploaded' || ids.includes(f.fileId)))
+    (block.files ?? []).filter((f) => !scratch?.removed.includes(f.fileId) && !local.some((r) => r.fileId === f.fileId) && ((f.status ?? 'uploaded') !== 'uploaded' || ids.includes(f.fileId)))
   )
   const counted = $derived(viewFiles.filter((f) => f.status !== 'failed').length + local.filter((r) => r.status !== 'failed').length)
   const error = $derived(model?.errors[block.key])
 
-  const syncBusy = () => model?.setBusy(block.key, local.some((r) => r.status === 'uploading'))
+  // The shape both the view's files and the local rows are drawn in.
+  const items = $derived([
+    ...viewFiles.map((f) => ({
+      id: f.fileId,
+      fileId: f.fileId as string | undefined,
+      name: f.name,
+      sizeBytes: f.sizeBytes,
+      status: f.status ?? 'uploaded',
+      progress: f.progress ?? 0,
+      error: f.error ?? strings.upload_failed,
+      retryable: false,
+      row: undefined as Row | undefined
+    })),
+    ...local.map((r) => ({
+      id: `l${r.localId}`,
+      fileId: r.fileId,
+      name: r.name,
+      sizeBytes: r.sizeBytes as number | undefined,
+      status: r.status,
+      progress: r.progress,
+      error: strings.upload_failed,
+      retryable: r.retryable,
+      row: r as Row | undefined
+    }))
+  ])
 
-  onDestroy(() => {
-    destroyed = true
-    model?.setBusy(block.key, false)
-  })
+  const syncBusy = () => model?.setBusy(key, (scratch?.rows ?? []).some((r) => r.status === 'uploading'))
 
   const accepted = (file: File) => {
     const accept = block.accept ?? []
@@ -63,41 +85,35 @@
 
   const run = async (row: Row) => {
     const file = row.file
-    if (!file || !upload) return
+    if (!file || !upload || !model) return
     row.status = 'uploading'
     row.progress = 0
     syncBusy()
     try {
-      const result = await upload(file, (fraction) => { if (!destroyed) row.progress = fraction })
-      if (destroyed) return
+      const result = await upload(file, (fraction) => { row.progress = fraction })
       row.status = 'uploaded'
       row.fileId = result.fileId
       row.name = result.name || row.name
       row.progress = 1
-      const current = (model?.input[block.key] as string[] | undefined) ?? []
-      model?.setValue(block.key, current.includes(result.fileId) ? current : [...current, result.fileId])
+      const current = (model.input[key] as string[] | undefined) ?? []
+      model.setValue(key, current.includes(result.fileId) ? current : [...current, result.fileId])
     } catch {
-      if (destroyed) return
       row.status = 'failed'
     }
     syncBusy()
   }
 
+  const full = () => block.maxFiles !== undefined && counted >= block.maxFiles
+
   const onChange = () => {
+    if (!scratch) return
     const files = Array.from(input?.files ?? [])
     try { if (input) input.value = '' } catch { /* jsdom may refuse */ }
     for (const file of files) {
       const tooBig = block.maxMb !== undefined && file.size > block.maxMb * 1024 * 1024
-      const tooMany = block.maxFiles !== undefined && counted >= block.maxFiles
-      const row: Row = { localId: seq++, name: file.name, sizeBytes: file.size, status: 'uploading', progress: 0, file, retryable: true }
-      local.push(row)
-      const placed = local[local.length - 1]
-      if (tooBig || tooMany || !accepted(file)) {
-        placed.status = 'failed'
-        placed.retryable = false
-        continue
-      }
-      void run(placed)
+      const blocked = tooBig || full() || !accepted(file)
+      scratch.rows.push({ localId: scratch.seq++, name: file.name, sizeBytes: file.size, status: blocked ? 'failed' : 'uploading', progress: 0, file, retryable: !blocked })
+      if (!blocked) void run(scratch.rows[scratch.rows.length - 1])
     }
     syncBusy()
   }
@@ -107,20 +123,17 @@
     input?.click()
   }
 
-  const removeView = (event: MouseEvent, fileId: string) => {
+  const remove = (event: MouseEvent, item: (typeof items)[number]) => {
     event.stopPropagation()
-    removed = [...removed, fileId]
-    model?.setValue(block.key, ids.filter((id) => id !== fileId))
-  }
-
-  const removeLocal = (event: MouseEvent, row: Row) => {
-    event.stopPropagation()
-    if (row.fileId) model?.setValue(block.key, ids.filter((id) => id !== row.fileId))
-    local = local.filter((r) => r.localId !== row.localId)
+    if (!scratch) return
+    if (item.fileId) model?.setValue(key, ids.filter((id) => id !== item.fileId))
+    if (item.row) scratch.rows = scratch.rows.filter((r) => r.localId !== item.row!.localId)
+    else scratch.removed = [...scratch.removed, item.id]
   }
 
   const retry = (event: MouseEvent, row: Row) => {
     event.stopPropagation()
+    if (full()) return
     void run(row)
   }
 </script>
@@ -144,45 +157,28 @@
   {#each block.hints ?? [] as hint}
     <p data-testid="widget-upload-hint" class="break-words text-label-md text-on-surface-variant">{hint}</p>
   {/each}
-  {#if viewFiles.length || local.length}
+  {#if items.length}
     <ul class="flex min-w-0 flex-col gap-2">
-      {#each viewFiles as file (file.fileId)}
-        {@const status = file.status ?? 'uploaded'}
-        <li data-testid="widget-upload-file" data-file-id={file.fileId} data-status={status} class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-variant text-on-surface-variant"><Fa icon={faFile} /></span>
-          <div class="min-w-0 flex-1">
-            <div class="truncate min-w-0 text-body-md">{file.name}</div>
-            <div class="text-label-sm text-on-surface-variant">{#if file.sizeBytes !== undefined}{formatBytes(file.sizeBytes, locale)}{/if}</div>
-            {#if status === 'uploading'}<Progress value={(file.progress ?? 0) * 100} />{/if}
-            {#if status === 'failed'}<div class="break-words text-label-md text-error">{file.error ?? strings.upload_failed}</div>{/if}
-          </div>
-          {#if !locked}
-            <Button variant="text" size="sm" aria-label={strings.remove_file} data-testid="widget-upload-remove" onclick={(e: MouseEvent) => removeView(e, file.fileId)}>
-              <Fa icon={faXmark} /> {strings.remove_file}
-            </Button>
-          {/if}
-        </li>
-      {/each}
-      {#each local as row (row.localId)}
+      {#each items as item (item.id)}
         <li
           data-testid="widget-upload-file"
-          data-file-id={row.fileId}
-          data-local={row.fileId ? undefined : ''}
-          data-status={row.status}
+          data-file-id={item.fileId}
+          data-local={item.row && !item.fileId ? '' : undefined}
+          data-status={item.status}
           class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1"
         >
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-variant text-on-surface-variant"><Fa icon={faFile} /></span>
           <div class="min-w-0 flex-1">
-            <div class="truncate min-w-0 text-body-md">{row.name}</div>
-            <div class="text-label-sm text-on-surface-variant">{formatBytes(row.sizeBytes, locale)}</div>
-            {#if row.status === 'uploading'}<Progress value={row.progress * 100} />{/if}
-            {#if row.status === 'failed'}<div class="break-words text-label-md text-error">{strings.upload_failed}</div>{/if}
+            <div class="truncate min-w-0 text-body-md">{item.name}</div>
+            <div class="text-label-sm text-on-surface-variant">{#if item.sizeBytes !== undefined}{formatBytes(item.sizeBytes, locale)}{/if}</div>
+            {#if item.status === 'uploading'}<Progress value={item.progress * 100} />{/if}
+            {#if item.status === 'failed'}<div class="break-words text-label-md text-error">{item.error}</div>{/if}
           </div>
-          {#if row.status === 'failed' && row.retryable}
-            <Button variant="text" size="sm" data-testid="widget-upload-retry" onclick={(e: MouseEvent) => retry(e, row)}>{strings.retry}</Button>
+          {#if !locked && item.status === 'failed' && item.retryable && item.row}
+            <Button variant="text" size="sm" data-testid="widget-upload-retry" onclick={(e: MouseEvent) => retry(e, item.row!)}>{strings.retry}</Button>
           {/if}
-          {#if row.status !== 'uploading'}
-            <Button variant="text" size="sm" aria-label={strings.remove_file} data-testid="widget-upload-remove" onclick={(e: MouseEvent) => removeLocal(e, row)}>
+          {#if !locked && item.status !== 'uploading'}
+            <Button variant="text" size="sm" aria-label={strings.remove_file} data-testid="widget-upload-remove" onclick={(e: MouseEvent) => remove(e, item)}>
               <Fa icon={faXmark} /> {strings.remove_file}
             </Button>
           {/if}
