@@ -26,10 +26,12 @@ export function formatDate(value: string, opts: { locale: string, tz?: string })
   }
 }
 
-export function formatValue(value: WidgetValue, locale: string): string {
-  if (typeof value === 'string') return value
-  if ('money' in value) return formatMoney(value.money, locale)
-  return formatDate(value.date, { locale, tz: value.tz })
+export function formatValue(value: WidgetValue | null | undefined, locale: string): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value !== 'object') return String(value)
+  if ('money' in value && value.money) return formatMoney(value.money, locale)
+  if ('date' in value && typeof value.date === 'string') return formatDate(value.date, { locale, tz: value.tz })
+  return ''
 }
 
 export function formatBytes(bytes: number, locale: string): string {

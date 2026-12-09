@@ -82,7 +82,7 @@
       variant === 'carousel' && 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2'
     )}
   >
-    {#each block.options as option (option.id)}
+    {#each block.options as option, i (i)}
       {#if variant === 'chips'}
         <Chip
           selected={isSelected(option)}

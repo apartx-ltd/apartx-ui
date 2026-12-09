@@ -17,7 +17,9 @@ const defaults = {
   collapse: 'Hide',
   next_page: 'Next',
   pinned_title: 'Waiting for you',
-  from_agent: 'From the assistant'
+  from_agent: 'From the assistant',
+  pages: '{{count}} pages',
+  pinned_more: '{{count}} more'
 } as const
 
 export type WidgetStringKey = keyof typeof defaults
@@ -31,6 +33,11 @@ export function widgetStrings(): WidgetStrings {
   return out
 }
 
+/** A kit string with its `{{count}}` filled in. */
+export function withCount(template: string, count: number): string {
+  return template.replace('{{count}}', String(count))
+}
+
 export function showMore(strings: WidgetStrings, count: number): string {
-  return strings.show_more.replace('{{count}}', String(count))
+  return withCount(strings.show_more, count)
 }

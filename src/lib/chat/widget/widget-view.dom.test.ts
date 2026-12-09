@@ -505,3 +505,121 @@ describe('widget view', () => {
     expect(actions().map((a) => a.getAttribute('data-action-id'))).toEqual(['confirm', 'decline', 'later'])
   })
 })
+
+describe('widget view: robustness and compatibility', () => {
+  it('mounted without handlers, unmounted, remounted with act: a press reaches the new act', async () => {
+    render(fx('state_active'))
+    expect(action('confirm')!.disabled).toBe(true)
+    unmount(comp); comp = null; target.remove()
+    const act = vi.fn(async () => ({ status: 'ok' as const, view: bump(fx('state_active'), { state: 'done' }) }))
+    render(fx('state_active'), { handlers: { act } })
+    expect(action('confirm')!.disabled).toBe(false)
+    action('confirm')!.click()
+    await settle()
+    expect(act).toHaveBeenCalledTimes(1)
+  })
+
+  it('link action: only http(s)/mailto/tel are rendered, with rel noopener noreferrer', () => {
+    const view = fx('navigation')
+    view.actions = [
+      { id: 'ok', label: 'Ok', style: 'secondary', kind: 'link', url: 'https://example.com/x' },
+      { id: 'js', label: 'Js', style: 'secondary', kind: 'link', url: 'javascript:alert(1)' },
+      { id: 'js2', label: 'Js2', style: 'secondary', kind: 'link', url: ' JaVaScript:alert(1)' },
+      { id: 'rel', label: 'Rel', style: 'secondary', kind: 'link', url: '/relative' }
+    ]
+    render(view)
+    expect(actions().map((a) => a.getAttribute('data-action-id'))).toEqual(['ok'])
+    const link = action('ok')!
+    expect(link.getAttribute('href')).toBe('https://example.com/x')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('a disabled link action has no href (not keyboard-activatable)', () => {
+    const view = fx('navigation')
+    view.actions = [{ id: 'off', label: 'Off', style: 'secondary', kind: 'link', url: 'https://example.com/x', disabled: true }]
+    render(view)
+    const el = action('off')!
+    expect(el.hasAttribute('href')).toBe(false)
+    expect(el.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('processing: the body also gets pointer-events-none (inert is newer than the compat target)', () => {
+    render(fx('state_processing'), { handlers: { act: vi.fn() } })
+    const body = q('widget-body')!
+    expect(body.classList.contains('pointer-events-none')).toBe(true)
+    expect(body.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('line without header: the pill shows the first block alt, not an empty title', () => {
+    const view = fx('line')
+    view.header = undefined
+    view.blocks = [{ type: 'text', alt: 'Block alt', text: 'Body' }]
+    render(view)
+    expect(q('widget-line-toggle')!.textContent).toContain('Block alt')
+  })
+
+  it('duplicate server ids in keyed lists do not throw', () => {
+    const view = fx('text')
+    view.blocks = [
+      { type: 'text', alt: 'a', key: 'dup', text: 'One' },
+      { type: 'text', alt: 'b', key: 'dup', text: 'Two' },
+      { type: 'metrics', alt: 'm', metrics: [{ key: 'k', label: 'A', value: '1' }, { key: 'k', label: 'B', value: '2' }] },
+      { type: 'files', alt: 'f', files: [{ fileId: 'f', name: 'a.pdf' }, { fileId: 'f', name: 'b.pdf' }] },
+      { type: 'table', alt: 't', columns: [{ key: 'c', label: 'C1' }, { key: 'c', label: 'C2' }], rows: [{ c: 'x' }] },
+      { type: 'choice', alt: 'c', key: 'pick', options: [{ id: 'o', label: 'O1' }, { id: 'o', label: 'O2' }] },
+      { type: 'fields', alt: 'fl', key: 'form', fields: [{ key: 'n', type: 'text', label: 'N1' }, { key: 'n', type: 'text', label: 'N2' }] }
+    ]
+    render(view)
+    expect(target.textContent).toContain('Two')
+    expect(target.textContent).toContain('b.pdf')
+    expect(target.textContent).toContain('O2')
+    expect(target.textContent).toContain('N2')
+    expect(target.querySelectorAll('[data-testid="widget-metric"]').length).toBe(2)
+  })
+
+  it('an unknown field type renders read-only (label and value), never as an input', () => {
+    const view = fx('text')
+    view.blocks = [{ type: 'fields', alt: 'Form', key: 'form', fields: [
+      { key: 'a', type: 'text', label: 'A' },
+      { key: 'level', type: 'slider' as any, label: 'Level', value: '5' }
+    ] }]
+    view.actions = [{ id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }]
+    render(view, { handlers: { act: vi.fn() } })
+    const row = target.querySelector('[data-testid="widget-field"][data-field-key="level"]') as HTMLElement
+    expect(row.getAttribute('data-control')).toBe('readonly')
+    expect(row.textContent).toContain('Level')
+    expect(row.textContent).toContain('5')
+    expect(row.querySelector('input, textarea, [role="switch"], [role="radio"], button')).toBeNull()
+    expect(action('confirm')).not.toBeNull()
+    expect(q('widget-update-app')).toBeNull()
+  })
+
+  it('schema 2 with an unknown field type: submit hidden, "update the app" shown', () => {
+    const view = fx('text')
+    view.schema = 2
+    view.blocks = [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'level', type: 'slider' as any, label: 'Level' }] }]
+    view.actions = [{ id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }]
+    render(view, { handlers: { act: vi.fn() } })
+    expect(action('confirm')).toBeNull()
+    expect(q('widget-update-app')).not.toBeNull()
+  })
+
+  it('timer: an unparseable `until` is no timer — nothing shown, submit stays enabled', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const view = fx('timer')
+    view.timer = { until: 'not a date', label: 'Time left' }
+    render(view, { handlers: { act: vi.fn() } })
+    expect(q('widget-timer')).toBeNull()
+    expect(action('confirm')!.disabled).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('timer: no pending timers after unmount', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date('2030-01-01T00:00:00.000Z'))
+    render(fx('timer'), { handlers: { act: vi.fn() } })
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    unmount(comp); comp = null
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})

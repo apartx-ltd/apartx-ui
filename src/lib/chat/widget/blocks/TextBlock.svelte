@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
   import Callout from '../../../ui/display/Callout.svelte'
   import { cn } from '../../../ui/utils/cn'
   import type { TextBlock } from '../types'
@@ -7,7 +8,8 @@
 </script>
 
 {#if block.tone === 'warning'}
-  <Callout tone="secondary" data-testid="widget-block-text" data-key={block.key} class="min-w-0 break-words">
+  <!-- Callout has no warning tone: the icon is what reads as a warning. -->
+  <Callout tone="secondary" icon={faTriangleExclamation} data-testid="widget-block-text" data-key={block.key} class="min-w-0 break-words">
     {block.text}
   </Callout>
 {:else}

@@ -7,7 +7,7 @@
   import { untrack } from 'svelte'
   import { cn } from '../../../ui/utils/cn'
   import { formatMoney } from '../format'
-  import type { WidgetModel } from '../model.svelte'
+  import { KNOWN_FIELD_TYPES, type WidgetModel } from '../model.svelte'
   import type { FieldsBlock, WidgetField } from '../types'
 
   let { block, locale = 'en', model = undefined }: {
@@ -75,6 +75,8 @@
   })
 
   const control = (field: WidgetField) => {
+    // A field type from a newer schema: shown, never edited (the model keeps it out of the input too).
+    if (!KNOWN_FIELD_TYPES.includes(field.type)) return 'readonly'
     if (field.type === 'toggle') return 'switch'
     if (field.type === 'dateRange') return 'daterange'
     if (field.type === 'select') return (field.options?.length ?? 0) <= 3 ? 'radio' : 'select'
@@ -119,7 +121,8 @@
 </script>
 
 <div bind:this={root} data-testid="widget-block-fields" data-key={block.key} class="flex min-w-0 flex-col gap-3">
-  {#each block.fields as field (field.key)}
+  <!-- Keyed by position: keys come from the server and a duplicate must not throw. -->
+  {#each block.fields as field, i (i)}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div
       data-testid="widget-field"
@@ -134,8 +137,8 @@
     >
       <div class="flex min-w-0 items-baseline justify-between gap-3">
         <svelte:element
-          this={grouped(field) || field.type === 'toggle' || control(field) === 'radio' ? 'span' : 'label'}
-          for={grouped(field) || field.type === 'toggle' || control(field) === 'radio' ? undefined : idOf(field)}
+          this={grouped(field) || field.type === 'toggle' || ['radio', 'readonly'].includes(control(field)) ? 'span' : 'label'}
+          for={grouped(field) || field.type === 'toggle' || ['radio', 'readonly'].includes(control(field)) ? undefined : idOf(field)}
           id="{idOf(field)}-label"
           class={cn('min-w-0 break-words text-label-md', errorOf(field) ? 'text-error' : 'text-on-surface-variant')}
         >
@@ -144,7 +147,11 @@
         {#if field.price}<span class="shrink-0 text-label-md text-on-surface">{formatMoney(field.price, locale)}</span>{/if}
       </div>
 
-      {#if field.type === 'textarea'}
+      {#if control(field) === 'readonly'}
+        <p data-testid="widget-field-value" class="min-w-0 break-words text-body-lg text-on-surface">
+          {['string', 'number', 'boolean'].includes(typeof field.value) ? String(field.value) : ''}
+        </p>
+      {:else if field.type === 'textarea'}
         <div class={boxClass(field)}>
           <textarea
             id={idOf(field)}

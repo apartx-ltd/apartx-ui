@@ -20,7 +20,9 @@
     frameless?: boolean
   } = $props()
 
-  // The getter reads the current `handlers` prop, so a host swapping handlers is picked up by the same model.
+  // The getter reads this view's current `handlers` prop. widgetModel() hands it to the shared model on every call,
+  // so the model of a messageId always asks the latest mounted view — a remount with handlers revives a model
+  // first made without them, and a host swapping the handlers object is picked up.
   const handlersNow = () => handlers
 
   let boundId = untrack(() => messageId)

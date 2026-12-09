@@ -20,7 +20,7 @@
     <table class="w-full text-body-md">
       <thead>
         <tr class="border-b border-outline-variant text-on-surface-variant">
-          {#each block.columns as column (column.key)}
+          {#each block.columns as column, c (c)}
             <th class={cn('whitespace-nowrap px-2 py-1 font-medium', align(column.align === 'end'))}>{column.label}</th>
           {/each}
         </tr>
@@ -28,9 +28,9 @@
       <tbody>
         {#each block.rows.slice(0, 8) as row, i (i)}
           <tr class="border-b border-outline-variant/50">
-            {#each block.columns as column (column.key)}
+            {#each block.columns as column, c (c)}
               <td class={cn('px-2 py-1 align-top', align(column.align === 'end'))}>
-                {row[column.key] === undefined ? '' : formatValue(row[column.key], locale)}
+                {formatValue(row?.[column.key], locale)}
               </td>
             {/each}
           </tr>

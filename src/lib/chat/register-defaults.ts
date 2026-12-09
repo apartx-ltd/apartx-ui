@@ -14,9 +14,16 @@ export function registerChatDefaults(): void {
     widget: {
       body: WidgetSlot,
       layout: (message: Message) => (message.meta?.widget?.view?.layout === 'line' ? 'center' : 'bubble'),
+      // Called by the list for every row: a malformed view gets no estimate instead of throwing.
       estimateHeight: (message: Message) => {
         const view = message.meta?.widget?.view;
-        return view ? estimateWidgetHeight(view) : undefined;
+        if (!view || typeof view !== 'object') return undefined;
+        try {
+          const h = estimateWidgetHeight(view);
+          return Number.isFinite(h) ? h : undefined;
+        } catch {
+          return undefined;
+        }
       },
     },
   });

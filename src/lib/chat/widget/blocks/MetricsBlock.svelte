@@ -18,7 +18,7 @@
 
 <div data-testid="widget-block-metrics" data-key={block.key} class="flex min-w-0 flex-col gap-3">
   <div class="grid grid-cols-2 gap-2">
-    {#each block.metrics.slice(0, 4) as metric (metric.key)}
+    {#each block.metrics.slice(0, 4) as metric, i (i)}
       <div data-testid="widget-metric" class="min-w-0 rounded-md bg-surface-variant/40 p-3">
         <div class="break-words text-label-sm text-on-surface-variant">{metric.label}</div>
         <div class="break-words text-title-md font-semibold">{metric.value}</div>

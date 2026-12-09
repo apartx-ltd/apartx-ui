@@ -3,6 +3,7 @@
   import SplitButton from '../../ui/display/SplitButton.svelte'
   import { cn } from '../../ui/utils/cn'
   import { widgetStrings, type WidgetStrings } from './strings'
+  import { safeHref } from './helpers'
   import type { WidgetModel } from './model.svelte'
   import type { WidgetAction } from './types'
 
@@ -47,10 +48,12 @@
 
 {#if ordered.length > 0}
   <div data-testid="widget-actions" class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-    {#each ordered as action (action.id)}
+    <!-- Keyed by position: ids come from the server and a duplicate must not throw. -->
+    {#each ordered as action, i (i)}
       {#if action.kind === 'link'}
+        <!-- A disabled link has no href, so it is neither clickable nor reachable by keyboard. -->
         <a
-          href={action.url}
+          href={action.disabled ? undefined : safeHref(action.url)}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="widget-action"

@@ -30,7 +30,8 @@
 </script>
 
 <div data-testid="widget-blocks" data-nested={nested ? '' : undefined} class="flex min-w-0 flex-col gap-3">
-  {#each blocks as block, i (block.key ?? i)}
+  <!-- Keyed by position: keys come from the server and a duplicate must not throw. -->
+  {#each blocks as block, i (i)}
     {#if block.type === 'text'}
       <TextBlock {block} />
     {:else if block.type === 'rows'}

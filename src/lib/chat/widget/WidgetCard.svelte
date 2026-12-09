@@ -9,6 +9,7 @@
   import BlockList from './BlockList.svelte'
   import WidgetActions from './WidgetActions.svelte'
   import { remaining, nextTick } from './timer'
+  import { safeHref, widgetTitle } from './helpers'
   import { widgetStrings, type WidgetStrings } from './strings'
   import type { WidgetModel } from './model.svelte'
   import type { WidgetAction, WidgetHandlers, WidgetTone } from './types'
@@ -43,28 +44,32 @@
     default: 'default', success: 'success', warning: 'warning', danger: 'error', neutral: 'outline', solid: 'secondary'
   }
 
+  // An unparseable `until` is no timer at all: neither shown nor locking submit.
+  const until = $derived(view.timer && !Number.isNaN(Date.parse(view.timer.until)) ? Date.parse(view.timer.until) : null)
   let now = $state(Date.now())
   $effect(() => {
-    const until = view.timer?.until
-    if (!until) return
+    if (until === null) return
+    const deadline = until
     let handle: ReturnType<typeof setTimeout> | undefined
+    // The tick keeps its own clock: the effect never reads the `now` it writes.
     const tick = () => {
-      now = Date.now()
-      const left = Date.parse(until) - now
+      const t = Date.now()
+      now = t
+      const left = deadline - t
       if (left > 0) handle = setTimeout(tick, nextTick(left))
     }
     tick()
     return () => clearTimeout(handle)
   })
-  const left = $derived(view.timer ? remaining(view.timer.until, now, locale) : null)
+  const left = $derived(view.timer && until !== null ? remaining(view.timer.until, now, locale) : null)
   // The kit never changes the state itself (final states come from the server), it only dims submit once the time is up.
-  const timedOut = $derived(!!view.timer && left === null)
+  const timedOut = $derived(until !== null && left === null)
 
   const visible = $derived(closed ? [] : view.actions.filter((a) => {
     if (a.kind === 'submit') return !model.outdated
     if (a.kind === 'open') return !!onOpen
     if (a.kind === 'route') return canRoute && !!a.route
-    return !!a.url
+    return !!safeHref(a.url)
   }))
   const locked = $derived(!canSubmit || view.state === 'processing' || timedOut)
 
@@ -89,7 +94,8 @@
 
 {#snippet body()}
   {#if view.blocks.length > 0}
-    <div data-testid="widget-body" inert={working} aria-disabled={working ? 'true' : undefined} class={cn('min-w-0', working && 'opacity-60')}>
+    <!-- `inert` needs Chrome 102; pointer-events-none keeps older WebViews from pressing through. -->
+    <div data-testid="widget-body" inert={working} aria-disabled={working ? 'true' : undefined} class={cn('min-w-0', working && 'pointer-events-none opacity-60')}>
       <BlockList blocks={view.blocks} {locale} {strings} {model} {onOpen} {upload} {messageId} />
     </div>
   {/if}
@@ -153,7 +159,7 @@
         onclick={toggleLine}
       >
         <span class="min-w-0 break-words">
-          {view.header?.title ?? ''}{#if view.header?.subtitle}<span class="opacity-75"> · {view.header.subtitle}</span>{/if}
+          {widgetTitle(view)}{#if view.header?.subtitle}<span class="opacity-75"> · {view.header.subtitle}</span>{/if}
         </span>
         <Fa icon={lineOpen ? faChevronUp : faChevronDown} class="shrink-0" />
       </button>
@@ -180,7 +186,7 @@
       <p data-testid="widget-provenance" class="text-label-sm text-on-surface-variant">{strings.from_agent}</p>
     {/if}
     {#if view.header}
-      <!-- header.icon is a free server string and the kit has no icon-name registry: no icon is drawn for it. -->
+      <!-- header.icon is not rendered yet: it is a free server string and the kit has no icon-name registry. -->
       <div data-testid="widget-header" class="flex min-w-0 items-start justify-between gap-3">
         <div class="flex min-w-0 flex-col gap-0.5">
           <h3 class="break-words text-title-md text-on-surface">{view.header.title}</h3>

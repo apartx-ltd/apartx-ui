@@ -169,3 +169,45 @@ describe('widget blocks: display', () => {
     expect(alt.getAttribute('data-key')).toBe('h')
   })
 })
+
+describe('widget blocks: safety and strings', () => {
+  it('files: page count reads "N pages"; a javascript: url gets no download link; a safe one has rel noopener noreferrer', () => {
+    render([{ type: 'files', alt: 'Files', files: [
+      { fileId: 'a', name: 'a.pdf', sizeBytes: 1000, pages: 3, url: 'https://example.com/a.pdf' },
+      { fileId: 'b', name: 'b.pdf', url: ' JaVaScript:alert(1)' },
+      { fileId: 'c', name: 'c.pdf', url: 'javascript:alert(1)' }
+    ] }])
+    const root = q('widget-block-files')!
+    expect(root.textContent).toContain('3 pages')
+    const links = qa('widget-file-download')
+    expect(links).toHaveLength(1)
+    expect(links[0].getAttribute('href')).toBe('https://example.com/a.pdf')
+    expect(links[0].getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('text warning: drawn with a warning icon', () => {
+    render([{ type: 'text', alt: 'w', text: 'Careful', tone: 'warning' }])
+    expect(q('widget-block-text')!.querySelector('svg')).not.toBeNull()
+  })
+
+  it('rows and table: a null value renders empty instead of throwing', () => {
+    render([
+      { type: 'rows', alt: 'r', rows: [{ label: 'Empty', value: null as any }] },
+      { type: 'table', alt: 't', columns: [{ key: 'a', label: 'A' }], rows: [{ a: null as any }] }
+    ])
+    expect(q('widget-block-rows')!.textContent).toContain('Empty')
+    expect(q('widget-block-table')).not.toBeNull()
+  })
+
+  it('code: unmounted while copying — no "Copied" timer is left behind', async () => {
+    let release!: () => void
+    vi.stubGlobal('navigator', { clipboard: { writeText: () => new Promise<void>((r) => { release = r }) } })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    render([{ type: 'code', alt: 'c', code: '123' }])
+    q('widget-code-copy')!.click()
+    unmount(comp); comp = null
+    release()
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})

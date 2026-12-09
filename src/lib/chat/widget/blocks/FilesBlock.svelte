@@ -2,14 +2,16 @@
   import Fa from 'svelte-fa'
   import { faFile } from '@fortawesome/free-solid-svg-icons'
   import { formatBytes } from '../format'
-  import { widgetStrings, type WidgetStrings } from '../strings'
+  import { widgetStrings, withCount, type WidgetStrings } from '../strings'
+  import { safeHref } from '../helpers'
   import type { FilesBlock } from '../types'
 
   let { block, locale = 'en', strings = widgetStrings() }: { block: FilesBlock, locale?: string, strings?: WidgetStrings } = $props()
 </script>
 
 <ul data-testid="widget-block-files" data-key={block.key} class="flex min-w-0 flex-col gap-2">
-  {#each block.files as file (file.fileId)}
+  {#each block.files as file, i (i)}
+    {@const href = safeHref(file.url)}
     <li class="flex min-w-0 items-center gap-3">
       {#if file.thumbUrl}
         <img src={file.thumbUrl} alt="" class="h-10 w-10 shrink-0 rounded-md object-cover" />
@@ -20,14 +22,14 @@
         <div class="break-words text-body-md">{file.name}</div>
         <div class="text-label-sm text-on-surface-variant">
           {#if file.sizeBytes !== undefined}{formatBytes(file.sizeBytes, locale)}{/if}
-          {#if file.pages !== undefined}<span>{file.sizeBytes !== undefined ? ' · ' : ''}{file.pages}</span>{/if}
+          {#if file.pages !== undefined}<span>{file.sizeBytes !== undefined ? ' · ' : ''}{withCount(strings.pages, file.pages)}</span>{/if}
         </div>
       </div>
-      {#if file.url}
+      {#if href}
         <a
-          href={file.url}
+          {href}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           data-testid="widget-file-download"
           class="shrink-0 text-label-lg text-primary"
           onclick={(event) => event.stopPropagation()}

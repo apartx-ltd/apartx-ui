@@ -34,7 +34,8 @@
       const reply = await handlers.detail!({ messageId, id, page: wanted })
       if (mine !== seq) return
       if (wanted === 0) title = reply.view.header?.title ?? ''
-      blocks = wanted === 0 ? reply.view.blocks : [...blocks, ...reply.view.blocks]
+      const got = Array.isArray(reply.view.blocks) ? reply.view.blocks : []
+      blocks = wanted === 0 ? got : [...blocks, ...got]
       nextPage = reply.nextPage
     } catch {
       if (mine !== seq) return

@@ -159,7 +159,7 @@
   {/each}
   {#if items.length}
     <ul class="flex min-w-0 flex-col gap-2">
-      {#each items as item (item.id)}
+      {#each items as item, i (i)}
         <li
           data-testid="widget-upload-file"
           data-file-id={item.fileId}

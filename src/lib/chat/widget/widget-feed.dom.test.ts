@@ -179,3 +179,24 @@ describe('widget in feed', () => {
     expect(card.classList.contains('p-4')).toBe(true)
   })
 })
+
+describe('widget in feed: malformed views', () => {
+  it('a view without blocks shows the fallback and does not throw', () => {
+    render(msg({ view: { ...fx('state_active'), blocks: undefined }, text: 'Mirror text' }))
+    expect(q('widget')).toBeNull()
+    expect(q('widget-fallback')!.textContent).toBe('Mirror text')
+  })
+
+  it('a block that throws while rendering: the boundary shows the fallback', () => {
+    render(msg({ view: { ...fx('state_active'), blocks: [null] } }))
+    expect(q('widget-fallback')!.textContent).toBe('Update the app to see this message')
+  })
+
+  it('estimateHeight on garbage returns undefined; missing arrays are tolerated', () => {
+    const estimate = resolveComponents('widget').estimateHeight!
+    expect(estimate(msg({ view: { layout: 'card', blocks: [null] } }))).toBeUndefined()
+    expect(estimate(msg({ view: 'garbage' }))).toBeUndefined()
+    expect(estimate(msg({ view: { layout: 'card' } }))).toBe(56)
+    expect(estimate(msg({ view: { layout: 'card', blocks: [{ type: 'rows' }, { type: 'section' }] } }))).toBe(56 + 0 + 40)
+  })
+})

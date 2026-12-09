@@ -1,34 +1,37 @@
 import type { UnknownBlock, WidgetBlock, WidgetViewData } from './types'
 
+const count = (list: unknown) => (Array.isArray(list) ? list.length : 0)
+
 /** Rough height of one block in px for the feed's cold-open estimate; an unknown block draws its alt like text. */
 function blockHeight(block: WidgetBlock | UnknownBlock): number {
   const b = block as WidgetBlock
   switch (b.type) {
     case 'text': return 40
-    case 'rows': return 28 * b.rows.length
-    case 'table': return 28 * b.rows.length
-    case 'steps': return 28 * b.steps.length
+    case 'rows': return 28 * count(b.rows)
+    case 'table': return 28 * count(b.rows)
+    case 'steps': return 28 * count(b.steps)
     case 'metrics': return 72
     // A list stacks its options; chips (the default) and a carousel take one row.
-    case 'choice': return b.variant === 'list' ? 44 * b.options.length : 48
-    case 'fields': return 64 * b.fields.length
+    case 'choice': return b.variant === 'list' ? 44 * count(b.options) : 48
+    case 'fields': return 64 * count(b.fields)
     case 'upload': return 96
-    case 'files': return 48 * b.files.length
+    case 'files': return 48 * count(b.files)
     case 'code': return 64
     case 'person': return 48
     case 'media': return 180
-    case 'section': return 40 + (b.collapsed ? 0 : b.blocks.reduce((sum, inner) => sum + blockHeight(inner), 0))
+    case 'section': return 40 + (b.collapsed || !Array.isArray(b.blocks) ? 0 : b.blocks.reduce((sum, inner) => sum + blockHeight(inner), 0))
     default: return 40
   }
 }
 
-/** Estimated rendered height of a widget view (px): a pure function of the view, used before the row is measured. */
+/** Estimated rendered height of a widget view (px): a pure function of the view, used before the row is measured.
+ *  Missing arrays count as empty; a block that is not an object throws (the feed's slot catches it). */
 export function estimateWidgetHeight(view: WidgetViewData): number {
   if (view.layout === 'line') return 32
   // The card frame and header allowance — counted for every card, with or without a header.
   let h = 56
-  for (const block of view.blocks) h += blockHeight(block)
-  if (view.actions.length > 0) h += 56
+  for (const block of Array.isArray(view.blocks) ? view.blocks : []) h += blockHeight(block)
+  if (count(view.actions) > 0) h += 56
   if (view.timer) h += 28
   if (view.result) h += 28
   return h

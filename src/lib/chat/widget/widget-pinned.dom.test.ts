@@ -61,7 +61,7 @@ describe('widget pinned', () => {
     ], onSelect)
     expect(all('widget-pinned-item')[0].getAttribute('data-message-id')).toBe('m1')
     const more = all('widget-pinned-more')[0]
-    expect(more.textContent?.trim()).toBe('+2')
+    expect(more.textContent).toContain('+2')
     more.click()
     await settle()
     const options = all('widget-pinned-option')
@@ -76,5 +76,43 @@ describe('widget pinned', () => {
     const view: WidgetViewData = { ...structuredClone(widgetFixtures.state_active), header: undefined, blocks: [{ type: 'text', alt: 'Block alt', text: 'x' }] }
     render([{ messageId: 'm1', view }])
     expect(all('widget-pinned-item')[0].textContent).toContain('Block alt')
+  })
+})
+
+describe('widget pinned: hint and counter', () => {
+  const withActions = (actions: WidgetViewData['actions']): WidgetViewData => ({ ...titled('Item A'), actions })
+  const hintText = () => all('widget-pinned-hint')[0]?.textContent?.trim()
+
+  it('hint: primary submit is preferred over the first submit', () => {
+    render([{ messageId: 'm1', view: withActions([
+      { id: 's', label: 'Secondary', style: 'secondary', kind: 'submit' },
+      { id: 'p', label: 'Primary', style: 'primary', kind: 'submit' }
+    ]) }])
+    expect(hintText()).toBe('Primary')
+  })
+
+  it('hint: a disabled submit is skipped; open/link actions are not hints', () => {
+    render([{ messageId: 'm1', view: withActions([
+      { id: 'p', label: 'Primary', style: 'primary', kind: 'submit', disabled: true },
+      { id: 'o', label: 'Open', style: 'primary', kind: 'open' },
+      { id: 's', label: 'Secondary', style: 'secondary', kind: 'submit' }
+    ]) }])
+    expect(hintText()).toBe('Secondary')
+  })
+
+  it('hint: no submit → no hint', () => {
+    render([{ messageId: 'm1', view: withActions([{ id: 'o', label: 'Open', style: 'primary', kind: 'open' }]) }])
+    expect(all('widget-pinned-hint')).toHaveLength(0)
+  })
+
+  it('the +N counter has screen-reader text "N more"', () => {
+    render([
+      { messageId: 'm1', view: titled('Item A') },
+      { messageId: 'm2', view: titled('Item B') },
+      { messageId: 'm3', view: titled('Item C') }
+    ])
+    const more = all('widget-pinned-more')[0]
+    expect(more.querySelector('.sr-only')!.textContent).toBe('2 more')
+    expect(more.querySelector('[aria-hidden="true"]')!.textContent).toBe('+2')
   })
 })
