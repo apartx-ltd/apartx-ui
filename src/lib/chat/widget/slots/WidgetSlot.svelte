@@ -18,16 +18,11 @@
 </script>
 
 {#if view}
-  <!-- In the bubble the card blends into it (no second frame): the card root drops its border, background and
-       padding; the bubble supplies them. A line view is centred by the row and keeps its own pill. The fixed width
-       keeps a card from jumping in width between versions; the bubble's max width still caps it. -->
-  <div
-    data-testid="widget-slot"
-    class={view.layout === 'line'
-      ? 'min-w-0'
-      : 'w-80 max-w-full min-w-0 *:data-[layout=card]:border-0 *:data-[layout=card]:bg-transparent *:data-[layout=card]:p-1'}
-  >
-    <WidgetView messageId={message._id} {view} {handlers} {locale} {strings} />
+  <!-- In the bubble the card is frameless (no second frame): the bubble supplies border-less background and padding.
+       A line view is centred by the row and keeps its own pill. The fixed width keeps a card from jumping in width
+       between versions; the bubble's max width still caps it. -->
+  <div data-testid="widget-slot" class={view.layout === 'line' ? 'min-w-0' : 'w-80 max-w-full min-w-0'}>
+    <WidgetView messageId={message._id} {view} {handlers} {locale} {strings} frameless />
   </div>
 {:else}
   <p data-testid="widget-fallback" class="break-words text-body-md">{message.meta?.widget?.text || strings.update_app}</p>

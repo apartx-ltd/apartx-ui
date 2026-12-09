@@ -15,7 +15,7 @@
 
   let {
     model, locale = 'en', strings = widgetStrings(), onAction, onOpen = undefined, canSubmit = true, canRoute = false,
-    upload = undefined, messageId = undefined
+    upload = undefined, messageId = undefined, frameless = false
   }: {
     model: WidgetModel
     locale?: string
@@ -28,6 +28,8 @@
     canRoute?: boolean
     upload?: WidgetHandlers['upload']
     messageId?: string
+    /** The card sits inside a frame of its own (a feed bubble): no border, background or outer padding. */
+    frameless?: boolean
   } = $props()
 
   const view = $derived(model.view)
@@ -170,8 +172,9 @@
     data-state={view.state}
     data-version={view.version}
     data-name={view.name}
+    data-frameless={frameless ? 'true' : undefined}
     aria-busy={model.pending !== null ? 'true' : undefined}
-    class="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-outline-variant bg-surface p-4 text-on-surface"
+    class={cn('flex w-full min-w-0 flex-col gap-3 text-on-surface', frameless ? 'p-1' : 'rounded-2xl border border-outline-variant bg-surface p-4')}
   >
     {#if view.provenance === 'agent'}
       <p data-testid="widget-provenance" class="text-label-sm text-on-surface-variant">{strings.from_agent}</p>

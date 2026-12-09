@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, unmount, flushSync } from 'svelte'
 import Harness from './widget-feed.harness.svelte'
+import WidgetView from './WidgetView.svelte'
 import { widgetFixtures } from './fixtures'
 import { resetWidgetModels } from './model.svelte'
 import { registerChatDefaults } from '../register-defaults'
@@ -154,5 +155,27 @@ describe('widget in feed', () => {
     const card = { ...fx('rows'), actions: fx('state_active').actions }
     expect(estimate(msg({ view: card }))).toBe(56 + 84 + 56)
     expect(estimate(msg({ text: 'Mirror text' }))).toBeUndefined()
+  })
+
+  it('in the bubble the card root is frameless: no border, background or outer padding of its own', () => {
+    render(msg({ view: fx('state_active') }))
+    const card = q('widget')!
+    expect(card.getAttribute('data-frameless')).toBe('true')
+    expect(card.classList.contains('border')).toBe(false)
+    expect(card.classList.contains('bg-surface')).toBe(false)
+    expect(card.classList.contains('p-4')).toBe(false)
+    expect(target.querySelector('[class*="data-[layout=card]"]')).toBeNull()
+  })
+
+  it('a standalone WidgetView keeps the card frame', () => {
+    target = document.createElement('div')
+    document.body.appendChild(target)
+    comp = mount(WidgetView, { target, props: { messageId: 'w2', view: fx('state_active') } })
+    flushSync()
+    const card = q('widget')!
+    expect(card.hasAttribute('data-frameless')).toBe(false)
+    expect(card.classList.contains('border')).toBe(true)
+    expect(card.classList.contains('bg-surface')).toBe(true)
+    expect(card.classList.contains('p-4')).toBe(true)
   })
 })

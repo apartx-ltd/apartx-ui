@@ -8,7 +8,7 @@
   import type { WidgetAction, WidgetHandlers, WidgetViewData } from './types'
 
   /** A widget message: independent of the feed, works on any page. */
-  let { messageId, view, handlers = undefined, locale = 'en', strings = widgetStrings(), onOpen = undefined }: {
+  let { messageId, view, handlers = undefined, locale = 'en', strings = widgetStrings(), onOpen = undefined, frameless = false }: {
     messageId: string
     view: WidgetViewData
     handlers?: WidgetHandlers
@@ -16,6 +16,8 @@
     strings?: WidgetStrings
     /** Opens the detail view of an `open` action or a table's "more" by its id. */
     onOpen?: (id: string) => void
+    /** A card inside a frame of its own (a feed bubble) drops its border, background and outer padding. */
+    frameless?: boolean
   } = $props()
 
   // The getter reads the current `handlers` prop, so a host swapping handlers is picked up by the same model.
@@ -85,6 +87,7 @@
   canRoute={!!handlers?.route}
   upload={handlers?.upload}
   {messageId}
+  {frameless}
 />
 
 {#if handlers?.detail && detailId}

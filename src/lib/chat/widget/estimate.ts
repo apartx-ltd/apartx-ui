@@ -9,6 +9,7 @@ function blockHeight(block: WidgetBlock | UnknownBlock): number {
     case 'table': return 28 * b.rows.length
     case 'steps': return 28 * b.steps.length
     case 'metrics': return 72
+    // A list stacks its options; chips (the default) and a carousel take one row.
     case 'choice': return b.variant === 'list' ? 44 * b.options.length : 48
     case 'fields': return 64 * b.fields.length
     case 'upload': return 96
@@ -24,6 +25,7 @@ function blockHeight(block: WidgetBlock | UnknownBlock): number {
 /** Estimated rendered height of a widget view (px): a pure function of the view, used before the row is measured. */
 export function estimateWidgetHeight(view: WidgetViewData): number {
   if (view.layout === 'line') return 32
+  // The card frame and header allowance — counted for every card, with or without a header.
   let h = 56
   for (const block of view.blocks) h += blockHeight(block)
   if (view.actions.length > 0) h += 56

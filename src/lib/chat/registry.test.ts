@@ -10,6 +10,7 @@ const A = { name: 'A' } as any, B = { name: 'B' } as any, DEF = { name: 'DEF' } 
 beforeEach(() => {
   setDefaultSlots({ body: DEF });
   setMessageRendererRegistry({});
+  setBuiltinSlots({});
 });
 
 describe('renderer registry', () => {
