@@ -16,7 +16,10 @@
   Состояния `active`/`processing`/`done`/`failed`/`expired`/`cancelled`; вид из будущей схемы с неизвестным
   блоком ввода прячет `submit` и просит обновить приложение, неизвестный блок показа — его `alt`.
   Набранное живёт в модели по `messageId` вне компонента и переживает размонтирование строки ленты
-  (`dropWidgetModel`). Деньги — в младших единицах, даты — ISO; формат по локали через `Intl`
+  (`dropWidgetModel`). Вид строится под зрителя при той же версии, поэтому при смене пользователя без
+  перезагрузки хост зовёт `resetWidgetModels()`: смонтированная карточка берёт свежую модель со следующим видом
+  своего сообщения. Неудачное нажатие (сеть) снимается поздним успехом: пришёл по живому обновлению вид новее
+  версии нажатия — строка «Не удалось отправить» и запомненный повтор сброшены. Деньги — в младших единицах, даты — ISO; формат по локали через `Intl`
   (`formatWidgetMoney`, `formatWidgetDate`, `formatWidgetValue`). Свои строки — `chatT('chat.widget.*')`
   (`widgetStrings`). Примеры всех блоков и состояний — `widgetFixtures`.
 * Исполняет всё хост через `WidgetHandlers`: `act` (ответ `ok`/`stale`/`invalid` с новым видом и ошибками
@@ -62,7 +65,7 @@
 * Тип `widget` встроен (`registerChatDefaults`). Запись `widget` в реестре хоста (`setMessageRendererRegistry`)
   заменяет встроенный набор целиком — со слотом, раскладкой и оценкой высоты.
 * Новые публичные экспорты `apartx-ui/chat`: `WidgetView`, `WidgetPinned`, `widgetFixtures`, `widgetStrings`,
-  `WidgetStrings`, `dropWidgetModel`, `estimateWidgetHeight`, `WIDGET_SCHEMA`, `formatWidgetMoney`,
+  `WidgetStrings`, `dropWidgetModel`, `resetWidgetModels` (звать при смене зрителя), `estimateWidgetHeight`, `WIDGET_SCHEMA`, `formatWidgetMoney`,
   `formatWidgetDate`, `formatWidgetValue` и типы вида (`WidgetViewData`, `WidgetHandlers`, `WidgetBlock`, …).
 * Новые ключи i18n хоста: `chat.widget.*` (английские значения по умолчанию в `widget/strings.ts`).
 * `compat:check` консьюмера остаётся чистым: код виджетов не использует API новее Chrome 80 вне полифилов.

@@ -459,6 +459,20 @@ describe('widget view', () => {
     expect(root().getAttribute('data-version')).toBe('2')
   })
 
+  it('after a model reset a mounted view takes the next view of the same version (the viewer changed)', () => {
+    const view = fx('state_active')
+    const c = render(view)
+    c.setView({ ...view, header: { title: 'Viewer B' } })
+    flushSync()
+    expect(q('widget-header')!.textContent).not.toContain('Viewer B')
+    resetWidgetModels()
+    flushSync()
+    c.setView({ ...view, header: { title: 'Viewer B' } })
+    flushSync()
+    expect(q('widget-header')!.textContent).toContain('Viewer B')
+    expect(root().getAttribute('data-version')).toBe('1')
+  })
+
   it('a changed messageId switches to that message\'s model', () => {
     const c = render(fx('state_active'))
     c.setMessageId('m2')

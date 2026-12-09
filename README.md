@@ -353,7 +353,10 @@ Its own few strings (`Copy`, `Try again`, …) go through `chatT('chat.widget.*'
 `frameless?` — `true` drops the card's own border, background and padding when it sits in a frame of its own, as
 the feed bubble does). The typed input lives in a model keyed by `messageId` outside the component, so it survives
 the feed row being unmounted; `dropWidgetModel(messageId)` forgets it. The model always uses the handlers of the
-latest mounted view of that message.
+latest mounted view of that message. Views are built per viewer at the same version and the model takes only a
+newer version, so **the host calls `resetWidgetModels()` when the viewer changes** (an account switch without a
+reload); a card mounted before the reset takes a fresh model with the next view of its message. A failed press
+(network) is cleared when a view newer than the pressed version arrives by a live update — the server did run it.
 
 Robustness: a malformed view does not break the feed — in the feed slot a view without `blocks` or one that throws
 while rendering shows the same fallback line as a message without a view, and `estimateHeight` returns `undefined`

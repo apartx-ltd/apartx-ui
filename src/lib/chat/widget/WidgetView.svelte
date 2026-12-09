@@ -3,7 +3,7 @@
   import { ConfirmDialog } from '../../ui/overlays/confirm.svelte'
   import WidgetCard from './WidgetCard.svelte'
   import WidgetDetail from './WidgetDetail.svelte'
-  import { widgetModel } from './model.svelte'
+  import { isLiveWidgetModel, widgetModel } from './model.svelte'
   import { widgetStrings, type WidgetStrings } from './strings'
   import type { WidgetAction, WidgetHandlers, WidgetViewData } from './types'
 
@@ -28,12 +28,13 @@
   let boundId = untrack(() => messageId)
   let model = $state.raw(untrack(() => widgetModel(messageId, view, handlersNow)))
 
-  // A newer `view` prop is synced into the model (older ones are ignored there); a new messageId switches models.
+  // A newer `view` prop is synced into the model (older ones are ignored there); a new messageId switches models,
+  // and so does a dropped model (resetWidgetModels on a viewer change): the fresh one starts from this view.
   $effect.pre(() => {
     const id = messageId
     const next = view
     untrack(() => {
-      if (id !== boundId) {
+      if (id !== boundId || !isLiveWidgetModel(id, model)) {
         boundId = id
         model = widgetModel(id, next, handlersNow)
         return

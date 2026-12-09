@@ -401,6 +401,32 @@ describe('widget model', () => {
     expect((act.mock.calls[0] as any)[0].input).toEqual({ form: { a: 'y' } })
   })
 
+  it('поздний успех после неудачного нажатия снимает строку повтора', async () => {
+    const act = vi.fn<WidgetHandlers['act']>()
+    act.mockRejectedValueOnce(new Error('offline'))
+    const m = widgetModel('m1', view(), () => ({ act }))
+    await m.press(submit)
+    expect(m.failed).toBe(true)
+    m.sync(view({ version: 1, blocks: [] }))
+    expect(m.failed).toBe(true)
+    m.sync(view({ version: 2, state: 'done', blocks: [], actions: [] }))
+    expect(m.view.state).toBe('done')
+    expect(m.failed).toBe(false)
+    await m.retry()
+    expect(act).toHaveBeenCalledTimes(1)
+  })
+
+  it('после сброса моделей вид той же версии принимается заново', () => {
+    const first = view({ blocks: [{ type: 'text', alt: 'Text', text: 'For viewer A' }] })
+    const m = widgetModel('m1', first, () => undefined)
+    const second = view({ blocks: [{ type: 'text', alt: 'Text', text: 'For viewer B' }] })
+    expect(widgetModel('m1', second, () => undefined).view).toBe(first)
+    resetWidgetModels()
+    const fresh = widgetModel('m1', second, () => undefined)
+    expect(fresh).not.toBe(m)
+    expect(fresh.view).toBe(second)
+  })
+
   it('вид без blocks и actions: модель нормализует их в пустые массивы и не падает', () => {
     const broken = { ...view(), blocks: undefined, actions: undefined } as unknown as WidgetViewData
     const m = widgetModel('m1', broken, () => undefined)

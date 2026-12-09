@@ -110,6 +110,11 @@ function create(messageId: string, initial: WidgetViewData, initialHandlers: () 
     const keep = editableKeys(next)
     draft = Object.fromEntries(Object.entries(draft).filter(([k]) => keep.has(k)))
     errors = {}
+    // The server did execute the failed press (a live update moved the card on): no retry line under its result.
+    if (failed && lastPress && next.version > lastPress.version) {
+      failed = false
+      lastPress = null
+    }
     view = next
     for (const key of [...locals.keys()]) {
       if (keep.has(key)) continue
@@ -236,12 +241,18 @@ export function widgetModel(messageId: string, view: WidgetViewData, handlers: (
   return entry.model
 }
 
+/** False once the model was dropped (reset or evicted): a mounted view then takes a fresh one with its next view. */
+export function isLiveWidgetModel(messageId: string, model: WidgetModel): boolean {
+  return models.get(messageId)?.model === model
+}
+
 export function dropWidgetModel(messageId: string): void {
   models.get(messageId)?.dispose()
   models.delete(messageId)
 }
 
-/** Drop every model — for tests. */
+/** Drop every model. Views are built per viewer at the same version, so the host calls this when the viewer
+ *  changes (account switch without a reload); mounted cards then take the next view of their message as is. */
 export function resetWidgetModels(): void {
   for (const id of [...models.keys()]) dropWidgetModel(id)
 }

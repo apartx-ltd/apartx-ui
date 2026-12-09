@@ -41,7 +41,7 @@ export {
 } from './widget/format';
 export { widgetFixtures } from './widget/fixtures';
 export { widgetStrings, type WidgetStrings } from './widget/strings';
-export { dropWidgetModel } from './widget/model.svelte';
+export { dropWidgetModel, resetWidgetModels } from './widget/model.svelte';
 export { estimateWidgetHeight } from './widget/estimate';
 export { default as WidgetView } from './widget/WidgetView.svelte';
 export { default as WidgetPinned } from './widget/WidgetPinned.svelte';
