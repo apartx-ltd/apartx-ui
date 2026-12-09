@@ -126,6 +126,8 @@
   let gestureWindow = false;
   let gestureTimer: ReturnType<typeof setTimeout> | null = null;
   let settling = false;
+  // A `stick: 'release'` scroll asked for between the first data and `beginSettle`; applied instead of settling.
+  let pendingRelease: { i: number; align?: 'start' | 'center' | 'end' } | null = null;
   let settleRaf = 0;
   let settleCap: ReturnType<typeof setTimeout> | null = null;
   let prevLen = 0;
@@ -150,20 +152,23 @@
   export function scrollToBottom() {
     if (list && rows.length) list.scrollToIndex(rows.length - 1, { align: 'end' });
   }
-  export function scrollToIndex(i: number, opts?: { align?: 'start' | 'center' | 'end' }) {
-    list?.scrollToIndex(i, opts);
-  }
   /**
-   * Scroll a row to `align` (default `'start'`) and STAY there: releases the bottom pin exactly like a
-   * user gesture does (and ends the settle phase), then positions through virtua's `scrollToIndex` only
-   * — never by writing `scrollTop`. Use it for "go to message"; `scrollToIndex` alone would be pulled
-   * back to the bottom by the next reflow while pinned.
+   * Scroll a row into place. `stick: 'keep'` (default) leaves the bottom pin as it is — while pinned, the
+   * next reflow pulls the list back to the bottom. `stick: 'release'` is for "go to message": it ends the
+   * settle phase and releases the pin exactly like a user gesture does, so the list STAYS at the row.
+   * Positions through virtua's `scrollToIndex` only — never by writing `scrollTop`.
+   * Returns `false` (nothing scrolled) when the list is not ready or `i` is out of range.
    */
-  export function scrollToIndexFree(i: number, opts?: { align?: 'start' | 'center' | 'end' }) {
-    if (!list || i < 0 || i >= rows.length) return;
+  export function scrollToIndex(i: number, opts?: { align?: 'start' | 'center' | 'end'; stick?: 'keep' | 'release' }): boolean {
+    if (!list || i < 0 || i >= rows.length) return false;
+    const { stick: stickMode = 'keep', ...virtualOpts } = opts ?? {};
+    if (stickMode === 'keep') { list.scrollToIndex(i, virtualOpts); return true; }
+    // Data is in but the first settle has not started yet: it would re-pin; take over instead.
+    if (!settling && !settled) { pendingRelease = { i, align: virtualOpts.align }; return true; }
     if (settling) finishSettle();
     setPinned(false);
-    list.scrollToIndex(i, { align: 'start', ...opts });
+    list.scrollToIndex(i, { align: 'start', ...virtualOpts });
+    return true;
   }
   export function stick() {
     setPinned(true);
@@ -297,6 +302,7 @@
       setSettled(false);
       cancelSettleWatch();
       setPinned(true);
+      pendingRelease = null;
       if (prevAway) { prevAway = false; onScrollAwayChange?.(false); }
       return;
     }
@@ -306,6 +312,14 @@
         // Restore paging prepends while hidden — re-assert so the anchor (once it loads) is
         // targeted before reveal. Post-settle prepends keep position via `shift` as before.
         if (settling) assertTarget();
+        return;
+      }
+      if (wasEmpty && pendingRelease) {
+        const { i, align = 'start' } = pendingRelease;
+        pendingRelease = null;
+        setSettled(true);
+        setPinned(false);
+        list?.scrollToIndex(i, { align });
         return;
       }
       if (wasEmpty) { beginSettle(); return; }

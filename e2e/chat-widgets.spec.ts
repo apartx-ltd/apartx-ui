@@ -147,8 +147,10 @@ test('закреплённые: тап по полосе прокручивае�
   await expect(feed.locator('[data-testid="chat-message"][data-message-id="wf-danger"]').getByTestId('widget-header')).toBeInViewport();
 
   // A message that is not in the list: the method says so and the feed stays put.
+  const before = await (await feedScroller(page)).evaluate((el: HTMLElement) => el.scrollTop);
   await page.getByTestId('gallery-scroll-missing').click();
   await expect(feed).toHaveAttribute('data-scroll-result', 'false');
+  expect(await (await feedScroller(page)).evaluate((el: HTMLElement) => el.scrollTop)).toBe(before);
 });
 
 /** Waits until running CSS transitions (the theme switch's colours) have finished; infinite spinners are not waited for. */

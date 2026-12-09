@@ -38,7 +38,7 @@
   («Pages: {{count}}» — без формы множественного числа), `chat.widget.pinned_more` («{{count}} more»).
 * **Прокрутка к сообщению.** `ChatMessageList.scrollToMessage(messageId, { align? })` (по умолчанию `align: 'start'`)
   возвращает `true`, если сообщение есть в сессии, и `false`, если нет. Лента не возвращается к низу: прилипание
-  снимается так же, как жест пользователя (`MessagesList.scrollToIndexFree`), прокрутка идёт только через
+  снимается так же, как жест пользователя (`MessagesList.scrollToIndex(i, { stick: 'release' })`), прокрутка идёт только через
   `scrollToIndex` виртуализатора. Демо-галерея зовёт этот метод вместо подделки события `wheel`.
 * **Совместимость.** Код виджетов укладывается в цель Chrome 80 и проходит `compat:check`: ключ нажатия — UUIDv4
   из `crypto.getRandomValues` (UUID-метода `crypto` на цели нет, в бане `compat/check.js`); тело карточки в работе
