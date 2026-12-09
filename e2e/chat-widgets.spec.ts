@@ -144,6 +144,38 @@ test('закреплённые: тап по полосе прокручивае�
   await expect(feed.locator('[data-testid="chat-message"][data-message-id="wf-danger"]').getByTestId('widget-header')).toBeInViewport();
 });
 
+/** Waits until running CSS transitions (the theme switch's colours) have finished; infinite spinners are not waited for. */
+async function settleAnimations(page: Page) {
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a instanceof CSSTransition)
+    .map((a) => a.finished.catch(() => undefined))));
+}
+
+/** Waits until every image of the page has loaded (or failed) and two frames have been painted. */
+async function settleImages(page: Page) {
+  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+/** Scrolls the feed until the row of `messageId` is mounted, then brings it to the top of the scroller. */
+async function scrollFeedTo(page: Page, messageId: string) {
+  const row = page.getByTestId('gallery-feed').locator(`[data-testid="chat-message"][data-message-id="${messageId}"]`);
+  const scroller = await feedScroller(page);
+  await expect(async () => {
+    if ((await row.count()) === 0) {
+      await scroller.evaluate((el: HTMLElement) => { el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 })); el.scrollTop -= 200; });
+    }
+    await expect(row).toHaveCount(1, { timeout: 300 });
+  }).toPass({ timeout: 10_000 });
+  await scroller.evaluate((el: HTMLElement, id: string) => {
+    const target = el.querySelector<HTMLElement>(`[data-message-id="${id}"]`)!;
+    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 }));
+    el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top;
+  }, messageId);
+  await expect(row.getByTestId('widget')).toBeInViewport();
+  return row;
+}
+
 /** Grows the viewport to the gallery's full height (the layout scrolls inside <main>, not the page). */
 async function fullShot(page: Page, width: number, name: string, target: Locator) {
   const height = await target.evaluate((el) => {
@@ -154,7 +186,7 @@ async function fullShot(page: Page, width: number, name: string, target: Locator
   await page.setViewportSize({ width, height: Math.min(height, 30_000) });
   // The feed re-settles after a resize (a spinner until its rows are measured).
   await expect(page.getByTestId('gallery-feed').locator('[data-testid="chat-message"]').first()).toBeVisible();
-  await page.waitForTimeout(800);
+  await settleImages(page);
   await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 }
 
@@ -181,8 +213,6 @@ async function expectNoHorizontalScroll(page: Page) {
           let clip: HTMLElement | null = el.parentElement;
           while (clip && clip !== w && !/(auto|scroll|hidden|clip)/.test(getComputedStyle(clip).overflowX)) clip = clip.parentElement;
           if (clip && clip !== w) continue;
-          // Known, left to the primitive's owner: DateRangePicker's row is ~2px wider than a 301px field at 375.
-          if (el.closest('[data-field-type="dateRange"]')) continue;
           const e = el.getBoundingClientRect();
           if (e.width && e.right > r.right + 1) out.push(`${w.dataset.name}: ${el.tagName}.${el.className.toString().slice(0, 50)} right ${Math.round(e.right)} > ${Math.round(r.right)}`);
         }
@@ -190,6 +220,25 @@ async function expectNoHorizontalScroll(page: Page) {
     }
     return out;
   });
+  expect(report).toEqual([]);
+}
+
+/** Every date range's calendar button sits inside its input box (the box itself is checked by expectNoHorizontalScroll). */
+async function expectDateRangeInside(page: Page, scope: string) {
+  const report = await page.evaluate((sel) => {
+    const out: string[] = [];
+    const fields = Array.from(document.querySelectorAll<HTMLElement>(`${sel} [data-field-type="dateRange"]`));
+    if (fields.length === 0) out.push('no dateRange field found');
+    for (const field of fields) {
+      const button = field.querySelector<HTMLElement>('button[aria-label="Open calendar"]');
+      const box = button?.parentElement;
+      if (!button || !box) { out.push('no calendar button'); continue; }
+      const b = button.getBoundingClientRect();
+      const r = box.getBoundingClientRect();
+      if (b.right > r.right + 0.5 || b.left < r.left - 0.5) out.push(`button ${Math.round(b.left)}..${Math.round(b.right)} outside box ${Math.round(r.left)}..${Math.round(r.right)}`);
+    }
+    return out;
+  }, scope);
   expect(report).toEqual([]);
 }
 
@@ -215,8 +264,11 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
       await setControl(page, 'gallery-theme', theme);
       await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b).*$/);
       await page.setViewportSize({ width: viewport, height: 900 });
-      await page.waitForTimeout(500); // colour transitions of the theme switch
-      if (viewport === 375) await expectNoHorizontalScroll(page);
+      await settleAnimations(page); // colour transitions of the theme switch
+      if (viewport === 375) {
+        await expectNoHorizontalScroll(page);
+        await expectDateRangeInside(page, '[data-testid="gallery-item"][data-fixture="fields_more"]');
+      }
       await expectAmountsWhole(page);
       await fullShot(page, viewport, `gallery-${viewport}-${theme}`, gallery);
     }
@@ -225,22 +277,19 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
   // The feed alone at 375, light.
   await page.setViewportSize({ width: 375, height: 900 });
   await setControl(page, 'gallery-theme', 'light');
-  await page.waitForTimeout(500);
+  await settleAnimations(page);
+  // A fields card with a date range inside the feed bubble: the narrowest place the picker lives in.
+  await scrollFeedTo(page, 'wf-fields');
+  await page.getByTestId('gallery-feed').scrollIntoViewIfNeeded();
+  await expectNoHorizontalScroll(page);
+  await expectDateRangeInside(page, '[data-testid="gallery-feed"]');
+  await settleImages(page);
+  await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-fields-light.png` });
   // Bring the long card into the feed: its 4-column table and the long amount are the narrow-screen risk.
-  const longRow = page.getByTestId('gallery-feed').locator('[data-testid="chat-message"][data-message-id="wf-long"]');
-  const scroller = await feedScroller(page);
-  await expect(async () => {
-    await scroller.evaluate((el: HTMLElement) => { el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 })); el.scrollTop -= 200; });
-    await expect(longRow).toHaveCount(1, { timeout: 300 });
-  }).toPass({ timeout: 10_000 });
-  await scroller.evaluate((el: HTMLElement) => {
-    const row = el.querySelector<HTMLElement>('[data-message-id="wf-long"]')!;
-    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 }));
-    el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top;
-  });
-  await page.waitForTimeout(500);
+  await scrollFeedTo(page, 'wf-long');
   await page.getByTestId('gallery-feed').scrollIntoViewIfNeeded();
   await expectNoHorizontalScroll(page);
   await expectAmountsWhole(page);
+  await settleImages(page);
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
 });

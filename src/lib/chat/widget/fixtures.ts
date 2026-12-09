@@ -15,6 +15,10 @@ const card = (name: string, patch: Partial<WidgetViewData> = {}): WidgetViewData
 const withBlock = (name: string, block: WidgetBlock): WidgetViewData =>
   card(name, { header: { title: 'Sample card' }, blocks: [block] })
 
+/** A tiny inline picture, so the demo shows images without the network. */
+const picture = (fill: string, w = 160, h = 90): string =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${fill}"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 4}" fill="#ffffff" fill-opacity="0.6"/></svg>`)}`
+
 const confirmAction: WidgetAction = { id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }
 const declineAction: WidgetAction = { id: 'decline', label: 'Decline', style: 'secondary', kind: 'submit' }
 
@@ -94,12 +98,12 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     alt: 'Files',
     files: [
       { fileId: 'f1', name: 'document-a.pdf', mime: 'application/pdf', sizeBytes: 245000, pages: 3, url: 'https://example.com/a.pdf' },
-      { fileId: 'f2', name: 'image-b.png', mime: 'image/png', sizeBytes: 90000, thumbUrl: 'https://example.com/b.png' }
+      { fileId: 'f2', name: 'image-b.png', mime: 'image/png', sizeBytes: 90000, thumbUrl: picture('#7c9cbf', 40, 40) }
     ]
   }),
   code: withBlock('code', { type: 'code', alt: 'Code', code: '482 193', secret: true }),
   person: withBlock('person', { type: 'person', alt: 'Person', name: 'Person A', role: 'Role A', initials: 'PA' }),
-  media: withBlock('media', { type: 'media', alt: 'Image', url: 'https://example.com/image.png', caption: 'Caption' }),
+  media: withBlock('media', { type: 'media', alt: 'Image', url: picture('#5f8f7a'), caption: 'Caption' }),
   choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
   choice_list: withBlock('choice_list', {
     type: 'choice',
@@ -122,10 +126,11 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     key: 'pick',
     variant: 'carousel',
     options: [
-      { ...choiceOptions[0], imageUrl: 'https://example.com/a.png' },
-      { ...choiceOptions[1], imageUrl: 'https://example.com/b.png' }
+      { ...choiceOptions[0], imageUrl: picture('#8a7fb5', 160, 120) },
+      { ...choiceOptions[1], imageUrl: picture('#c08a5a', 160, 120) }
     ]
   }),
+  // The server allows at most 5 fields in a block: the field types are split over two cards.
   fields: withBlock('fields', {
     type: 'fields',
     alt: 'Form',
@@ -135,7 +140,14 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
       { key: 'note', type: 'textarea', label: 'Note', maxLength: 200 },
       { key: 'qty', type: 'number', label: 'Quantity', value: 1 },
       { key: 'phone', type: 'phone', label: 'Phone' },
-      { key: 'email', type: 'email', label: 'Email' },
+      { key: 'email', type: 'email', label: 'Email' }
+    ]
+  }),
+  fields_more: withBlock('fields_more', {
+    type: 'fields',
+    alt: 'Form',
+    key: 'form',
+    fields: [
       { key: 'code', type: 'code', label: 'Code', pattern: '^\\d{6}$' },
       { key: 'flag', type: 'toggle', label: 'Option', help: 'Hint', price: { value: 500, currency: 'USD' } },
       { key: 'kind', type: 'select', label: 'Kind', options: [{ id: 'x', label: 'Kind X' }, { id: 'y', label: 'Kind Y' }] },
@@ -273,7 +285,7 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
       { type: 'rows', alt: 'Rows', rows: [{ label: longText, value: { money: { value: 9876543210987, currency: 'KZT' } }, total: true }] }
     ],
     actions: [
-      { id: 'long', label: 'A button label of thirty ch', style: 'primary', kind: 'submit' },
+      { id: 'long', label: 'A primary button label long enough to wrap', style: 'primary', kind: 'submit' },
       { id: 'other', label: 'Other', style: 'secondary', kind: 'submit' }
     ]
   })

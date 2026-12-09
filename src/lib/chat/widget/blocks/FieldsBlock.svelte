@@ -112,6 +112,12 @@
     wrapper?.querySelector<HTMLElement>('input:not([disabled]), textarea:not([disabled]), [role="switch"], [role="radio"], button[role="combobox"], [data-segment]')?.focus()
   })
 
+  // The picker's input row (wrapper > bits-ui root div > row) is sized for a page, not a bubble: at 375 its calendar
+  // button stuck out of the box. Tighter gaps and padding fit both dates on one line in a full-width card; in a
+  // narrower bubble the row wraps (the end date and the button move to a second line) instead of overflowing.
+  // Done from here, through descendant variants, so the shared primitive stays untouched.
+  const rangeFit = 'min-w-0 [&>div>div]:h-auto [&>div>div]:min-h-12 [&>div>div]:flex-wrap [&>div>div]:gap-1 [&>div>div]:px-2 [&>div>div]:py-1 [&_[role=spinbutton]]:px-0.5'
+
   const boxClass = (field: WidgetField) =>
     cn(
       'flex items-center gap-2 px-3 rounded-xs border transition-colors focus-within:border-2',
@@ -198,6 +204,7 @@
           {locale}
           numberOfMonths={1}
           error={flag(field)}
+          class={rangeFit}
         />
       {:else}
         <TextField

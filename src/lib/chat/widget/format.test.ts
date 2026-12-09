@@ -58,7 +58,7 @@ describe('widget format', () => {
     }
     const names = Object.keys(widgetFixtures)
     for (const key of ['text', 'rows', 'table', 'steps', 'metrics', 'files', 'code', 'person', 'media', 'choice_chips',
-      'choice_list', 'choice_carousel', 'fields', 'upload', 'section', 'state_active', 'state_processing', 'state_done',
+      'choice_list', 'choice_carousel', 'fields', 'fields_more', 'upload', 'section', 'state_active', 'state_processing', 'state_done',
       'state_failed', 'state_expired', 'state_cancelled', 'line', 'provenance_system', 'provenance_agent',
       'provenance_user', 'field_errors', 'unknown_block', 'future_schema', 'danger_confirm', 'action_options',
       'table_more', 'long_content']) expect(names).toContain(key)
@@ -71,5 +71,15 @@ describe('widget format', () => {
     expect(widgetFixtures.future_schema.schema).toBe(2)
     expect(widgetFixtures.state_expired.actions).toEqual([])
     expect(widgetFixtures.state_cancelled.actions).toEqual([])
+  })
+
+  it('примеры укладываются в лимит сервера: в блоке fields не больше 5 полей', () => {
+    const walk = (name: string, blocks: any[]) => {
+      for (const block of blocks) {
+        if (block.type === 'fields') expect(block.fields.length, `${name}.${block.key}`).toBeLessThanOrEqual(5)
+        if (block.blocks) walk(name, block.blocks)
+      }
+    }
+    for (const [name, view] of Object.entries(widgetFixtures)) walk(name, view.blocks)
   })
 })

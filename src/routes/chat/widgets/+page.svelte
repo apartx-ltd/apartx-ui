@@ -61,6 +61,7 @@
       32: ['wf-table', structuredClone(widgetFixtures.table_more)],
       33: ['wf-line', structuredClone(widgetFixtures.line)],
       35: ['wf-danger', { ...structuredClone(widgetFixtures.danger_confirm), pin: true }],
+      36: ['wf-fields', structuredClone(widgetFixtures.fields_more)],
       38: ['wf-form', { ...structuredClone(widgetFixtures.state_active), name: 'feed_form', pin: true, header: { title: 'Form card', subtitle: 'Type, scroll away and back' } }],
     };
     const total = 40;
