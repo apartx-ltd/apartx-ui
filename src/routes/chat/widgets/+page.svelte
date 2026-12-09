@@ -97,42 +97,13 @@
       .reverse()
   );
 
-  let feedEl = $state<HTMLElement>();
+  let listCmp = $state<ChatMessageList>();
+  let scrollResult = $state<string>();
 
-  function scrollerOf(el: HTMLElement | null) {
-    let node = el;
-    while (node && node !== feedEl && !/(auto|scroll)/.test(getComputedStyle(node).overflowY)) node = node.parentElement;
-    return node && node !== feedEl ? node : null;
-  }
-
-  // The feed sticks to the bottom until a user gesture scrolls it; ChatMessageList has no "scroll to message" yet,
-  // so the demo announces its scroll as a gesture (a wheel event) before moving the scroller.
-  const userScroll = (scroller: HTMLElement) => scroller.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 }));
-
-  /** Brings a feed row into view. A row the virtualizer has not mounted is reached by paging towards it first. */
+  /** Brings a feed row into view; the strip's popover closes first (its focus return must not undo the scroll). */
   async function scrollToMessage(messageId: string) {
-    const messages = session.messages as Message[];
-    const target = messages.findIndex((m) => m._id === messageId);
-    const find = () => feedEl?.querySelector<HTMLElement>(`[data-testid="chat-message"][data-message-id="${CSS.escape(messageId)}"]`);
-    const frame = () => new Promise((r) => requestAnimationFrame(r));
-    const deadline = performance.now() + 3000;
-    while (target >= 0 && !find() && performance.now() < deadline) {
-      const rows = Array.from(feedEl?.querySelectorAll<HTMLElement>('[data-testid="chat-message"]') ?? []);
-      const scroller = scrollerOf(rows[0] ?? null);
-      if (!scroller) break;
-      const mounted = rows.map((r) => messages.findIndex((m) => m._id === r.dataset.messageId));
-      userScroll(scroller);
-      scroller.scrollTop += Math.max(...mounted) < target ? scroller.clientHeight : -scroller.clientHeight;
-      await frame();
-      await frame();
-    }
-    // After the strip's popover has closed (its focus return must not undo the scroll).
     await new Promise((r) => requestAnimationFrame(r));
-    const row = find();
-    const scroller = scrollerOf(row ?? null);
-    if (!row || !scroller) return;
-    userScroll(scroller);
-    scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scrollResult = String(listCmp?.scrollToMessage(messageId));
   }
 
   function labelFor(m: Message) {
@@ -176,6 +147,9 @@
       <Button variant={failNext ? 'filled' : 'outlined'} color="error" size="sm" data-testid="gallery-fail-next" data-value={failNext ? 'armed' : 'off'} onclick={() => (backend.failNext = true)}>
         {failNext ? 'Next press fails' : 'Network down for the next press'}
       </Button>
+      <Button variant="outlined" size="sm" data-testid="gallery-scroll-missing" onclick={() => scrollToMessage('no-such-message')}>
+        Scroll to a missing message
+      </Button>
       <span class="text-label-md text-on-surface-variant">act calls: <span data-testid="gallery-act-count">{backend.actCount}</span></span>
     </div>
     <div class="text-label-md text-on-surface-variant">
@@ -189,11 +163,11 @@
 
   <section class="flex flex-col gap-3">
     <h2 class="text-title-lg">Feed</h2>
-    <div data-testid="gallery-feed" bind:this={feedEl} class="flex h-[560px] max-w-full flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface" style:width="{width}px">
+    <div data-testid="gallery-feed" data-scroll-result={scrollResult} class="flex h-[560px] max-w-full flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface" style:width="{width}px">
       <WidgetPinned items={pinned} onSelect={scrollToMessage} />
       {#if session.status === 'ready'}
         <div class="min-h-0 flex-1">
-          <ChatMessageList {session} meUserId="me" {labelFor} />
+          <ChatMessageList bind:this={listCmp} {session} meUserId="me" {labelFor} />
         </div>
       {:else}
         <div class="grid flex-1 place-items-center text-on-surface-variant">Loading…</div>

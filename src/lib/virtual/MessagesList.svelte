@@ -153,6 +153,18 @@
   export function scrollToIndex(i: number, opts?: { align?: 'start' | 'center' | 'end' }) {
     list?.scrollToIndex(i, opts);
   }
+  /**
+   * Scroll a row to `align` (default `'start'`) and STAY there: releases the bottom pin exactly like a
+   * user gesture does (and ends the settle phase), then positions through virtua's `scrollToIndex` only
+   * — never by writing `scrollTop`. Use it for "go to message"; `scrollToIndex` alone would be pulled
+   * back to the bottom by the next reflow while pinned.
+   */
+  export function scrollToIndexFree(i: number, opts?: { align?: 'start' | 'center' | 'end' }) {
+    if (!list || i < 0 || i >= rows.length) return;
+    if (settling) finishSettle();
+    setPinned(false);
+    list.scrollToIndex(i, { align: 'start', ...opts });
+  }
   export function stick() {
     setPinned(true);
     scrollToBottom();

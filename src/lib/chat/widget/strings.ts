@@ -18,7 +18,7 @@ const defaults = {
   next_page: 'Next',
   pinned_title: 'Waiting for you',
   from_agent: 'From the assistant',
-  pages: '{{count}} pages',
+  pages: 'Pages: {{count}}',
   pinned_more: '{{count}} more'
 } as const
 

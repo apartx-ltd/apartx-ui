@@ -394,9 +394,14 @@ setSlotContext(() => ({ ...hostContext, widget: handlers, language: i18n.languag
 `onSelect(messageId)`, `strings?`, `title?`). It never acts: tapping it only tells the host which message to scroll to.
 
 ```svelte
-<WidgetPinned items={pinned} onSelect={(id) => scrollToMessage(id)} />
-<ChatMessageList {session} />
+<WidgetPinned items={pinned} onSelect={(id) => feed.scrollToMessage(id)} />
+<ChatMessageList bind:this={feed} {session} />
 ```
+
+`ChatMessageList.scrollToMessage(messageId, { align? })` (default `align: 'start'`) scrolls the feed to that message
+and keeps it there: the feed's stick-to-bottom is released the way a user gesture releases it, and the move goes
+through the virtualizer's `scrollToIndex`, so a row that is not mounted yet is reached too. Returns `false` when
+the message is not among the session's messages.
 
 Formatters for host code that shows the same values: `formatWidgetMoney`, `formatWidgetDate`, `formatWidgetValue`.
 `widgetFixtures` holds sample views of every block and state; the demo route `/chat/widgets` renders them all with

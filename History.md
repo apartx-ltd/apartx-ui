@@ -35,7 +35,11 @@
   безопасного URL нет «Скачать»), `rel="noopener noreferrer"`. Неизвестный киту тип поля в блоке `fields` рисуется
   только для чтения и в ввод не попадает; при `schema` новее кита он, как неизвестный блок ввода, прячет `submit`.
   Таймер с неразбираемым `until` считается отсутствующим. Новые строки кита: `chat.widget.pages`
-  («{{count}} pages»), `chat.widget.pinned_more` («{{count}} more»).
+  («Pages: {{count}}» — без формы множественного числа), `chat.widget.pinned_more` («{{count}} more»).
+* **Прокрутка к сообщению.** `ChatMessageList.scrollToMessage(messageId, { align? })` (по умолчанию `align: 'start'`)
+  возвращает `true`, если сообщение есть в сессии, и `false`, если нет. Лента не возвращается к низу: прилипание
+  снимается так же, как жест пользователя (`MessagesList.scrollToIndexFree`), прокрутка идёт только через
+  `scrollToIndex` виртуализатора. Демо-галерея зовёт этот метод вместо подделки события `wheel`.
 * **Совместимость.** Код виджетов укладывается в цель Chrome 80 и проходит `compat:check`: ключ нажатия — UUIDv4
   из `crypto.getRandomValues` (UUID-метода `crypto` на цели нет, в бане `compat/check.js`); тело карточки в работе
   кроме `inert` (Chrome 102) получает `pointer-events-none`.

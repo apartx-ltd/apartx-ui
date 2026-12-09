@@ -171,14 +171,14 @@ describe('widget blocks: display', () => {
 })
 
 describe('widget blocks: safety and strings', () => {
-  it('files: page count reads "N pages"; a javascript: url gets no download link; a safe one has rel noopener noreferrer', () => {
+  it('files: page count reads "Pages: N"; a javascript: url gets no download link; a safe one has rel noopener noreferrer', () => {
     render([{ type: 'files', alt: 'Files', files: [
       { fileId: 'a', name: 'a.pdf', sizeBytes: 1000, pages: 3, url: 'https://example.com/a.pdf' },
       { fileId: 'b', name: 'b.pdf', url: ' JaVaScript:alert(1)' },
       { fileId: 'c', name: 'c.pdf', url: 'javascript:alert(1)' }
     ] }])
     const root = q('widget-block-files')!
-    expect(root.textContent).toContain('3 pages')
+    expect(root.textContent).toContain('Pages: 3')
     const links = qa('widget-file-download')
     expect(links).toHaveLength(1)
     expect(links[0].getAttribute('href')).toBe('https://example.com/a.pdf')

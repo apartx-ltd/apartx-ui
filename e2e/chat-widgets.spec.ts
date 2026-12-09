@@ -137,11 +137,18 @@ test('закреплённые: тап по полосе прокручивае�
   }).toPass({ timeout: 10_000 });
   await pinned.click();
   await expect(row.getByTestId('widget-header')).toBeInViewport();
+  // The feed does not snap back to the bottom: the card is still on screen a second later.
+  await page.waitForTimeout(1000);
+  await expect(row.getByTestId('widget-header')).toBeInViewport();
 
   // The other pinned card is reached through "+1".
   await feed.getByTestId('widget-pinned-more').click();
   await page.locator('[data-testid="widget-pinned-option"][data-message-id="wf-danger"]').click();
   await expect(feed.locator('[data-testid="chat-message"][data-message-id="wf-danger"]').getByTestId('widget-header')).toBeInViewport();
+
+  // A message that is not in the list: the method says so and the feed stays put.
+  await page.getByTestId('gallery-scroll-missing').click();
+  await expect(feed).toHaveAttribute('data-scroll-result', 'false');
 });
 
 /** Waits until running CSS transitions (the theme switch's colours) have finished; infinite spinners are not waited for. */
@@ -160,18 +167,16 @@ async function settleImages(page: Page) {
 /** Scrolls the feed until the row of `messageId` is mounted, then brings it to the top of the scroller. */
 async function scrollFeedTo(page: Page, messageId: string) {
   const row = page.getByTestId('gallery-feed').locator(`[data-testid="chat-message"][data-message-id="${messageId}"]`);
-  const scroller = await feedScroller(page);
+  const feed = page.getByTestId('gallery-feed');
+  await feed.scrollIntoViewIfNeeded();
+  const box = (await feed.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // A real wheel is the user gesture that releases the feed from the bottom.
   await expect(async () => {
-    if ((await row.count()) === 0) {
-      await scroller.evaluate((el: HTMLElement) => { el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 })); el.scrollTop -= 200; });
-    }
+    if ((await row.count()) === 0) await page.mouse.wheel(0, -200);
     await expect(row).toHaveCount(1, { timeout: 300 });
   }).toPass({ timeout: 10_000 });
-  await scroller.evaluate((el: HTMLElement, id: string) => {
-    const target = el.querySelector<HTMLElement>(`[data-message-id="${id}"]`)!;
-    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 }));
-    el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top;
-  }, messageId);
+  await row.scrollIntoViewIfNeeded();
   await expect(row.getByTestId('widget')).toBeInViewport();
   return row;
 }
