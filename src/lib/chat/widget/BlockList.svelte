@@ -11,6 +11,7 @@
   import CodeBlock from './blocks/CodeBlock.svelte'
   import PersonBlock from './blocks/PersonBlock.svelte'
   import MediaBlock from './blocks/MediaBlock.svelte'
+  import ChoiceBlock from './blocks/ChoiceBlock.svelte'
   import AltBlock from './blocks/AltBlock.svelte'
 
   let { blocks, locale = 'en', strings = widgetStrings(), model = undefined, onOpen, nested = false }: {
@@ -43,6 +44,8 @@
       <PersonBlock {block} />
     {:else if block.type === 'media'}
       <MediaBlock {block} />
+    {:else if block.type === 'choice'}
+      <ChoiceBlock {block} {locale} {strings} {model} />
     {:else}
       <AltBlock {block} />
     {/if}
