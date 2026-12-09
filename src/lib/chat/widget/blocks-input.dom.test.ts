@@ -256,6 +256,76 @@ describe('widget blocks: fields', () => {
     expect(v.from < v.to).toBe(true)
   })
 
+  it('dateRange: the picker shows one month; Select and dateRange are named groups tied to their label and error', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.period': 'Pick dates', 'form.many': 'Pick one' } })
+    }
+    const model = render([fieldsBlock([
+      { key: 'period', type: 'dateRange', label: 'Period' },
+      { key: 'many', type: 'select', label: 'Many', options: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: id })) }
+    ])], { handlers })
+    for (const key of ['period', 'many']) {
+      const f = field(key)
+      expect(f.getAttribute('role')).toBe('group')
+      const label = document.getElementById(f.getAttribute('aria-labelledby')!)!
+      expect(label.textContent).toContain(key === 'period' ? 'Period' : 'Many')
+      expect(label.hasAttribute('for')).toBe(false)
+      expect(f.getAttribute('aria-describedby')).toBeNull()
+    }
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    for (const key of ['period', 'many']) {
+      const f = field(key)
+      expect(document.getElementById(f.getAttribute('aria-describedby')!)).toBe(f.querySelector('[data-testid="widget-field-error"]'))
+    }
+    ;(field('period').querySelector('button[aria-label="Open calendar"]') as HTMLElement).click()
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    expect(document.body.querySelectorAll('[data-range-calendar-grid], table[role="grid"]').length).toBe(1)
+  })
+
+  it('a half-picked range does not outlive a newer view version', async () => {
+    const model = render([fieldsBlock([{ key: 'period', type: 'dateRange', label: 'Period' }])])
+    ;(field('period').querySelector('button[aria-label="Open calendar"]') as HTMLElement).click()
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    const day = (document.body.querySelectorAll('[data-bits-day]:not([data-outside-month])')[2]) as HTMLElement
+    day.click()
+    flushSync()
+    const startDay = () => field('period').querySelector('[data-segment="day"]')!.textContent
+    expect(startDay()).toBe('03')
+    model.sync({ ...model.view, version: model.view.version + 1 })
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    expect(startDay()).not.toBe('03')
+  })
+
+  it('a text input points aria-describedby at the visible field error', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.email': 'Invalid email' } })
+    }
+    const model = render([fieldsBlock([{ key: 'email', type: 'email', label: 'Email' }])], { handlers })
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    const err = field('email').querySelector('[data-testid="widget-field-error"]')!
+    expect(control('email').getAttribute('aria-describedby')).toBe(err.id)
+    expect(err.id).not.toBe('')
+  })
+
+  it('number: transient bad input (validity.badInput) does not write to the model', () => {
+    const model = render([fieldsBlock([{ key: 'qty', type: 'number', label: 'Qty', value: 2 }])])
+    const input = control('qty') as HTMLInputElement
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true })
+    typeInto(input, '')
+    expect(model.input.form).toEqual({ qty: 2 })
+    Object.defineProperty(input, 'validity', { value: { badInput: false }, configurable: true })
+    typeInto(input, '5')
+    expect(model.input.form).toEqual({ qty: 5 })
+  })
+
   it('the error "form.email" is shown at the email field and focus moves there; a new input clears it', async () => {
     const handlers: WidgetHandlers = {
       act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.email': 'Invalid email' } })

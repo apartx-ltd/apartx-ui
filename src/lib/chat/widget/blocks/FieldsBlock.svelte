@@ -39,16 +39,22 @@
     return value === undefined ? '' : String(value)
   }
   const setText = (field: WidgetField, value: string) => {
-    if (field.type !== 'number') return set(field, value)
-    const n = value === '' ? NaN : Number(value)
+    if (field.type !== 'number') set(field, value)
+  }
+  // number: written from the input event, where `validity.badInput` is readable — transient text such as "1e" is skipped.
+  const onNumberInput = (field: WidgetField, event: Event) => {
+    if (field.type !== 'number') return
+    const input = event.currentTarget as HTMLInputElement
+    if (input.validity?.badInput) return
+    const n = input.value === '' ? NaN : Number(input.value)
     set(field, Number.isNaN(n) ? undefined : n)
   }
   // A half-picked range lives here: the model only gets a range once both ends are chosen,
   // and without this the picker would see the empty model value and drop its start.
   let partial = $state<Record<string, { start: string, end: string }>>({})
   const range = (field: WidgetField) => {
-    if (partial[field.key]) return partial[field.key]
     const v = (locked ? undefined : values[field.key]) as { from?: string, to?: string } | undefined
+    if (!v && partial[field.key]) return partial[field.key]
     return { start: v?.from ?? '', end: v?.to ?? '' }
   }
   const setRange = (field: WidgetField, v: { start: string, end: string }) => {
@@ -57,9 +63,16 @@
       set(field, { from: v.start, to: v.end })
       return
     }
-    partial[field.key] = v
+    if (!v.start && !v.end) delete partial[field.key]
+    else partial[field.key] = v
     if (values[field.key] !== undefined) set(field, undefined)
   }
+
+  // A newer view version carries its own values: a stale half-picked start must not outlive it.
+  $effect(() => {
+    model?.view.version
+    untrack(() => { partial = {} })
+  })
 
   const control = (field: WidgetField) => {
     if (field.type === 'toggle') return 'switch'
@@ -72,9 +85,13 @@
   const mode = (field: WidgetField) =>
     field.type === 'code' ? 'numeric' : field.type === 'phone' ? 'tel' : field.type === 'email' ? 'email' : undefined
 
+  // Select and DateRangePicker take no id/aria props, so their label cannot be a `for` target: the wrapper becomes a named group.
+  const grouped = (field: WidgetField) => field.type === 'select' && control(field) === 'select' || field.type === 'dateRange'
   const idOf = (field: WidgetField) => `${uid}-${field.key}`
   const errorId = (field: WidgetField) => `${idOf(field)}-error`
   // Primitives only get a non-empty `error` to turn red; the text itself is rendered once, below, by the block.
+  // Relies on their contract: `{#if error}` renders a span and a truthy `error` only recolours border/label, so ' '
+  // is enough. TextField points aria-describedby at its own (empty) span — `common()` overrides it with our error id.
   const flag = (field: WidgetField) => (errorOf(field) ? ' ' : '')
   const common = (field: WidgetField) => ({
     'aria-required': field.required ? 'true' : undefined,
@@ -109,13 +126,21 @@
       data-field-key={field.key}
       data-field-type={field.type}
       data-control={control(field)}
+      role={grouped(field) ? 'group' : undefined}
+      aria-labelledby={grouped(field) ? `${idOf(field)}-label` : undefined}
+      aria-describedby={grouped(field) && errorOf(field) ? errorId(field) : undefined}
       class="flex w-full min-w-0 flex-col gap-1"
       onclick={(event) => event.stopPropagation()}
     >
       <div class="flex min-w-0 items-baseline justify-between gap-3">
-        <label for={idOf(field)} id="{idOf(field)}-label" class={cn('min-w-0 break-words text-label-md', errorOf(field) ? 'text-error' : 'text-on-surface-variant')}>
+        <svelte:element
+          this={grouped(field) || field.type === 'toggle' || control(field) === 'radio' ? 'span' : 'label'}
+          for={grouped(field) || field.type === 'toggle' || control(field) === 'radio' ? undefined : idOf(field)}
+          id="{idOf(field)}-label"
+          class={cn('min-w-0 break-words text-label-md', errorOf(field) ? 'text-error' : 'text-on-surface-variant')}
+        >
           {field.label}{field.required ? ' *' : ''}
-        </label>
+        </svelte:element>
         {#if field.price}<span class="shrink-0 text-label-md text-on-surface">{formatMoney(field.price, locale)}</span>{/if}
       </div>
 
@@ -164,6 +189,7 @@
           bind:value={() => range(field), (v: { start: string, end: string }) => setRange(field, v)}
           disabled={locked}
           {locale}
+          numberOfMonths={1}
           error={flag(field)}
         />
       {:else}
@@ -178,6 +204,7 @@
           placeholder={field.placeholder}
           disabled={locked}
           error={flag(field)}
+          oninput={(event: Event) => onNumberInput(field, event)}
           class={field.type === 'code' ? '[&_input]:font-mono [&_input]:tracking-widest' : undefined}
           {...common(field)}
         />
