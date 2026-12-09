@@ -39,6 +39,19 @@ describe('widget blocks: display', () => {
     expect(root.querySelector('[role="separator"]')).not.toBeNull()
   })
 
+  it('rows: a long label wraps; a value that does not fit beside it moves to its own line instead of splitting', () => {
+    render(fixtureBlocks('long_content').filter((b) => b.type === 'rows'), { locale: 'en' })
+    const row = q('widget-block-rows')!.querySelector('[data-total]') as HTMLElement
+    const [label, value] = Array.from(row.children) as HTMLElement[]
+    expect(row.classList).toContain('flex-wrap')
+    expect(label.classList.contains('shrink-0')).toBe(false)
+    expect(label.classList).toContain('flex-1')
+    expect(label.classList).toContain('min-w-[40%]')
+    expect(label.classList).toContain('break-words')
+    expect(value.classList).toContain('ml-auto')
+    expect(value.classList).toContain('max-w-full')
+  })
+
   it('table: 8 rows, end-aligned column; more shows the count, click calls onOpen with actionId and does not bubble', () => {
     const rows = Array.from({ length: 8 }, (_, i) => ({ name: `Item ${i}`, qty: String(i) }))
     const onOpen = vi.fn()

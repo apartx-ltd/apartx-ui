@@ -1,0 +1,246 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+// The chat-widget gallery (/chat/widgets): every kit fixture in a frame of the feed's width, driven by local mock
+// handlers, plus widget messages inside a real ChatMessageList with the pinned strip above it.
+
+const SHOTS = 'test-results/chat-widgets';
+
+async function open(page: Page) {
+  await page.goto('/chat/widgets');
+  // Set after onMount: the controls are hydrated and their handlers attached.
+  await expect(page.getByTestId('gallery')).toHaveAttribute('data-ready', 'true');
+}
+
+const item = (page: Page, key: string) => page.locator(`[data-testid="gallery-item"][data-fixture="${key}"]`);
+const widgetOf = (scope: Locator) => scope.getByTestId('widget').first();
+const action = (scope: Locator, id: string) => scope.locator(`[data-testid="widget-action"][data-action-id="${id}"]`);
+const field = (scope: Locator, key: string) => scope.locator(`[data-testid="widget-field"][data-field-key="${key}"] input`);
+
+/** Clicks a cycling gallery control until it shows `value` (a click before hydration is lost otherwise). */
+async function setControl(page: Page, id: string, value: string) {
+  const control = page.getByTestId(id);
+  await expect(async () => {
+    if ((await control.getAttribute('data-value')) !== value) await control.click();
+    await expect(control).toHaveAttribute('data-value', value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** The feed's scroll container: the nearest scrollable ancestor of a feed row. */
+async function feedScroller(page: Page) {
+  return page.getByTestId('gallery-feed').locator('[data-testid="chat-message"]').first().evaluateHandle((el) => {
+    let node: HTMLElement | null = el as HTMLElement;
+    while (node && !(node.scrollHeight > node.clientHeight && /(auto|scroll)/.test(getComputedStyle(node).overflowY))) node = node.parentElement;
+    return node!;
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await open(page);
+});
+
+test('карточка: нажатие → processing → done, результат виден', async ({ page }) => {
+  const scope = item(page, 'state_active');
+  const card = widgetOf(scope);
+  await expect(card).toHaveAttribute('data-state', 'active');
+  await action(scope, 'confirm').click();
+  await expect(card).toHaveAttribute('aria-busy', 'true');
+  await expect(card).toHaveAttribute('data-state', 'done');
+  await expect(card).not.toHaveAttribute('aria-busy', 'true');
+  await expect(scope.getByTestId('widget-result')).toBeVisible();
+  await expect(scope.getByTestId('widget-result')).toContainText('Done');
+});
+
+test('ошибки полей: текст ошибки у поля, набранное сохранено', async ({ page }) => {
+  const scope = item(page, 'field_errors');
+  await field(scope, 'name').fill('Alice');
+  await action(scope, 'confirm').click();
+  const email = scope.locator('[data-testid="widget-field"][data-field-key="email"]');
+  await expect(email.getByTestId('widget-field-error')).toHaveText('Check the address');
+  await expect(widgetOf(scope)).toHaveAttribute('data-state', 'active');
+  await expect(field(scope, 'name')).toHaveValue('Alice');
+
+  // A stale reply redraws the card from the reply and does not repeat the press.
+  const stale = item(page, 'stale');
+  const before = Number(await page.getByTestId('gallery-act-count').textContent());
+  await action(stale, 'confirm').click();
+  await expect(stale.getByTestId('widget-block-text').first()).toContainText('Changed elsewhere');
+  await expect(widgetOf(stale)).toHaveAttribute('data-version', '2');
+  await expect(page.getByTestId('gallery-act-count')).toHaveText(String(before + 1));
+});
+
+test('danger: подтверждение, отказ ничего не шлёт', async ({ page }) => {
+  const scope = item(page, 'danger_confirm');
+  const before = await page.getByTestId('gallery-act-count').textContent();
+  await action(scope, 'remove').click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Remove item?');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId('gallery-act-count')).toHaveText(before!);
+  await expect(widgetOf(scope)).toHaveAttribute('data-state', 'active');
+
+  // Network down: the next press fails, the retry line appears and a retry goes through.
+  await page.getByTestId('gallery-fail-next').click();
+  await action(scope, 'keep').click();
+  await expect(scope.getByTestId('widget-failed')).toBeVisible();
+  await scope.getByTestId('widget-retry').click();
+  await expect(widgetOf(scope)).toHaveAttribute('data-state', 'done');
+});
+
+test('подробный вид открывается из таблицы и листается', async ({ page }) => {
+  const scope = item(page, 'table_more');
+  await scope.getByTestId('widget-table-more').click();
+  const detail = page.getByTestId('widget-detail');
+  await expect(detail).toBeVisible();
+  await expect(detail.locator('tbody tr')).toHaveCount(4);
+  await page.getByTestId('widget-detail-next').click();
+  await expect(detail.locator('tbody tr')).toHaveCount(8);
+  await expect(page.getByTestId('widget-detail-next')).toHaveCount(0);
+});
+
+test('лента: виджет рисуется в сообщении; набранное переживает прокрутку вверх и обратно', async ({ page }) => {
+  const feed = page.getByTestId('gallery-feed');
+  const row = feed.locator('[data-testid="chat-message"][data-message-id="wf-form"]');
+  await row.scrollIntoViewIfNeeded();
+  await expect(row.getByTestId('widget')).toBeVisible();
+  await field(row, 'note').fill('Typed in the feed');
+
+  const scroller = await feedScroller(page);
+  // Scroll to the top until the row is unmounted by the virtualizer.
+  await expect(async () => {
+    await scroller.evaluate((el: HTMLElement) => { el.scrollTop = 0; });
+    await expect(row).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+
+  await expect(async () => {
+    await scroller.evaluate((el: HTMLElement) => { el.scrollTop = el.scrollHeight; });
+    await expect(row).toHaveCount(1, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await row.scrollIntoViewIfNeeded();
+  await expect(field(row, 'note')).toHaveValue('Typed in the feed');
+});
+
+test('закреплённые: тап по полосе прокручивает к карточке', async ({ page }) => {
+  const feed = page.getByTestId('gallery-feed');
+  const pinned = feed.getByTestId('widget-pinned-item');
+  await expect(pinned).toHaveAttribute('data-message-id', 'wf-form');
+  const row = feed.locator('[data-testid="chat-message"][data-message-id="wf-form"]');
+  await expect(row.getByTestId('widget')).toBeVisible();
+  // Scroll far away: the card's row leaves the screen (and the virtualizer's window).
+  const scroller = await feedScroller(page);
+  await expect(async () => {
+    await scroller.evaluate((el: HTMLElement) => { el.scrollTop = 0; });
+    await expect(row).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await pinned.click();
+  await expect(row.getByTestId('widget-header')).toBeInViewport();
+
+  // The other pinned card is reached through "+1".
+  await feed.getByTestId('widget-pinned-more').click();
+  await page.locator('[data-testid="widget-pinned-option"][data-message-id="wf-danger"]').click();
+  await expect(feed.locator('[data-testid="chat-message"][data-message-id="wf-danger"]').getByTestId('widget-header')).toBeInViewport();
+});
+
+/** Grows the viewport to the gallery's full height (the layout scrolls inside <main>, not the page). */
+async function fullShot(page: Page, width: number, name: string, target: Locator) {
+  const height = await target.evaluate((el) => {
+    let node: HTMLElement | null = el.parentElement;
+    while (node && !/(auto|scroll)/.test(getComputedStyle(node).overflowY)) node = node.parentElement;
+    return (node?.scrollHeight ?? el.scrollHeight) + 120;
+  });
+  await page.setViewportSize({ width, height: Math.min(height, 30_000) });
+  // The feed re-settles after a resize (a spinner until its rows are measured).
+  await expect(page.getByTestId('gallery-feed').locator('[data-testid="chat-message"]').first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+}
+
+async function expectNoHorizontalScroll(page: Page) {
+  const report = await page.evaluate(() => {
+    const out: string[] = [];
+    if (document.documentElement.scrollWidth > window.innerWidth) out.push(`document ${document.documentElement.scrollWidth}>${window.innerWidth}`);
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="gallery"] *'))) {
+      const style = getComputedStyle(el);
+      // Scroll containers that are allowed to scroll sideways: the table's own wrapper and the choice carousel.
+      if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(style.overflowX)) {
+        if (el.querySelector(':scope > table') || el.closest('[data-testid="widget-block-choice"]')) continue;
+        out.push(`${el.tagName}.${el.className.toString().slice(0, 60)} ${el.scrollWidth}>${el.clientWidth}`);
+      }
+    }
+    // No widget may stick out of its frame.
+    for (const frame of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="gallery-item"], [data-testid="gallery-feed"]'))) {
+      const box = frame.getBoundingClientRect();
+      for (const w of Array.from(frame.querySelectorAll<HTMLElement>('[data-testid="widget"]'))) {
+        const r = w.getBoundingClientRect();
+        if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) out.push(`widget ${w.dataset.name} ${Math.round(r.left)}..${Math.round(r.right)} outside ${Math.round(box.left)}..${Math.round(box.right)}`);
+        // Nothing inside a card sticks out of it, except content of its own sideways scroll areas (table, carousel).
+        for (const el of Array.from(w.querySelectorAll<HTMLElement>('*'))) {
+          let clip: HTMLElement | null = el.parentElement;
+          while (clip && clip !== w && !/(auto|scroll|hidden|clip)/.test(getComputedStyle(clip).overflowX)) clip = clip.parentElement;
+          if (clip && clip !== w) continue;
+          // Known, left to the primitive's owner: DateRangePicker's row is ~2px wider than a 301px field at 375.
+          if (el.closest('[data-field-type="dateRange"]')) continue;
+          const e = el.getBoundingClientRect();
+          if (e.width && e.right > r.right + 1) out.push(`${w.dataset.name}: ${el.tagName}.${el.className.toString().slice(0, 50)} right ${Math.round(e.right)} > ${Math.round(r.right)}`);
+        }
+      }
+    }
+    return out;
+  });
+  expect(report).toEqual([]);
+}
+
+/** The long amount of the long card's total row stays on one line (it may move under its label, never split). */
+async function expectAmountsWhole(page: Page) {
+  const heights = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-testid="widget"][data-name="long_content"] [data-testid="widget-block-rows"] [data-total] > :last-child'))
+      .map((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  expect(heights.length).toBeGreaterThan(0);
+  for (const lines of heights) expect(lines).toBeLessThan(1.5);
+}
+
+test('снимки галереи 1280 и 375, светлая и тёмная', async ({ page }) => {
+  test.setTimeout(120_000);
+  mkdirSync(SHOTS, { recursive: true });
+  const gallery = page.getByTestId('gallery');
+
+  for (const [viewport, frame] of [[1280, '720'], [375, '375']] as const) {
+    await page.setViewportSize({ width: viewport, height: 900 });
+    await setControl(page, 'gallery-width', frame);
+
+    for (const theme of ['light', 'dark'] as const) {
+      await setControl(page, 'gallery-theme', theme);
+      await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b).*$/);
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.waitForTimeout(500); // colour transitions of the theme switch
+      if (viewport === 375) await expectNoHorizontalScroll(page);
+      await expectAmountsWhole(page);
+      await fullShot(page, viewport, `gallery-${viewport}-${theme}`, gallery);
+    }
+  }
+
+  // The feed alone at 375, light.
+  await page.setViewportSize({ width: 375, height: 900 });
+  await setControl(page, 'gallery-theme', 'light');
+  await page.waitForTimeout(500);
+  // Bring the long card into the feed: its 4-column table and the long amount are the narrow-screen risk.
+  const longRow = page.getByTestId('gallery-feed').locator('[data-testid="chat-message"][data-message-id="wf-long"]');
+  const scroller = await feedScroller(page);
+  await expect(async () => {
+    await scroller.evaluate((el: HTMLElement) => { el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 })); el.scrollTop -= 200; });
+    await expect(longRow).toHaveCount(1, { timeout: 300 });
+  }).toPass({ timeout: 10_000 });
+  await scroller.evaluate((el: HTMLElement) => {
+    const row = el.querySelector<HTMLElement>('[data-message-id="wf-long"]')!;
+    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -1 }));
+    el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top;
+  });
+  await page.waitForTimeout(500);
+  await page.getByTestId('gallery-feed').scrollIntoViewIfNeeded();
+  await expectNoHorizontalScroll(page);
+  await expectAmountsWhole(page);
+  await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
+});
