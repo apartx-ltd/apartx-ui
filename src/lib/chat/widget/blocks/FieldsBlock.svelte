@@ -1,0 +1,193 @@
+<script lang="ts">
+  import TextField from '../../../ui/forms/TextField.svelte'
+  import Switch from '../../../ui/forms/Switch.svelte'
+  import RadioGroup from '../../../ui/forms/RadioGroup.svelte'
+  import Select from '../../../ui/forms/Select.svelte'
+  import DateRangePicker from '../../../ui/forms/DateRangePicker.svelte'
+  import { untrack } from 'svelte'
+  import { cn } from '../../../ui/utils/cn'
+  import { formatMoney } from '../format'
+  import type { WidgetModel } from '../model.svelte'
+  import type { FieldsBlock, WidgetField } from '../types'
+
+  let { block, locale = 'en', model = undefined }: {
+    block: FieldsBlock
+    locale?: string
+    model?: WidgetModel | undefined
+  } = $props()
+
+  const uid = $props.id()
+  let root = $state<HTMLElement>()
+
+  type Values = Record<string, unknown>
+  const locked = $derived(!model || !!block.readonly)
+  // The model's input already carries the view's values under the draft, so an absent key means "emptied".
+  const values = $derived<Values>(locked ? {} : ((model?.input[block.key] as Values | undefined) ?? {}))
+  const current = (field: WidgetField): unknown => (locked ? field.value : values[field.key])
+  const errorOf = (field: WidgetField) => model?.errors[`${block.key}.${field.key}`] ?? field.error
+
+  const set = (field: WidgetField, value: unknown) => {
+    const next: Values = { ...values }
+    if (value === undefined || value === '') delete next[field.key]
+    else next[field.key] = value
+    model?.setValue(block.key, next)
+  }
+
+  const text = (field: WidgetField) => {
+    const value = current(field)
+    if (field.type === 'code' && locked) return '•'.repeat(value === undefined ? 6 : String(value).length)
+    return value === undefined ? '' : String(value)
+  }
+  const setText = (field: WidgetField, value: string) => {
+    if (field.type !== 'number') return set(field, value)
+    const n = value === '' ? NaN : Number(value)
+    set(field, Number.isNaN(n) ? undefined : n)
+  }
+  // A half-picked range lives here: the model only gets a range once both ends are chosen,
+  // and without this the picker would see the empty model value and drop its start.
+  let partial = $state<Record<string, { start: string, end: string }>>({})
+  const range = (field: WidgetField) => {
+    if (partial[field.key]) return partial[field.key]
+    const v = (locked ? undefined : values[field.key]) as { from?: string, to?: string } | undefined
+    return { start: v?.from ?? '', end: v?.to ?? '' }
+  }
+  const setRange = (field: WidgetField, v: { start: string, end: string }) => {
+    if (v.start && v.end) {
+      delete partial[field.key]
+      set(field, { from: v.start, to: v.end })
+      return
+    }
+    partial[field.key] = v
+    if (values[field.key] !== undefined) set(field, undefined)
+  }
+
+  const control = (field: WidgetField) => {
+    if (field.type === 'toggle') return 'switch'
+    if (field.type === 'dateRange') return 'daterange'
+    if (field.type === 'select') return (field.options?.length ?? 0) <= 3 ? 'radio' : 'select'
+    return field.type === 'textarea' ? 'textarea' : 'input'
+  }
+  const inputType = (field: WidgetField) =>
+    field.type === 'email' ? 'email' : field.type === 'phone' ? 'tel' : field.type === 'number' ? 'number' : 'text'
+  const mode = (field: WidgetField) =>
+    field.type === 'code' ? 'numeric' : field.type === 'phone' ? 'tel' : field.type === 'email' ? 'email' : undefined
+
+  const idOf = (field: WidgetField) => `${uid}-${field.key}`
+  const errorId = (field: WidgetField) => `${idOf(field)}-error`
+  // Primitives only get a non-empty `error` to turn red; the text itself is rendered once, below, by the block.
+  const flag = (field: WidgetField) => (errorOf(field) ? ' ' : '')
+  const common = (field: WidgetField) => ({
+    'aria-required': field.required ? 'true' : undefined,
+    'aria-describedby': errorOf(field) ? errorId(field) : undefined
+  })
+
+  // After an `invalid` reply focus goes to the first field with an error. The view's own errors never move focus.
+  let seen = untrack(() => model?.errors)
+  $effect(() => {
+    const errors = model?.errors
+    if (errors === seen) return
+    seen = errors
+    const first = block.fields.find((f) => errors?.[`${block.key}.${f.key}`])
+    if (!first || !root) return
+    const wrapper = Array.from(root.querySelectorAll<HTMLElement>('[data-field-key]')).find((el) => el.dataset.fieldKey === first.key)
+    wrapper?.querySelector<HTMLElement>('input:not([disabled]), textarea:not([disabled]), [role="switch"], [role="radio"], button[role="combobox"], [data-segment]')?.focus()
+  })
+
+  const boxClass = (field: WidgetField) =>
+    cn(
+      'flex items-center gap-2 px-3 rounded-xs border transition-colors focus-within:border-2',
+      errorOf(field) ? 'border-error' : 'border-outline hover:border-on-surface focus-within:border-primary',
+      locked && 'pointer-events-none opacity-38'
+    )
+</script>
+
+<div bind:this={root} data-testid="widget-block-fields" data-key={block.key} class="flex min-w-0 flex-col gap-3">
+  {#each block.fields as field (field.key)}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div
+      data-testid="widget-field"
+      data-field-key={field.key}
+      data-field-type={field.type}
+      data-control={control(field)}
+      class="flex w-full min-w-0 flex-col gap-1"
+      onclick={(event) => event.stopPropagation()}
+    >
+      <div class="flex min-w-0 items-baseline justify-between gap-3">
+        <label for={idOf(field)} id="{idOf(field)}-label" class={cn('min-w-0 break-words text-label-md', errorOf(field) ? 'text-error' : 'text-on-surface-variant')}>
+          {field.label}{field.required ? ' *' : ''}
+        </label>
+        {#if field.price}<span class="shrink-0 text-label-md text-on-surface">{formatMoney(field.price, locale)}</span>{/if}
+      </div>
+
+      {#if field.type === 'textarea'}
+        <div class={boxClass(field)}>
+          <textarea
+            id={idOf(field)}
+            rows="3"
+            value={text(field)}
+            placeholder={field.placeholder}
+            maxlength={field.maxLength}
+            disabled={locked}
+            aria-invalid={errorOf(field) ? 'true' : undefined}
+            {...common(field)}
+            class="min-h-24 min-w-0 flex-1 resize-y border-none bg-transparent py-3 text-body-lg text-on-surface outline-none placeholder:text-on-surface-variant/60"
+            oninput={(event) => setText(field, event.currentTarget.value)}
+          ></textarea>
+        </div>
+      {:else if field.type === 'toggle'}
+        <Switch
+          bind:checked={() => !!current(field), (v: boolean) => set(field, v)}
+          disabled={locked}
+          id={idOf(field)}
+          aria-label={field.label}
+          aria-describedby={errorOf(field) ? errorId(field) : undefined}
+        />
+      {:else if field.type === 'select' && control(field) === 'radio'}
+        <RadioGroup
+          bind:value={() => (current(field) as string | undefined) ?? '', (v: string) => set(field, v)}
+          options={(field.options ?? []).map((o) => ({ value: o.id, label: o.label }))}
+          disabled={locked}
+          error={flag(field)}
+          aria-labelledby="{idOf(field)}-label"
+          {...common(field)}
+        />
+      {:else if field.type === 'select'}
+        <Select
+          bind:value={() => (current(field) as string | undefined) ?? '', (v: string) => set(field, v)}
+          options={(field.options ?? []).map((o) => ({ value: o.id, label: o.label }))}
+          placeholder={field.placeholder ?? ''}
+          disabled={locked}
+          error={flag(field)}
+        />
+      {:else if field.type === 'dateRange'}
+        <DateRangePicker
+          bind:value={() => range(field), (v: { start: string, end: string }) => setRange(field, v)}
+          disabled={locked}
+          {locale}
+          error={flag(field)}
+        />
+      {:else}
+        <TextField
+          bind:value={() => text(field), (v: string) => setText(field, v)}
+          id={idOf(field)}
+          type={inputType(field)}
+          inputmode={mode(field)}
+          autocomplete={field.type === 'code' ? 'one-time-code' : undefined}
+          pattern={field.pattern}
+          maxlength={field.maxLength}
+          placeholder={field.placeholder}
+          disabled={locked}
+          error={flag(field)}
+          class={field.type === 'code' ? '[&_input]:font-mono [&_input]:tracking-widest' : undefined}
+          {...common(field)}
+        />
+      {/if}
+
+      {#if errorOf(field)}
+        <p role="alert" id={errorId(field)} data-testid="widget-field-error" class="break-words text-label-sm text-error">{errorOf(field)}</p>
+      {:else if field.help}
+        <p class="break-words text-label-sm text-on-surface-variant">{field.help}</p>
+      {/if}
+    </div>
+  {/each}
+</div>
