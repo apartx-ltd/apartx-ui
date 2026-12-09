@@ -349,9 +349,18 @@ any view and knows nothing about what a card means. Strings of the view arrive i
 comes in minor units (`{ value, currency }`) and dates as ISO — the kit formats them with `Intl` by the locale.
 Its own few strings (`Copy`, `Try again`, …) go through `chatT('chat.widget.*')` (`widgetStrings()`).
 
-`WidgetView` renders one widget anywhere (`messageId`, `view`, `handlers?`, `locale?`, `strings?`, `onOpen?`). The
-typed input lives in a model keyed by `messageId` outside the component, so it survives the feed row being
-unmounted; `dropWidgetModel(messageId)` forgets it.
+`WidgetView` renders one widget anywhere (`messageId`, `view`, `handlers?`, `locale?`, `strings?`, `onOpen?`,
+`frameless?` — `true` drops the card's own border, background and padding when it sits in a frame of its own, as
+the feed bubble does). The typed input lives in a model keyed by `messageId` outside the component, so it survives
+the feed row being unmounted; `dropWidgetModel(messageId)` forgets it. The model always uses the handlers of the
+latest mounted view of that message.
+
+Robustness: a malformed view does not break the feed — in the feed slot a view without `blocks` or one that throws
+while rendering shows the same fallback line as a message without a view, and `estimateHeight` returns `undefined`
+for it. Server ids in lists (block keys, option ids, field keys…) may repeat. Server URLs become links only for
+`http:`, `https:`, `mailto:` and `tel:` (a `link` action with any other URL is not shown, a file without a safe URL
+has no download link). A field type newer than the kit is shown read-only and never enters the input; with a newer
+`schema` it also hides `submit` and asks to update the app, like an unknown input block.
 
 The host executes everything through `WidgetHandlers`:
 
@@ -367,8 +376,8 @@ interface WidgetHandlers {
 }
 ```
 
-`key` is the idempotency key of a press: a retry after a network error resends the same key, a new press gets a new
-one. Without handlers the card is drawn with its submit buttons disabled.
+`key` is the idempotency key of a press (a UUIDv4 built from `crypto.getRandomValues`, so it works on the
+Chrome 80 compat target): a retry after a network error resends the same key, a new press gets a new one. Without handlers the card is drawn with its submit buttons disabled.
 
 **In the feed nothing has to be registered**: the `widget` message type is built into `registerChatDefaults()` and
 survives `setMessageRendererRegistry(...)` — the host's map does not need to mention it. A widget message carries
@@ -382,7 +391,7 @@ setSlotContext(() => ({ ...hostContext, widget: handlers, language: i18n.languag
 ```
 
 `WidgetPinned` is a strip above the feed for widgets waiting for the viewer (`items: { messageId, view }[]`,
-`onSelect(messageId)`, `title?`). It never acts: tapping it only tells the host which message to scroll to.
+`onSelect(messageId)`, `strings?`, `title?`). It never acts: tapping it only tells the host which message to scroll to.
 
 ```svelte
 <WidgetPinned items={pinned} onSelect={(id) => scrollToMessage(id)} />
