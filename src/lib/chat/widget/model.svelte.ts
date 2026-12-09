@@ -101,6 +101,7 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     failed = false
     lastPress = p
     changeSeq++ // a change in flight is outdated by this press
+    cancelChange() // the press carries the draft; a leftover change would wipe its reply's errors
     try {
       const reply = await h.act({ messageId, ...p })
       lastPress = null
@@ -112,10 +113,17 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     }
   }
 
+  const cancelChange = () => {
+    if (changeTimer) clearTimeout(changeTimer)
+    changeTimer = null
+  }
+
   const sendChange = async () => {
     changeTimer = null
     const h = handlers()
-    if (!h?.change || pending !== null) return
+    // After a press settles as invalid or failed, a non-empty draft is not re-sent as a change until
+    // the next keystroke — intended: the press reply (or the retry line) already answers that input.
+    if (!h?.change || pending !== null || editableKeys(view).size === 0) return
     const seq = ++changeSeq
     try {
       const input = values(true)
@@ -151,7 +159,7 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
         errors = Object.fromEntries(Object.entries(errors).filter(([k]) => k !== blockKey && !k.startsWith(`${blockKey}.`)))
       }
       if (!handlers()?.change || editableKeys(view).size === 0) return
-      if (changeTimer) clearTimeout(changeTimer)
+      cancelChange()
       changeTimer = setTimeout(sendChange, CHANGE_DELAY_MS)
     },
     async press(action, option) {
@@ -166,11 +174,7 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     sync
   }
 
-  const dispose = () => {
-    if (changeTimer) clearTimeout(changeTimer)
-    changeTimer = null
-  }
-  return { model, dispose }
+  return { model, dispose: cancelChange }
 }
 
 /** The model of a widget message; survives unmounting of its feed row. Same messageId → same model, synced to `view`. */

@@ -227,6 +227,51 @@ describe('widget model', () => {
     expect(m.input.form).toEqual({ email: 'later@y.z' })
   })
 
+  it('press отменяет отложенный change: invalid-ошибки не стираются оставшимся таймером', async () => {
+    const act = vi.fn(async () => reply('invalid', view({ version: 2 }), { 'form.email': 'Bad email' }))
+    const change = vi.fn(async () => reply('ok', view({ version: 3 })))
+    const m = widgetModel('m1', view(), () => ({ act, change }))
+    m.setValue('form', { email: 'bad' })
+    vi.advanceTimersByTime(100)
+    await m.press(submit)
+    vi.advanceTimersByTime(1000)
+    await flush()
+    expect(change).not.toHaveBeenCalled()
+    expect(m.errors).toEqual({ 'form.email': 'Bad email' })
+  })
+
+  it('ответ change, пришедший после начатого и завершённого press, отбрасывается', async () => {
+    const d = deferred<WidgetReply>()
+    const change = vi.fn().mockReturnValueOnce(d.promise)
+    const act = vi.fn(async () => reply('invalid', view({ version: 2 }), { 'form.email': 'Bad email' }))
+    const m = widgetModel('m1', view(), () => ({ act, change }))
+    m.setValue('form', { email: 'bad' })
+    vi.advanceTimersByTime(400)
+    expect(change).toHaveBeenCalledTimes(1)
+    await m.press(submit)
+    d.resolve(reply('ok', view({ version: 5, state: 'done' })))
+    await flush()
+    expect(m.view.version).toBe(2)
+    expect(m.errors).toEqual({ 'form.email': 'Bad email' })
+  })
+
+  it('retry во время идущего press ничего не шлёт', async () => {
+    const d = deferred<WidgetReply>()
+    const act = vi.fn<WidgetHandlers['act']>()
+    act.mockRejectedValueOnce(new Error('offline'))
+    act.mockReturnValueOnce(d.promise)
+    const m = widgetModel('m1', view(), () => ({ act }))
+    await m.press(submit)
+    expect(m.failed).toBe(true)
+    const retrying = m.retry()
+    expect(m.pending).toBe('confirm')
+    await m.retry()
+    expect(act).toHaveBeenCalledTimes(2)
+    d.resolve(reply('ok', view({ version: 2 })))
+    await retrying
+    expect(m.failed).toBe(false)
+  })
+
   it('без обработчика change setValue запросов не шлёт', () => {
     const act = vi.fn()
     const m = widgetModel('m1', view(), () => ({ act }))
