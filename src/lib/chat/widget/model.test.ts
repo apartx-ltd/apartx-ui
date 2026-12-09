@@ -344,4 +344,72 @@ describe('widget model', () => {
     expect(m.local('gone', () => ({ n: 2 })).n).toBe(2)
     expect(b.n).toBe(1)
   })
+
+  it('press: ключ идемпотентности строится из getRandomValues (crypto без UUID-метода), уникален и не короче 8 символов', async () => {
+    const real = globalThis.crypto
+    vi.stubGlobal('crypto', { getRandomValues: <T extends ArrayBufferView>(a: T) => real.getRandomValues(a as any) as T })
+    try {
+      const act = vi.fn(async (args: { version: number }) => reply('ok', view({ version: args.version + 1 })))
+      const m = widgetModel('m1', view(), () => ({ act }))
+      await m.press(submit)
+      await m.press(submit)
+      await m.press(submit)
+      const keys = act.mock.calls.map((c) => (c[0] as any).key as string)
+      expect(keys).toHaveLength(3)
+      expect(new Set(keys).size).toBe(3)
+      for (const key of keys) expect(key.length).toBeGreaterThanOrEqual(8)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('повторное получение модели с другими обработчиками: зовутся новые, а не первые', async () => {
+    const m = widgetModel('m1', view(), () => undefined)
+    await m.press(submit)
+    const act = vi.fn(async () => reply('ok', view({ version: 2 })))
+    expect(widgetModel('m1', view(), () => ({ act }))).toBe(m)
+    await m.press(submit)
+    expect(act).toHaveBeenCalledTimes(1)
+    const act2 = vi.fn(async () => reply('ok', view({ version: 3 })))
+    widgetModel('m1', view({ version: 2 }), () => ({ act: act2 }))
+    await m.press(submit)
+    expect(act2).toHaveBeenCalledTimes(1)
+    expect(act).toHaveBeenCalledTimes(1)
+  })
+
+  it('outdated: schema 2 + блок fields с неизвестным типом поля → true; при schema 1 → false', () => {
+    const fields = (schema: number) => view({
+      schema,
+      blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'level', type: 'slider' as any, label: 'Level' }] }]
+    })
+    expect(widgetModel('m1', fields(2), () => undefined).outdated).toBe(true)
+    expect(widgetModel('m2', fields(1), () => undefined).outdated).toBe(false)
+    const known = view({ schema: 2, blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'a', type: 'text', label: 'A' }] }] })
+    expect(widgetModel('m3', known, () => undefined).outdated).toBe(false)
+  })
+
+  it('неизвестный тип поля не попадает в ввод: ни значение вида, ни запись черновика', async () => {
+    const act = vi.fn(async () => reply('ok', view({ version: 2 })))
+    const v = view({ blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [
+      { key: 'a', type: 'text', label: 'A', value: 'x' },
+      { key: 'level', type: 'slider' as any, label: 'Level', value: '5' }
+    ] }] })
+    const m = widgetModel('m1', v, () => ({ act }))
+    expect(m.input).toEqual({ form: { a: 'x' } })
+    m.setValue('form', { a: 'y', level: '7' })
+    await m.press(submit)
+    expect((act.mock.calls[0] as any)[0].input).toEqual({ form: { a: 'y' } })
+  })
+
+  it('вид без blocks и actions: модель нормализует их в пустые массивы и не падает', () => {
+    const broken = { ...view(), blocks: undefined, actions: undefined } as unknown as WidgetViewData
+    const m = widgetModel('m1', broken, () => undefined)
+    expect(m.view.blocks).toEqual([])
+    expect(m.view.actions).toEqual([])
+    expect(m.input).toEqual({})
+    expect(m.outdated).toBe(false)
+    m.sync({ ...view({ version: 2 }), blocks: null } as unknown as WidgetViewData)
+    expect(m.view.version).toBe(2)
+    expect(m.view.blocks).toEqual([])
+  })
 })

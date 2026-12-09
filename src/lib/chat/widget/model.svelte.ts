@@ -1,4 +1,5 @@
 import { WIDGET_SCHEMA } from './types'
+import { pressKey } from './helpers'
 import type { WidgetAction, WidgetHandlers, WidgetInput, WidgetReply, WidgetViewData } from './types'
 
 export interface WidgetModel {
@@ -34,10 +35,29 @@ type Press = { actionId: string, option?: string, version: number, input: Widget
 
 const INPUT_TYPES = ['choice', 'fields', 'upload']
 const KNOWN_TYPES = ['text', 'rows', 'table', 'steps', 'metrics', 'files', 'code', 'person', 'media', 'section', ...INPUT_TYPES]
+/** Field types of a `fields` block this kit can edit; a newer one is shown read-only and never enters the input. */
+export const KNOWN_FIELD_TYPES = ['text', 'textarea', 'number', 'phone', 'email', 'code', 'toggle', 'select', 'dateRange']
 const CHANGE_DELAY_MS = 400
 const MAX_MODELS = 200
 
-const models = new Map<string, { model: WidgetModel, dispose(): void }>()
+const models = new Map<string, { model: WidgetModel, dispose(): void, setHandlers(next: () => WidgetHandlers | undefined): void }>()
+
+/** A view off the wire may lack its arrays: the kit draws what it can instead of throwing. */
+const normalize = (view: WidgetViewData): WidgetViewData =>
+  Array.isArray(view.blocks) && Array.isArray(view.actions)
+    ? view
+    : { ...view, blocks: Array.isArray(view.blocks) ? view.blocks : [], actions: Array.isArray(view.actions) ? view.actions : [] }
+
+type AnyField = { key: string, type: string, value?: unknown }
+const fieldsOf = (block: AnyBlock): AnyField[] => (Array.isArray(block.fields) ? (block.fields as AnyField[]) : [])
+const knownField = (field: AnyField) => KNOWN_FIELD_TYPES.includes(field.type)
+
+/** Only the block's own fields of a known type: a draft or a view value never carries a newer field type. */
+const knownFieldValues = (block: AnyBlock, value: unknown): unknown => {
+  if (!value || typeof value !== 'object') return value
+  const keys = new Set(fieldsOf(block).filter(knownField).map((f) => f.key))
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([k]) => keys.has(k)))
+}
 
 const flatBlocks = (view: WidgetViewData): AnyBlock[] =>
   (view.blocks as AnyBlock[]).flatMap((b) => (b.type === 'section' && Array.isArray(b.blocks) ? [b, ...b.blocks] : [b]))
@@ -49,17 +69,18 @@ const editableKeys = (view: WidgetViewData) =>
   new Set(inputBlocks(view).filter((b) => !b.readonly).map((b) => b.key as string))
 
 function blockValue(block: AnyBlock): unknown {
-  if (block.type === 'choice') return (block.selected as string[] | undefined) ?? []
+  if (block.type === 'choice') return Array.isArray(block.selected) ? (block.selected as string[]) : []
   if (block.type === 'fields') {
-    const fields = (block.fields as { key: string, value?: unknown }[] | undefined) ?? []
-    return Object.fromEntries(fields.filter((f) => f.value !== undefined).map((f) => [f.key, f.value]))
+    return Object.fromEntries(fieldsOf(block).filter((f) => knownField(f) && f.value !== undefined).map((f) => [f.key, f.value]))
   }
-  const files = (block.files as { fileId: string, status?: string }[] | undefined) ?? []
+  const files = Array.isArray(block.files) ? (block.files as { fileId: string, status?: string }[]) : []
   return files.filter((f) => f.status === undefined || f.status === 'uploaded').map((f) => f.fileId)
 }
 
-function create(messageId: string, initial: WidgetViewData, handlers: () => WidgetHandlers | undefined) {
-  let view = $state.raw(initial)
+function create(messageId: string, initial: WidgetViewData, initialHandlers: () => WidgetHandlers | undefined) {
+  // Replaced on every widgetModel() call: the model always asks the newest mounted view for its handlers.
+  let handlers = initialHandlers
+  let view = $state.raw(normalize(initial))
   let draft = $state.raw<WidgetInput>({})
   let errors = $state.raw<Record<string, string>>({})
   let pending = $state<string | null>(null)
@@ -77,13 +98,15 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     for (const block of inputBlocks(view)) {
       const key = block.key as string
       if (onlyEditable && block.readonly) continue
-      out[key] = !block.readonly && key in draft ? draft[key] : blockValue(block)
+      const value = !block.readonly && key in draft ? draft[key] : blockValue(block)
+      out[key] = block.type === 'fields' ? knownFieldValues(block, value) : value
     }
     return out
   }
 
-  const sync = (next: WidgetViewData) => {
-    if (next.version <= view.version) return
+  const sync = (incoming: WidgetViewData) => {
+    if (incoming.version <= view.version) return
+    const next = normalize(incoming)
     const keep = editableKeys(next)
     draft = Object.fromEntries(Object.entries(draft).filter(([k]) => keep.has(k)))
     errors = {}
@@ -151,7 +174,8 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     get failed() { return failed },
     get outdated() {
       return view.schema > WIDGET_SCHEMA
-        && flatBlocks(view).some((b) => !KNOWN_TYPES.includes(b.type) && typeof b.key === 'string')
+        && flatBlocks(view).some((b) => (!KNOWN_TYPES.includes(b.type) && typeof b.key === 'string')
+          || (b.type === 'fields' && fieldsOf(b).some((f) => !knownField(f))))
     },
     get busy() { return Object.values(uploading).some(Boolean) },
     get expanded() { return expanded },
@@ -179,7 +203,7 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     },
     async press(action, option) {
       if (action.kind !== 'submit' || pending !== null || model.busy) return
-      const key = globalThis.crypto.randomUUID()
+      const key = pressKey()
       await send({ actionId: action.id, ...(option !== undefined ? { option } : {}), version: view.version, input: values(true), key })
     },
     async retry() {
@@ -189,15 +213,17 @@ function create(messageId: string, initial: WidgetViewData, handlers: () => Widg
     sync
   }
 
-  return { model, dispose: cancelChange }
+  return { model, dispose: cancelChange, setHandlers(next: () => WidgetHandlers | undefined) { handlers = next } }
 }
 
-/** The model of a widget message; survives unmounting of its feed row. Same messageId → same model, synced to `view`. */
+/** The model of a widget message; survives unmounting of its feed row. Same messageId → same model, synced to `view`;
+ *  the model then reads `handlers` of the latest caller (a remount with handlers revives a model made without them). */
 export function widgetModel(messageId: string, view: WidgetViewData, handlers: () => WidgetHandlers | undefined): WidgetModel {
   const existing = models.get(messageId)
   if (existing) {
     models.delete(messageId)
     models.set(messageId, existing)
+    existing.setHandlers(handlers)
     existing.model.sync(view)
     return existing.model
   }
