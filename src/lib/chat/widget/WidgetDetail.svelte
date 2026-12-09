@@ -59,7 +59,7 @@
 
   const next = (event: MouseEvent) => {
     event.stopPropagation()
-    if (nextPage !== undefined) void load(nextPage)
+    if (!loading && nextPage !== undefined) void load(nextPage)
   }
   const retry = (event: MouseEvent) => {
     event.stopPropagation()

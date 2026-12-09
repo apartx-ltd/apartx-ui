@@ -234,7 +234,7 @@ describe('widget view', () => {
   const dq = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null
 
   describe('detail', () => {
-    afterEach(() => { document.body.innerHTML = '' })
+    afterEach(() => { document.body.innerHTML = ''; delete (Element.prototype as any).animate })
 
     it('open: detail called with the action id and page 0; response blocks shown in a dialog, no actions', async () => {
       const reply = deferred<{ view: WidgetViewData }>()
@@ -298,6 +298,73 @@ describe('widget view', () => {
       expect(detail).toHaveBeenLastCalledWith({ messageId: 'm1', id: 'details', page: 1 })
       expect(dq('widget-detail-error')).toBeNull()
       expect(dq('widget-detail')!.textContent).toContain('Page one')
+    })
+
+    const twoOpens = (): WidgetViewData => ({
+      ...fx('navigation'),
+      actions: [
+        { id: 'first', label: 'First', style: 'ghost', kind: 'open' },
+        { id: 'second', label: 'Second', style: 'ghost', kind: 'open' }
+      ]
+    })
+    const closeDetail = async () => {
+      // jsdom has no Web Animations: finish the outro at once.
+      ;(Element.prototype as any).animate = function () {
+        const anim: any = { cancel() {}, finish() {}, pause() {}, play() {}, currentTime: 0, finished: Promise.resolve() }
+        Object.defineProperty(anim, 'onfinish', { set(fn: () => void) { queueMicrotask(fn) } })
+        return anim
+      }
+      vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
+      ;(dq('widget-detail')!.querySelector('[aria-label="Close"]') as HTMLElement).click()
+      await settle()
+    }
+
+    it('a late reply of a closed dialog is discarded when it is reopened for another id', async () => {
+      const a = deferred<{ view: WidgetViewData }>()
+      const b = deferred<{ view: WidgetViewData }>()
+      const detail = vi.fn().mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise)
+      render(twoOpens(), { handlers: { act: vi.fn(), detail } })
+      action('first')!.click()
+      await settle()
+      await closeDetail()
+      action('second')!.click()
+      await settle()
+      expect(detail).toHaveBeenLastCalledWith({ messageId: 'm1', id: 'second', page: 0 })
+      a.resolve({ view: detailView('Title A', 'Text of A') })
+      await settle()
+      expect(document.body.textContent).not.toContain('Text of A')
+      expect(dq('widget-detail-loading')).not.toBeNull()
+      b.resolve({ view: detailView('Title B', 'Text of B') })
+      await settle()
+      expect(dq('widget-detail')!.textContent).toContain('Text of B')
+      expect(dq('widget-detail')!.textContent).not.toContain('Text of A')
+      expect(dq('widget-detail')!.textContent).toContain('Title B')
+    })
+
+    it('close and reopen restarts from page 0 with the blocks reset', async () => {
+      const fresh = deferred<{ view: WidgetViewData, nextPage?: number }>()
+      const detail = vi.fn()
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page zero'), nextPage: 1 })
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page one') })
+        .mockReturnValueOnce(fresh.promise)
+      render(fx('navigation'), { handlers: { act: vi.fn(), detail } })
+      action('details')!.click()
+      await settle()
+      dq('widget-detail-next')!.click()
+      await settle()
+      expect(dq('widget-detail')!.textContent).toContain('Page one')
+      await closeDetail()
+      action('details')!.click()
+      await settle()
+      expect(detail).toHaveBeenLastCalledWith({ messageId: 'm1', id: 'details', page: 0 })
+      expect(dq('widget-detail-loading')).not.toBeNull()
+      expect(dq('widget-detail')!.textContent).not.toContain('Page')
+      fresh.resolve({ view: detailView('Pages', 'Fresh zero'), nextPage: 1 })
+      await settle()
+      expect(dq('widget-detail')!.textContent).toContain('Fresh zero')
+      expect(dq('widget-detail')!.textContent).not.toContain('Page one')
+      expect(dq('widget-detail')!.textContent).not.toContain('Page zero')
+      expect(dq('widget-detail-next')).not.toBeNull()
     })
 
     it('without handlers.detail there is no open action', () => {
