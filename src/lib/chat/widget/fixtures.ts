@@ -213,6 +213,32 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     actions: [confirmAction]
   }),
 
+  future_schema_display: card('future_schema_display', {
+    schema: 2,
+    header: { title: 'Future card' },
+    blocks: [
+      { type: 'text', alt: 'Text', text: 'Known block.' },
+      { type: 'hologram', alt: 'Alternative text of a display block' }
+    ],
+    actions: [confirmAction]
+  }),
+
+  navigation: card('navigation', {
+    header: { title: 'Navigation' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'Links and pages.' }],
+    actions: [
+      { id: 'site', label: 'Open site', style: 'secondary', kind: 'link', url: 'https://example.com/page' },
+      { id: 'page', label: 'Open page', style: 'secondary', kind: 'route', route: 'items/a' },
+      { id: 'details', label: 'Details', style: 'ghost', kind: 'open' }
+    ]
+  }),
+  timer: card('timer', {
+    header: { title: 'Timed card' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'Answer before the deadline.' }],
+    timer: { until: '2030-01-01T02:14:00.000Z', label: 'Time left' },
+    actions: [confirmAction]
+  }),
+
   danger_confirm: card('danger_confirm', {
     header: { title: 'Dangerous action' },
     blocks: [{ type: 'text', alt: 'Text', text: 'This cannot be undone.' }],

@@ -1,0 +1,359 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { mount, unmount, flushSync } from 'svelte'
+import Harness from './widget-view.harness.svelte'
+import { widgetFixtures } from './fixtures'
+import { resetWidgetModels } from './model.svelte'
+import { ConfirmDialog } from '../../ui/overlays/confirm.svelte'
+import type { WidgetHandlers, WidgetReply, WidgetViewData } from './types'
+
+let comp: any = null
+let target: HTMLElement
+
+function render(view: WidgetViewData, opts: { handlers?: WidgetHandlers, onOpen?: (id: string) => void, onRowClick?: () => void } = {}) {
+  target = document.createElement('div')
+  document.body.appendChild(target)
+  comp = mount(Harness, { target, props: { view, ...opts } as any })
+  flushSync()
+  return comp
+}
+
+const fx = (name: string) => structuredClone(widgetFixtures[name])
+const bump = (view: WidgetViewData, patch: Partial<WidgetViewData> = {}): WidgetViewData => ({ ...view, version: view.version + 1, ...patch })
+const settle = async () => {
+  flushSync()
+  for (let i = 0; i < 3; i++) await Promise.resolve()
+  await new Promise((r) => setTimeout(r, 0))
+  flushSync()
+}
+const deferred = <T>() => {
+  let resolve!: (v: T) => void
+  let reject!: (e: unknown) => void
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+
+const q = (id: string) => target.querySelector(`[data-testid="${id}"]`) as HTMLElement | null
+const root = () => q('widget')!
+/** The clickable element of an action: for a split button — its main part. */
+const action = (id: string) => {
+  const el = target.querySelector(`[data-action-id="${id}"]`) as HTMLElement | null
+  if (!el || el.getAttribute('data-testid') === 'widget-action') return el as HTMLButtonElement | null
+  return el.querySelector('[data-testid="widget-action"]') as HTMLButtonElement | null
+}
+const actions = () => Array.from(target.querySelectorAll('[data-action-id]')) as HTMLElement[]
+const typeInto = (el: HTMLElement, value: string) => {
+  ;(el as HTMLInputElement).value = value
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+}
+const noteInput = () => target.querySelector('[data-testid="widget-field"][data-field-key="note"] input') as HTMLInputElement
+
+afterEach(() => {
+  if (comp) unmount(comp)
+  comp = null
+  target?.remove()
+  resetWidgetModels()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+describe('widget view', () => {
+  it('active: a click on primary calls act; until the reply buttons are disabled and aria-busy; after ok the new view is drawn', async () => {
+    const reply = deferred<WidgetReply>()
+    const act = vi.fn().mockReturnValue(reply.promise)
+    render(fx('state_active'), { handlers: { act } })
+    expect(root().getAttribute('data-state')).toBe('active')
+    expect(root().getAttribute('data-version')).toBe('1')
+    expect(root().getAttribute('data-name')).toBe('state_active')
+    expect(root().hasAttribute('aria-busy')).toBe(false)
+
+    action('confirm')!.click()
+    flushSync()
+    expect(act).toHaveBeenCalledTimes(1)
+    expect(act.mock.calls[0][0]).toMatchObject({ messageId: 'm1', actionId: 'confirm', version: 1, input: { form: { note: 'Sample' } } })
+    expect(typeof act.mock.calls[0][0].key).toBe('string')
+    expect(action('confirm')!.disabled).toBe(true)
+    expect(action('decline')!.disabled).toBe(true)
+    expect(action('confirm')!.querySelector('.animate-spin')).not.toBeNull()
+    expect(action('decline')!.querySelector('.animate-spin')).toBeNull()
+    expect(root().getAttribute('aria-busy')).toBe('true')
+
+    reply.resolve({ status: 'ok', view: bump(fx('state_done')) })
+    await settle()
+    expect(root().getAttribute('data-state')).toBe('done')
+    expect(root().getAttribute('data-version')).toBe('2')
+    expect(root().hasAttribute('aria-busy')).toBe(false)
+    expect(q('widget-result')!.textContent).toContain('Done')
+  })
+
+  it('danger: confirmation first; refusal — act not called; consent — called', async () => {
+    const open = vi.spyOn(ConfirmDialog, 'open').mockResolvedValueOnce(false).mockResolvedValueOnce(true)
+    const act = vi.fn().mockResolvedValue({ status: 'ok', view: bump(fx('danger_confirm')) })
+    render(fx('danger_confirm'), { handlers: { act } })
+    expect(action('remove')!.getAttribute('data-style')).toBe('danger')
+
+    action('remove')!.click()
+    await settle()
+    expect(open).toHaveBeenCalledWith({ title: 'Remove item?', text: 'This cannot be undone.', confirmText: 'Remove', cancelText: 'Cancel' })
+    expect(act).not.toHaveBeenCalled()
+
+    action('remove')!.click()
+    await settle()
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(act).toHaveBeenCalledTimes(1)
+    expect(act.mock.calls[0][0].actionId).toBe('remove')
+  })
+
+  it('an action with options: picking the second option and pressing sends the option', async () => {
+    const act = vi.fn().mockResolvedValue({ status: 'ok', view: bump(fx('action_options')) })
+    render(fx('action_options'), { handlers: { act } })
+    expect(actions().map((a) => a.getAttribute('data-action-id'))).toEqual(['send', 'skip'])
+    q('widget-action-toggle')!.click()
+    await settle()
+    ;(document.querySelector('[data-testid="widget-action-option-later"]') as HTMLElement).click()
+    await settle()
+    expect(action('send')!.textContent).toContain('Later')
+    action('send')!.click()
+    await settle()
+    expect(act).toHaveBeenCalledTimes(1)
+    expect(act.mock.calls[0][0]).toMatchObject({ actionId: 'send', option: 'later' })
+  })
+
+  it('invalid: the error is at the field, the typed text stays, buttons are enabled again', async () => {
+    const view = fx('state_active')
+    const act = vi.fn().mockResolvedValue({ status: 'invalid', view, errors: { 'form.note': 'Too short' } })
+    render(view, { handlers: { act } })
+    typeInto(noteInput(), 'Typed')
+    action('confirm')!.click()
+    await settle()
+    expect(act.mock.calls[0][0].input).toEqual({ form: { note: 'Typed' } })
+    expect(q('widget-field-error')!.textContent).toContain('Too short')
+    expect(noteInput().value).toBe('Typed')
+    expect(action('confirm')!.disabled).toBe(false)
+    expect(action('decline')!.disabled).toBe(false)
+  })
+
+  it('stale: the view from the reply is drawn, act is called once', async () => {
+    const view = fx('state_active')
+    const act = vi.fn().mockResolvedValue({ status: 'stale', view: bump(view, { header: { title: 'Updated title' } }) })
+    render(view, { handlers: { act } })
+    action('confirm')!.click()
+    await settle()
+    expect(act).toHaveBeenCalledTimes(1)
+    expect(q('widget-header')!.textContent).toContain('Updated title')
+    expect(root().getAttribute('data-version')).toBe('2')
+  })
+
+  it('network down: a line with retry; retry sends the same key', async () => {
+    const view = fx('state_active')
+    const act = vi.fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ status: 'ok', view: bump(view, { state: 'done', actions: [] }) })
+    render(view, { handlers: { act } })
+    action('confirm')!.click()
+    await settle()
+    expect(q('widget-failed')!.textContent).toContain("Couldn't send. Try again")
+    expect(action('confirm')!.disabled).toBe(false)
+    q('widget-retry')!.click()
+    await settle()
+    expect(act).toHaveBeenCalledTimes(2)
+    expect(act.mock.calls[1][0].key).toBe(act.mock.calls[0][0].key)
+    expect(act.mock.calls[1][0].actionId).toBe('confirm')
+    expect(q('widget-failed')).toBeNull()
+    expect(root().getAttribute('data-state')).toBe('done')
+  })
+
+  it('done: input blocks are readonly; result has role="status"', () => {
+    render(fx('state_done'), { handlers: { act: vi.fn() } })
+    expect(noteInput().disabled).toBe(true)
+    const result = q('widget-result')!
+    expect(result.getAttribute('role')).toBe('status')
+    expect(result.getAttribute('data-tone')).toBe('success')
+    expect(result.textContent).toContain('Done')
+    expect(result.querySelector('li')!.textContent).toContain('Step one')
+  })
+
+  it('expired and cancelled: no buttons at all', () => {
+    render(fx('state_expired'), { handlers: { act: vi.fn() } })
+    expect(actions()).toHaveLength(0)
+    expect(target.querySelector('button[data-testid="widget-action"]')).toBeNull()
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('state_cancelled'), { handlers: { act: vi.fn() } })
+    expect(actions()).toHaveLength(0)
+  })
+
+  it('processing from the server: buttons disabled without a local press, no spinner', () => {
+    const act = vi.fn()
+    render({ ...fx('state_processing'), actions: fx('state_active').actions }, { handlers: { act } })
+    expect(action('confirm')!.disabled).toBe(true)
+    expect(action('decline')!.disabled).toBe(true)
+    expect(target.querySelector('.animate-spin')).toBeNull()
+    action('confirm')!.click()
+    expect(act).not.toHaveBeenCalled()
+  })
+
+  it('link is an anchor with rel noopener; route calls handlers.route; open calls onOpen; without handlers route and open are not drawn', () => {
+    const route = vi.fn()
+    const onOpen = vi.fn()
+    render(fx('navigation'), { handlers: { act: vi.fn(), route }, onOpen })
+    const link = action('site') as unknown as HTMLAnchorElement
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('https://example.com/page')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link.getAttribute('data-kind')).toBe('link')
+    action('page')!.click()
+    expect(route).toHaveBeenCalledWith('items/a', { _id: 'm1' })
+    action('details')!.click()
+    expect(onOpen).toHaveBeenCalledWith('details')
+
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('navigation'), { handlers: { act: vi.fn() } })
+    expect(action('site')).not.toBeNull()
+    expect(action('page')).toBeNull()
+    expect(action('details')).toBeNull()
+  })
+
+  it('table "more" is shown only when the view can open', () => {
+    render(fx('table_more'), { handlers: { act: vi.fn() } })
+    expect(q('widget-table-more')).toBeNull()
+    unmount(comp); target.remove(); resetWidgetModels()
+    const onOpen = vi.fn()
+    render(fx('table_more'), { handlers: { act: vi.fn() }, onOpen })
+    q('widget-table-more')!.click()
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('schema 2 with an unknown input block: submit hidden, update_app line; with an unknown display block: alt and buttons stay', () => {
+    render(fx('future_schema'), { handlers: { act: vi.fn() } })
+    expect(action('confirm')).toBeNull()
+    expect(q('widget-update-app')!.textContent).toContain('Update the app to see this message')
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('future_schema_display'), { handlers: { act: vi.fn() } })
+    expect(target.textContent).toContain('Alternative text of a display block')
+    expect(action('confirm')).not.toBeNull()
+    expect(q('widget-update-app')).toBeNull()
+  })
+
+  it('layout line: no card shell, blocks open on tap', () => {
+    const view: WidgetViewData = { ...fx('line'), blocks: [{ type: 'text', alt: 'Text', text: 'Line details' }] }
+    render(view, { handlers: { act: vi.fn() } })
+    expect(root().getAttribute('data-layout')).toBe('line')
+    expect(q('widget-line')).not.toBeNull()
+    expect(q('widget-header')).toBeNull()
+    expect(root().className).not.toContain('border')
+    expect(target.textContent).toContain('Item A')
+    expect(target.textContent).not.toContain('Line details')
+    const toggle = q('widget-line-toggle')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    toggle.click()
+    flushSync()
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(target.textContent).toContain('Line details')
+  })
+
+  it('provenance agent is marked; system is not', () => {
+    render(fx('provenance_agent'))
+    expect(q('widget-provenance')!.textContent).toContain('From the assistant')
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('provenance_system'))
+    expect(q('widget-provenance')).toBeNull()
+  })
+
+  it('header: title, subtitle and a badge', () => {
+    render(fx('state_active'))
+    const header = q('widget-header')!
+    expect(header.textContent).toContain('Sample card')
+    expect(header.textContent).toContain('Two buttons')
+    expect(q('widget-badge')!.textContent).toContain('active')
+  })
+
+  it('without handlers: the view is drawn, submit buttons are disabled, nothing throws', () => {
+    render(fx('state_active'))
+    expect(q('widget-header')!.textContent).toContain('Sample card')
+    expect(noteInput().value).toBe('Sample')
+    expect(action('confirm')!.disabled).toBe(true)
+    expect(() => action('confirm')!.click()).not.toThrow()
+  })
+
+  it('a click on any button does not bubble to the parent', async () => {
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(false)
+    const onRowClick = vi.fn()
+    const act = vi.fn().mockReturnValue(new Promise(() => {}))
+    render(fx('navigation'), { handlers: { act, route: vi.fn() }, onOpen: vi.fn(), onRowClick })
+    const link = action('site')!
+    link.addEventListener('click', (e) => e.preventDefault())
+    for (const id of ['site', 'page', 'details']) action(id)!.click()
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('action_options'), { handlers: { act }, onRowClick })
+    q('widget-action-toggle')!.click()
+    await settle()
+    action('skip')!.click()
+    unmount(comp); target.remove(); resetWidgetModels()
+    render(fx('state_active'), { handlers: { act: vi.fn().mockRejectedValue(new Error('x')) }, onRowClick })
+    action('confirm')!.click()
+    await settle()
+    q('widget-retry')!.click()
+    await settle()
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  it('a newer view prop redraws; an older one does not', () => {
+    const view = fx('state_active')
+    const c = render(view)
+    c.setView(bump(view, { header: { title: 'Second' } }))
+    flushSync()
+    expect(q('widget-header')!.textContent).toContain('Second')
+    c.setView({ ...view, header: { title: 'Old' } })
+    flushSync()
+    expect(q('widget-header')!.textContent).toContain('Second')
+    expect(root().getAttribute('data-version')).toBe('2')
+  })
+
+  it('a changed messageId switches to that message\'s model', () => {
+    const c = render(fx('state_active'))
+    c.setMessageId('m2')
+    c.setView(fx('provenance_agent'))
+    flushSync()
+    expect(root().getAttribute('data-name')).toBe('provenance_agent')
+    expect(q('widget-provenance')).not.toBeNull()
+  })
+
+  it('timer: label and time left, ticks, goes out at the end without changing the state', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date('2030-01-01T00:00:00.000Z'))
+    render(fx('timer'), { handlers: { act: vi.fn() } })
+    const timer = () => q('widget-timer')
+    expect(timer()!.textContent).toContain('Time left')
+    expect(timer()!.textContent).toContain('2 hr 14 min')
+    vi.advanceTimersByTime(60_000)
+    flushSync()
+    expect(timer()!.textContent).toContain('2 hr 13 min')
+    vi.advanceTimersByTime((2 * 60 + 12) * 60_000 + 30_000)
+    flushSync()
+    expect(timer()!.textContent).toContain('30 sec')
+    vi.advanceTimersByTime(1000)
+    flushSync()
+    expect(timer()!.textContent).toContain('29 sec')
+    vi.advanceTimersByTime(30_000)
+    flushSync()
+    expect(timer()).toBeNull()
+    expect(root().getAttribute('data-state')).toBe('active')
+    expect(action('confirm')!.disabled).toBe(true)
+  })
+
+  it('actions: style maps to data-style, ghost goes last, labels wrap', () => {
+    render(fx('long_content'), { handlers: { act: vi.fn() } })
+    const long = action('long')!
+    expect(long.getAttribute('data-style')).toBe('primary')
+    expect(long.getAttribute('data-kind')).toBe('submit')
+    expect(long.className).toContain('whitespace-normal')
+    expect(long.className).not.toContain('truncate')
+    unmount(comp); target.remove(); resetWidgetModels()
+    const view = fx('state_active')
+    view.actions = [{ id: 'later', label: 'Later', style: 'ghost', kind: 'submit' }, ...view.actions]
+    render(view, { handlers: { act: vi.fn() } })
+    expect(actions().map((a) => a.getAttribute('data-action-id'))).toEqual(['confirm', 'decline', 'later'])
+  })
+})

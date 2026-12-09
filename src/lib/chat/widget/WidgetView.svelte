@@ -1,0 +1,75 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { ConfirmDialog } from '../../ui/overlays/confirm.svelte'
+  import WidgetCard from './WidgetCard.svelte'
+  import { widgetModel } from './model.svelte'
+  import { widgetStrings, type WidgetStrings } from './strings'
+  import type { WidgetAction, WidgetHandlers, WidgetViewData } from './types'
+
+  /** A widget message: independent of the feed, works on any page. */
+  let { messageId, view, handlers = undefined, locale = 'en', strings = widgetStrings(), onOpen = undefined }: {
+    messageId: string
+    view: WidgetViewData
+    handlers?: WidgetHandlers
+    locale?: string
+    strings?: WidgetStrings
+    /** Opens the detail view of an `open` action or a table's "more" by its id. */
+    onOpen?: (id: string) => void
+  } = $props()
+
+  // The getter reads the current `handlers` prop, so a host swapping handlers is picked up by the same model.
+  const handlersNow = () => handlers
+
+  let boundId = untrack(() => messageId)
+  let model = $state.raw(untrack(() => widgetModel(messageId, view, handlersNow)))
+
+  // A newer `view` prop is synced into the model (older ones are ignored there); a new messageId switches models.
+  $effect.pre(() => {
+    const id = messageId
+    const next = view
+    untrack(() => {
+      if (id !== boundId) {
+        boundId = id
+        model = widgetModel(id, next, handlersNow)
+        return
+      }
+      model.sync(next)
+    })
+  })
+
+  const open = $derived(onOpen || handlers?.detail ? (id: string) => onOpen?.(id) : undefined)
+
+  async function onAction(action: WidgetAction, option?: string) {
+    if (action.kind === 'open') {
+      open?.(action.id)
+      return
+    }
+    if (action.kind === 'route') {
+      if (action.route) handlers?.route?.(action.route, { _id: messageId })
+      return
+    }
+    if (action.kind !== 'submit' || !handlers || model.pending !== null) return
+    if (action.confirm) {
+      const ok = await ConfirmDialog.open({
+        title: action.confirm.title,
+        text: action.confirm.body,
+        confirmText: action.label,
+        cancelText: strings.cancel
+      })
+      if (!ok) return
+    }
+    await model.press(action, option)
+  }
+</script>
+
+<WidgetCard
+  {model}
+  {locale}
+  {strings}
+  {onAction}
+  onOpen={open}
+  canSubmit={!!handlers}
+  canRoute={!!handlers?.route}
+  upload={handlers?.upload}
+  {messageId}
+/>

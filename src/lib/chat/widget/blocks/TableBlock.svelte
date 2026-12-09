@@ -38,7 +38,7 @@
       </tbody>
     </table>
   </div>
-  {#if block.more}
+  {#if block.more && onOpen}
     {@const more = block.more}
     <Button
       variant="text"
