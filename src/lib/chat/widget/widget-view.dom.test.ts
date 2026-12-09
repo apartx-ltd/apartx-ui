@@ -225,6 +225,87 @@ describe('widget view', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
+  const detailView = (title: string, text: string): WidgetViewData => ({
+    ...fx('state_active'),
+    header: { title },
+    blocks: [{ type: 'text', alt: 'Text', text }],
+    actions: [{ id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }]
+  })
+  const dq = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null
+
+  describe('detail', () => {
+    afterEach(() => { document.body.innerHTML = '' })
+
+    it('open: detail called with the action id and page 0; response blocks shown in a dialog, no actions', async () => {
+      const reply = deferred<{ view: WidgetViewData }>()
+      const detail = vi.fn().mockReturnValue(reply.promise)
+      render(fx('navigation'), { handlers: { act: vi.fn(), detail } })
+      action('details')!.click()
+      await settle()
+      expect(detail).toHaveBeenCalledWith({ messageId: 'm1', id: 'details', page: 0 })
+      expect(dq('widget-detail')).not.toBeNull()
+      expect(dq('widget-detail-loading')).not.toBeNull()
+      reply.resolve({ view: detailView('Detail title', 'Detail text') })
+      await settle()
+      expect(dq('widget-detail-loading')).toBeNull()
+      expect(dq('widget-detail')!.textContent).toContain('Detail title')
+      expect(dq('widget-detail')!.textContent).toContain('Detail text')
+      expect(dq('widget-detail')!.querySelector('[data-action-id]')).toBeNull()
+      expect(dq('widget-detail-next')).toBeNull()
+    })
+
+    it('table "more" opens the same dialog with its actionId; onOpen is still notified', async () => {
+      const detail = vi.fn().mockResolvedValue({ view: detailView('All items', 'Everything') })
+      const onOpen = vi.fn()
+      render(fx('table_more'), { handlers: { act: vi.fn(), detail }, onOpen })
+      q('widget-table-more')!.click()
+      await settle()
+      expect(onOpen).toHaveBeenCalledWith('items_more')
+      expect(detail).toHaveBeenCalledWith({ messageId: 'm1', id: 'items_more', page: 0 })
+      expect(dq('widget-detail')!.textContent).toContain('Everything')
+    })
+
+    it('nextPage: "Next" loads and appends; no button without nextPage', async () => {
+      const detail = vi.fn()
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page zero'), nextPage: 1 })
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page one') })
+      render(fx('navigation'), { handlers: { act: vi.fn(), detail } })
+      action('details')!.click()
+      await settle()
+      expect(dq('widget-detail-next')).not.toBeNull()
+      dq('widget-detail-next')!.click()
+      await settle()
+      expect(detail).toHaveBeenLastCalledWith({ messageId: 'm1', id: 'details', page: 1 })
+      expect(dq('widget-detail')!.textContent).toContain('Page zero')
+      expect(dq('widget-detail')!.textContent).toContain('Page one')
+      expect(dq('widget-detail-next')).toBeNull()
+    })
+
+    it('error: a line with retry; retry repeats the same page and keeps loaded blocks', async () => {
+      const detail = vi.fn()
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page zero'), nextPage: 1 })
+        .mockRejectedValueOnce(new Error('down'))
+        .mockResolvedValueOnce({ view: detailView('Pages', 'Page one') })
+      render(fx('navigation'), { handlers: { act: vi.fn(), detail } })
+      action('details')!.click()
+      await settle()
+      dq('widget-detail-next')!.click()
+      await settle()
+      expect(dq('widget-detail-error')!.textContent).toContain("Couldn't send. Try again")
+      expect(dq('widget-detail')!.textContent).toContain('Page zero')
+      dq('widget-detail-retry')!.click()
+      await settle()
+      expect(detail).toHaveBeenLastCalledWith({ messageId: 'm1', id: 'details', page: 1 })
+      expect(dq('widget-detail-error')).toBeNull()
+      expect(dq('widget-detail')!.textContent).toContain('Page one')
+    })
+
+    it('without handlers.detail there is no open action', () => {
+      render(fx('navigation'), { handlers: { act: vi.fn() } })
+      expect(action('details')).toBeNull()
+    })
+  })
+
   it('schema 2 with an unknown input block: submit hidden, update_app line; with an unknown display block: alt and buttons stay', () => {
     render(fx('future_schema'), { handlers: { act: vi.fn() } })
     expect(action('confirm')).toBeNull()

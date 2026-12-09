@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
   import { ConfirmDialog } from '../../ui/overlays/confirm.svelte'
   import WidgetCard from './WidgetCard.svelte'
+  import WidgetDetail from './WidgetDetail.svelte'
   import { widgetModel } from './model.svelte'
   import { widgetStrings, type WidgetStrings } from './strings'
   import type { WidgetAction, WidgetHandlers, WidgetViewData } from './types'
@@ -37,7 +38,19 @@
     })
   })
 
-  const open = $derived(onOpen || handlers?.detail ? (id: string) => onOpen?.(id) : undefined)
+  let detailId = $state<string | undefined>(undefined)
+  let detailOpen = $state(false)
+  // With a detail handler the view opens the dialog itself (onOpen is only a notification).
+  const open = $derived(
+    onOpen || handlers?.detail
+      ? (id: string) => {
+          onOpen?.(id)
+          if (!handlers?.detail) return
+          detailId = id
+          detailOpen = true
+        }
+      : undefined
+  )
 
   async function onAction(action: WidgetAction, option?: string) {
     if (action.kind === 'open') {
@@ -73,3 +86,7 @@
   upload={handlers?.upload}
   {messageId}
 />
+
+{#if handlers?.detail && detailId}
+  <WidgetDetail {messageId} id={detailId} {handlers} {locale} {strings} bind:open={detailOpen} />
+{/if}
