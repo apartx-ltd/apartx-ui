@@ -14,7 +14,7 @@ function render(blocks: WidgetBlock[], opts: { handlers?: WidgetHandlers, onRowC
   const model = widgetModel('m1', view, () => opts.handlers)
   target = document.createElement('div')
   document.body.appendChild(target)
-  comp = mount(Harness, { target, props: { blocks, model: opts.bare ? undefined : model, onRowClick: opts.onRowClick } as any })
+  comp = mount(Harness, { target, props: { blocks, model: opts.bare ? undefined : model, onRowClick: opts.onRowClick, handlers: opts.handlers } as any })
   flushSync()
   return model
 }
@@ -318,5 +318,210 @@ describe('widget blocks: fields', () => {
     control('flag').click()
     control('name').click()
     expect(onRowClick).not.toHaveBeenCalled()
+  })
+})
+
+const uploadBlock = (extra: Record<string, unknown> = {}) =>
+  ({ type: 'upload', alt: 'Upload', key: 'docs', ...extra }) as any
+const deferred = <T,>() => {
+  let resolve!: (v: T) => void
+  let reject!: (e: unknown) => void
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+const pickFiles = (files: File[]) => {
+  const input = q('widget-upload-input') as HTMLInputElement
+  Object.defineProperty(input, 'files', { value: files, configurable: true })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+}
+const rows = () => Array.from(target.querySelectorAll('[data-testid="widget-upload-file"]')) as HTMLElement[]
+const mkFile = (name: string, size = 10, type = 'image/png') => {
+  const f = new File(['x'], name, { type })
+  Object.defineProperty(f, 'size', { value: size })
+  return f
+}
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); flushSync() }
+
+describe('widget blocks: upload, section', () => {
+  it('picking a file calls upload; progress 0.5 is shown; after success the id is in the block value', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    const file = mkFile('a.png')
+    pickFiles([file])
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(upload.mock.calls[0][0]).toBe(file)
+    expect(upload.mock.calls[0][1]).toMatchObject({ messageId: 'm1', blockKey: 'docs' })
+    expect(rows()[0].getAttribute('data-status')).toBe('uploading')
+    upload.mock.calls[0][1].onProgress(0.5)
+    flushSync()
+    expect(rows()[0].querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('50')
+    d.resolve({ fileId: 'f9', name: 'a.png', status: 'uploaded' })
+    await settle()
+    expect(model.input.docs).toEqual(['f9'])
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f9')
+  })
+
+  it('a file larger than maxMb is not sent and is shown with an error', () => {
+    const upload = vi.fn()
+    render([uploadBlock({ maxMb: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('big.png', 2 * 1024 * 1024)])
+    expect(upload).not.toHaveBeenCalled()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    expect(rows()[0].textContent).toContain('Upload failed')
+  })
+
+  it('a file over maxFiles is not sent', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ maxFiles: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png'), mkFile('b.png')])
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(rows().map((r) => r.getAttribute('data-status'))).toEqual(['uploading', 'failed'])
+  })
+
+  it('a file of a type outside accept is not sent', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ accept: ['image/*', '.pdf'] })], { handlers: { act: vi.fn(), upload } })
+    expect(q('widget-upload-input')!.getAttribute('accept')).toBe('image/*,.pdf')
+    pickFiles([mkFile('a.txt', 5, 'text/plain'), mkFile('b.PDF', 5, ''), mkFile('c.png')])
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(rows().map((r) => r.getAttribute('data-status'))).toEqual(['failed', 'uploading', 'uploading'])
+  })
+
+  it('a failed upload shows "Upload failed" and retry; the block value is unchanged; retry succeeds', async () => {
+    const first = deferred<any>()
+    const upload = vi.fn().mockReturnValueOnce(first.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    first.reject(new Error('net'))
+    await settle()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    expect(rows()[0].textContent).toContain('Upload failed')
+    expect(model.input.docs).toEqual([])
+    upload.mockResolvedValueOnce({ fileId: 'f1', name: 'a.png', status: 'uploaded' })
+    q('widget-upload-retry')!.click()
+    await settle()
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(model.input.docs).toEqual(['f1'])
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+  })
+
+  it('Remove drops the id from the value', async () => {
+    const upload = vi.fn().mockResolvedValue({ fileId: 'f2', name: 'b.png', status: 'uploaded' })
+    const model = render([uploadBlock({ files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })], { handlers: { act: vi.fn(), upload } })
+    expect(model.input.docs).toEqual(['f1'])
+    pickFiles([mkFile('b.png')])
+    await settle()
+    expect(model.input.docs).toEqual(['f1', 'f2'])
+    const remove = (id: string) => (rows().find((r) => r.getAttribute('data-file-id') === id)!.querySelector('[data-testid="widget-upload-remove"]') as HTMLElement).click()
+    remove('f1')
+    flushSync()
+    expect(model.input.docs).toEqual(['f2'])
+    expect(rows().length).toBe(1)
+    remove('f2')
+    flushSync()
+    expect(model.input.docs).toEqual([])
+    expect(rows().length).toBe(0)
+  })
+
+  it('while a file uploads model.busy is true; after it, false; unmounting mid-upload clears busy', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    expect(model.busy).toBe(false)
+    pickFiles([mkFile('a.png')])
+    expect(model.busy).toBe(true)
+    d.resolve({ fileId: 'f1', name: 'a.png', status: 'uploaded' })
+    await settle()
+    expect(model.busy).toBe(false)
+
+    const late = deferred<any>()
+    upload.mockReturnValueOnce(late.promise)
+    pickFiles([mkFile('b.png')])
+    expect(model.busy).toBe(true)
+    unmount(comp); comp = null
+    expect(model.busy).toBe(false)
+    late.resolve({ fileId: 'f2', name: 'b.png', status: 'uploaded' })
+    await Promise.resolve(); await Promise.resolve()
+    expect(model.input.docs).toEqual(['f1'])
+  })
+
+  it('readonly: no add and no remove buttons, the view files are shown; the same without an upload handler', () => {
+    const b = uploadBlock({ readonly: true, hints: ['Hint one'], files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })
+    render([b], { handlers: { act: vi.fn(), upload: vi.fn() } })
+    expect(q('widget-upload-add')).toBeNull()
+    expect(q('widget-upload-remove')).toBeNull()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].textContent).toContain('a.png')
+    expect(q('widget-upload-hint')!.textContent).toContain('Hint one')
+    unmount(comp); target.remove(); resetWidgetModels()
+    render([uploadBlock({ files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })], { handlers: { act: vi.fn() } })
+    expect(q('widget-upload-add')).toBeNull()
+    expect(q('widget-upload-remove')).toBeNull()
+    expect(rows().length).toBe(1)
+  })
+
+  it('the add button opens the hidden input; multiple only when maxFiles > 1; clicks do not bubble to the row', () => {
+    const onRowClick = vi.fn()
+    render([uploadBlock({ maxFiles: 3 })], { handlers: { act: vi.fn(), upload: vi.fn() }, onRowClick })
+    const input = q('widget-upload-input') as HTMLInputElement
+    const click = vi.spyOn(input, 'click')
+    q('widget-upload-add')!.click()
+    expect(click).toHaveBeenCalled()
+    expect(input.multiple).toBe(true)
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  const sectionBlock = (extra: Record<string, unknown> = {}) => ({
+    type: 'section', alt: 'Section', title: 'More details', blocks: [
+      { type: 'text', alt: 'Text', text: 'Hidden text' },
+      { type: 'fields', alt: 'Form', key: 'extra', fields: [{ key: 'note', type: 'text', label: 'Note' }] }
+    ], ...extra
+  }) as any
+
+  it('section: collapsed hides the body; a click expands it; aria-expanded changes; nested inputs work; state lives in the model', () => {
+    const model = render([sectionBlock({ collapsed: true })])
+    const toggle = q('widget-section-toggle')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(q('widget-section-body')).toBeNull()
+    expect(target.textContent).not.toContain('Hidden text')
+    toggle.click()
+    flushSync()
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(model.expanded['0']).toBe(true)
+    expect(q('widget-section-body')!.textContent).toContain('Hidden text')
+    typeInto(control('note'), 'Hi')
+    expect(model.input.extra).toEqual({ note: 'Hi' })
+    toggle.click()
+    flushSync()
+    expect(q('widget-section-body')).toBeNull()
+    expect(model.expanded['0']).toBe(false)
+  })
+
+  it('section survives remounting: the open state is taken from the model', () => {
+    const model = render([sectionBlock({ collapsed: true })])
+    q('widget-section-toggle')!.click()
+    flushSync()
+    unmount(comp)
+    comp = mount(Harness, { target, props: { blocks: [sectionBlock({ collapsed: true })], model } as any })
+    flushSync()
+    expect(q('widget-section-toggle')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('section without a model toggles locally; a click does not bubble', () => {
+    const onRowClick = vi.fn()
+    render([sectionBlock({ collapsed: true })], { bare: true, onRowClick })
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(q('widget-section-body')).not.toBeNull()
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  it('a section inside a section is drawn by its alt', () => {
+    render([sectionBlock({ blocks: [{ type: 'section', alt: 'Inner alt', title: 'Inner', blocks: [] }] })])
+    expect(q('widget-block-alt')!.textContent).toContain('Inner alt')
+    expect(target.querySelectorAll('[data-testid="widget-section-toggle"]').length).toBe(1)
   })
 })
