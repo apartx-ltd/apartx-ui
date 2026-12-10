@@ -55,9 +55,11 @@
   `tableLimit`, диалог передаёт `Infinity` (и во вложенные `section`).
 * `npm run widget:fixtures` печатает `widgetFixtures` как JSON (`scripts/widget-fixtures.mjs`, без TS-раннера) —
   хост сверяет примеры кита со своей схемой вида.
-* Сверка с сервером: `server-views.fixture.json` — выгрузка видов, которые строит сервер; `server-views.test.ts`
-  монтирует каждый в `WidgetView` и проверяет, что запасного текста нет (`AltBlock` получил атрибут
-  `data-block-fallback`), строки «обновите приложение» нет, виды действий кит знает.
+* Сверка с сервером: `test-data/chat/server-views.json` — выгрузка видов, которые строит сервер (продуктовые данные,
+  поэтому вне `src/lib`: в `exports` и сборку демо не попадает); `src/lib/chat/widget/server-views.test.ts` монтирует каждый в
+  `WidgetView` и проверяет, что запасного текста нет (`AltBlock` получил атрибут `data-block-fallback`), строки
+  «обновите приложение» нет, виды действий кит знает. Перевыпуск — серверный тест `widget-views-dump` с
+  `WIDGET_DUMP=<путь>` (как — в шапке теста).
 * Демо: `/chat/widgets` — галерея всех примеров с переключателями темы, языка и ширины (375/720), имитация
   ответов (`invalid`, `stale`, «сеть упала») и лента с полосой закреплённых. e2e:
   `e2e/chat-widgets.spec.ts` (снимки 1280/375, светлая/тёмная — в `test-results/chat-widgets/`).

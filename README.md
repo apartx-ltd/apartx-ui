@@ -409,6 +409,9 @@ the message is not among the session's messages or nothing was scrolled.
 Formatters for host code that shows the same values: `formatWidgetMoney`, `formatWidgetDate`, `formatWidgetValue`.
 `widgetFixtures` holds sample views of every block and state; the demo route `/chat/widgets` renders them all with
 mock handlers (theme, locale and width switches) and a feed with the pinned strip.
+A `table` block in a card shows at most 8 rows (`TableBlock`'s `limit`, `BlockList`'s `tableLimit`); the detail view
+(`WidgetDetail`) shows every row it got. `npm run widget:fixtures` prints `widgetFixtures` as JSON — the server checks
+them against its view schema; the server's own views for the kit's test live in `test-data/chat/server-views.json`.
 
 ## Scope
 

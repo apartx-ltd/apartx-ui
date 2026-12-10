@@ -680,6 +680,197 @@
     },
     {
       "name": "ai_approval",
+      "example": "undo_stale",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_stale",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          },
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_stale",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_stale",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
       "example": "undo_done",
       "role": "guest",
       "view": {
@@ -2649,6 +2840,299 @@
             "alt": "status approved, undo in progress",
             "type": "text",
             "text": "status approved, undo in progress"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_stale",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_stale",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          },
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_stale",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Left unchanged",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_stale",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
           }
         ],
         "actions": [],
