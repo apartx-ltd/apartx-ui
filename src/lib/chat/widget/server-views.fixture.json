@@ -1,0 +1,6520 @@
+{
+  "items": [
+    {
+      "name": "ai_approval",
+      "example": "pending",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "reject",
+            "label": "Decline",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve",
+            "label": "Approve",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status pending",
+            "type": "text",
+            "text": "status pending"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending_remember",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending_remember",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "reject",
+            "label": "Decline",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve",
+            "label": "Approve",
+            "style": "primary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve_remember",
+            "label": "Approve and don't ask again",
+            "style": "ghost",
+            "kind": "submit",
+            "confirm": {
+              "title": "Stop asking about this?",
+              "body": "The assistant will do this without an approval card: Bulk-update availability, rates & restrictions (ARI). You can turn it back on in Settings → AI."
+            }
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending_remember",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "pending_remember",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status pending",
+            "type": "text",
+            "text": "status pending"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "approved_undo_available",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "approved_undo_available",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          }
+        ],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "approved_undo_available",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "approved_undo_available",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_running",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_running",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_running",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_running",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo in progress",
+            "type": "text",
+            "text": "status approved, undo in progress"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_done",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_done",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_done",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_done",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undone by the user (restored 340, left unchanged 20)",
+            "type": "text",
+            "text": "status approved, undone by the user (restored 340, left unchanged 20)"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_failed",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_failed",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          },
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_failed",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "undo_failed",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "rejected",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "rejected",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "rejected",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "rejected",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status rejected",
+            "type": "text",
+            "text": "status rejected"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "closed",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "closed",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "closed",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "closed",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status closed",
+            "type": "text",
+            "text": "status closed"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "expired",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "expired",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "expired",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "Approval required"
+        },
+        "blocks": [
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · BAR · price: 25000\nAbay 10 · Deluxe · stopSell: Yes · minStayArrival: 2"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_approval",
+      "example": "expired",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_approval",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "property.bulk_update_ari"
+        },
+        "blocks": [
+          {
+            "alt": "status expired",
+            "type": "text",
+            "text": "status expired"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "reject",
+            "label": "Decline",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve",
+            "label": "Approve",
+            "style": "primary",
+            "kind": "submit"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status pending",
+            "type": "text",
+            "text": "status pending"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending_remember",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending_remember",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "reject",
+            "label": "Decline",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve",
+            "label": "Approve",
+            "style": "primary",
+            "kind": "submit"
+          },
+          {
+            "id": "approve_remember",
+            "label": "Approve and don't ask again",
+            "style": "ghost",
+            "kind": "submit",
+            "confirm": {
+              "title": "Stop asking about this?",
+              "body": "The assistant will do this without an approval card: Bulk-update availability, rates & restrictions (ARI). You can turn it back on in Settings → AI."
+            }
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending_remember",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          },
+          {
+            "alt": "You can undo this within 30 days",
+            "key": "undo-hint",
+            "type": "text",
+            "text": "You can undo this within 30 days"
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "pending_remember",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status pending",
+            "type": "text",
+            "text": "status pending"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "approved_undo_available",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "approved_undo_available",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "approved_undo_available",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Approved",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "approved_undo_available",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_running",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_running",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_running",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undoing…"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_running",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo in progress",
+            "type": "text",
+            "text": "status approved, undo in progress"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_done",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_done",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_done",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (20)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Undone: 340 of 360 values restored",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_done",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undone by the user (restored 340, left unchanged 20)",
+            "type": "text",
+            "text": "status approved, undone by the user (restored 340, left unchanged 20)"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_failed",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_failed",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo",
+            "style": "danger",
+            "kind": "submit",
+            "confirm": {
+              "title": "Undo this change?",
+              "body": "Restore the values from before this change? Values changed later stay as they are."
+            }
+          },
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_failed",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo_report",
+            "label": "Show what was left (1)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "The undo did not finish. Try again.\n2 could not be restored because of an error",
+          "tone": "danger"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "undo_failed",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status approved, undo button until 2027-01-09",
+            "type": "text",
+            "text": "status approved, undo button until 2027-01-09"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "rejected",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "rejected",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "rejected",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "rows",
+            "label": "Show all (12)",
+            "style": "ghost",
+            "kind": "open"
+          },
+          {
+            "id": "calls",
+            "label": "What will be called (2)",
+            "style": "ghost",
+            "kind": "open"
+          }
+        ],
+        "result": {
+          "text": "Declined",
+          "tone": "warning"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "rejected",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status rejected",
+            "type": "text",
+            "text": "status rejected"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "closed",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "closed",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "closed",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "closed",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status closed",
+            "type": "text",
+            "text": "status closed"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "expired",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "expired",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "expired",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "The assistant wants to change 12 values",
+          "subtitle": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 10 · Standard · 2026-12-31: 25,000 KZT → 30,000 KZT\nAbay 10 · Deluxe: 32,000 KZT → 38,000 KZT\nAbay 10 · Deluxe · Stop sell: — → Yes\nand 9 more",
+            "key": "preview",
+            "type": "table",
+            "columns": [
+              {
+                "key": "what",
+                "label": "What"
+              },
+              {
+                "key": "before",
+                "label": "Before",
+                "align": "end"
+              },
+              {
+                "key": "after",
+                "label": "After",
+                "align": "end"
+              }
+            ],
+            "rows": [
+              {
+                "what": "Abay 10 · Standard · 2026-12-31",
+                "before": "25,000 KZT",
+                "after": "30,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe",
+                "before": "32,000 KZT",
+                "after": "38,000 KZT"
+              },
+              {
+                "what": "Abay 10 · Deluxe · Stop sell",
+                "before": "—",
+                "after": "Yes"
+              }
+            ],
+            "more": {
+              "count": 9,
+              "actionId": "rows"
+            }
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_changes",
+      "example": "expired",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_changes",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "Prices for New Year"
+        },
+        "blocks": [
+          {
+            "alt": "status expired",
+            "type": "text",
+            "text": "status expired"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "pending",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          },
+          {
+            "alt": "Standard, Non-refundable, Skip",
+            "key": "answer",
+            "readonly": true,
+            "type": "choice",
+            "variant": "list",
+            "options": [
+              {
+                "id": "o1",
+                "label": "Standard"
+              },
+              {
+                "id": "o2",
+                "label": "Non-refundable"
+              },
+              {
+                "id": "o3",
+                "label": "Skip"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "pending",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          },
+          {
+            "alt": "Standard, Non-refundable, Skip",
+            "key": "answer",
+            "type": "choice",
+            "variant": "list",
+            "options": [
+              {
+                "id": "o1",
+                "label": "Standard"
+              },
+              {
+                "id": "o2",
+                "label": "Non-refundable"
+              },
+              {
+                "id": "o3",
+                "label": "Skip"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "answer",
+            "label": "Send",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "pending",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          },
+          {
+            "alt": "Standard, Non-refundable, Skip",
+            "key": "answer",
+            "readonly": true,
+            "type": "choice",
+            "variant": "list",
+            "options": [
+              {
+                "id": "o1",
+                "label": "Standard"
+              },
+              {
+                "id": "o2",
+                "label": "Non-refundable"
+              },
+              {
+                "id": "o3",
+                "label": "Skip"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "timer": {
+          "until": "2026-12-11T12:00:00.000Z"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "pending",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "question"
+        },
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus pending",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus pending"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "answered",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Your answer: Non-refundable",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "answered",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Your answer: Non-refundable",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "answered",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Your answer: Non-refundable",
+          "tone": "success"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "answered",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "question"
+        },
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nanswered: Non-refundable",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nanswered: Non-refundable"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "closed",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "closed",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "closed",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Closed"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "closed",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "question"
+        },
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus closed",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus closed"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "expired",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "expired",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "expired",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?",
+            "key": "question",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Expired"
+        },
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_question",
+      "example": "expired",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_question",
+        "layout": "card",
+        "provenance": "system",
+        "state": "expired",
+        "version": 1,
+        "header": {
+          "title": "question"
+        },
+        "blocks": [
+          {
+            "alt": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus expired",
+            "type": "text",
+            "text": "Which rate plan should I use for the New Year prices?\n1. Standard\n2. Non-refundable\n3. Skip\nstatus expired"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_rule",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_rule",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_rule",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_rule",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "done without approval: property.bulk_update_ari",
+            "type": "text",
+            "text": "done without approval: property.bulk_update_ari"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_classifier",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-0",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_classifier",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-0",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_classifier",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-0",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "one_classifier",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "done without approval: property.bulk_update_ari (The change is small and easy to revert)",
+            "type": "text",
+            "text": "done without approval: property.bulk_update_ari (The change is small and easy to revert)"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "three",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 3"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "three",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 3"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "three",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 3"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "three",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "done without approval: property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari",
+            "type": "text",
+            "text": "done without approval: property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "twelve",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 12"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-3",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-3",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-3-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-3",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-4",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-4",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-4-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-4",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-5",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-5",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-5-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-5",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-6",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-6",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-6-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-6",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-7",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-7",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-7-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-7",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-8",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-8",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-8-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-8",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-9",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-9",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-9-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-9",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-10",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-10",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-10-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-10",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-11",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-11",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-11-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-11",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "twelve",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 12"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-3",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-3",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-3-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-3",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-4",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-4",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-4-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-4",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-5",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-5",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-5-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-5",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-6",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-6",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-6-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-6",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-7",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-7",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-7-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-7",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-8",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-8",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-8-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-8",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-9",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-9",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-9-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-9",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-10",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-10",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-10-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-10",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-11",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-11",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-11-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-11",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "twelve",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval · 12"
+        },
+        "blocks": [
+          {
+            "alt": "Approval required",
+            "key": "title-0",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-0",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-0-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-0",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-1",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-1",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-1-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-1",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-2",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-2",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-2-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-2",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-3",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-3",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-3-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-3",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-4",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-4",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-4-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-4",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-5",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-5",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-5-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-5",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-6",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-6",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-6-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-6",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-7",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-7",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-7-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-7",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-8",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-8",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-8-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-8",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-9",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-9",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-9-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-9",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-10",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-10",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-10-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "You allowed this without asking",
+            "key": "reason-10",
+            "type": "text",
+            "text": "You allowed this without asking"
+          },
+          {
+            "alt": "Approval required",
+            "key": "title-11",
+            "type": "text",
+            "text": "Approval required"
+          },
+          {
+            "alt": "operation: Bulk-update availability, rates & restrictions (ARI)\nDates: 20.12.2026 – 25.12.2026",
+            "key": "item-11",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "operation",
+                "value": "Bulk-update availability, rates & restrictions (ARI)"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 25.12.2026"
+              }
+            ]
+          },
+          {
+            "alt": "Abay 10 · Standard · price: 25000",
+            "key": "item-11-rows",
+            "type": "text",
+            "text": "Abay 10 · Standard · price: 25000"
+          },
+          {
+            "alt": "Why I didn't ask: The change is small and easy to revert",
+            "key": "reason-11",
+            "type": "text",
+            "text": "Why I didn't ask: The change is small and easy to revert"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "twelve",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "done without approval: property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert)",
+            "type": "text",
+            "text": "done without approval: property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert), property.bulk_update_ari, property.bulk_update_ari (The change is small and easy to revert)"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "empty",
+      "role": "guest",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "empty",
+      "role": "host",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "empty",
+      "role": "support",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "line",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Done without approval"
+        },
+        "blocks": [],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "ai_event",
+      "example": "empty",
+      "role": "agent",
+      "view": {
+        "schema": 1,
+        "name": "ai_event",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "done without approval",
+            "type": "text",
+            "text": "done without approval"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    }
+  ]
+}
