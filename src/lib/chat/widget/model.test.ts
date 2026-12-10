@@ -312,6 +312,21 @@ describe('widget model', () => {
     expect(again.expanded).toEqual({ '4': true })
   })
 
+  it('строка-виджет: раскрытие (`line`) живёт в модели — переживает повторное получение и новую версию, сбрасывается reset', () => {
+    const m = widgetModel('m1', view({ layout: 'line' }), () => undefined)
+    expect(m.expanded.line).toBeUndefined()
+    m.setExpanded('line', true)
+    m.setExpanded(4, true)
+    const again = widgetModel('m1', view({ layout: 'line', version: 2 }), () => undefined)
+    expect(again).toBe(m)
+    expect(again.expanded).toEqual({ line: true, '4': true })
+    again.setExpanded('line', false)
+    expect(again.expanded.line).toBe(false)
+    again.setExpanded('line', true)
+    resetWidgetModels()
+    expect(widgetModel('m1', view({ layout: 'line' }), () => undefined).expanded).toEqual({})
+  })
+
   it('201-я модель вытесняет самую давнюю', () => {
     const first = widgetModel('m0', view(), () => undefined)
     const second = widgetModel('m1', view(), () => undefined)

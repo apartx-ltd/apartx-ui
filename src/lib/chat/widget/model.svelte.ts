@@ -16,10 +16,10 @@ export interface WidgetModel {
   readonly outdated: boolean
   /** A file is uploading in at least one upload block. */
   readonly busy: boolean
-  /** Section open state by the block's index among top-level blocks. */
+  /** Open state: a section's by the block's index among top-level blocks; `line` — a line-layout widget's own. */
   readonly expanded: Record<string, boolean>
   setBusy(blockKey: string, value: boolean): void
-  setExpanded(index: number, value: boolean): void
+  setExpanded(index: number | 'line', value: boolean): void
   /** Per-block scratch state that survives unmounting of the block: the same reactive object for the same key; dropped on sync when the block is gone or readonly. */
   local<T extends object>(blockKey: string, init: () => T): T
   /** For `fields` — the whole object of field values. */

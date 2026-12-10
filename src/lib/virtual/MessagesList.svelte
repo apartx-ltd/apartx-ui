@@ -39,6 +39,28 @@
     if (mustSeeFrom == null || mustSeeFrom < 0 || mustSeeFrom >= count) return false;
     return distance > bottomTolerance;
   }
+
+  /** Whether the must-see tail from anchor `from` has been seen: the user reached the bottom once since it was set. */
+  export type MustSeeLatch = { from: number | null; seen: boolean };
+
+  /**
+   * Next latch from the current anchor and geometry. Reaching the bottom (`bottomTolerance`, as in
+   * `isScrolledAway`) marks the anchor seen; a different anchor (a new unread tail) starts unseen.
+   */
+  export function mustSeeLatch(prev: MustSeeLatch, { mustSeeFrom, distance, bottomTolerance }: {
+    mustSeeFrom: number | null;
+    distance: number;
+    bottomTolerance: number;
+  }): MustSeeLatch {
+    const from = mustSeeFrom ?? null;
+    const seen = (prev.from === from && prev.seen) || distance <= bottomTolerance;
+    return { from, seen };
+  }
+
+  /** The anchor `isScrolledAway` should still enforce: none once seen — the plain threshold applies again. */
+  export function armedFrom(latch: MustSeeLatch): number | null {
+    return latch.seen ? null : latch.from;
+  }
 </script>
 
 <script lang="ts">
@@ -94,7 +116,9 @@
     scrollAwayThreshold = 100,
     /** Index from which rows must not stay hidden below the viewport (e.g. a chat's unread tail):
      *  while any such row is below the edge, `onScrollAwayChange(true)` fires regardless of
-     *  `scrollAwayThreshold` — at the bottom (`stickThreshold`) it clears as usual. null/−1 = none. */
+     *  `scrollAwayThreshold` — at the bottom (`stickThreshold`) it clears as usual. Once the user has
+     *  reached the bottom, the tail is seen and `scrollAwayThreshold` applies again; a different
+     *  value re-arms the rule. null/−1 = none. */
     mustSeeFrom = null,
     onScrollAwayChange,
     /** Index to land on at first load: the unread divider, else < 1 for the bottom. Positioning is
@@ -159,6 +183,8 @@
   let prevLen = 0;
   let fetchingOlder = false;
   let prevAway = false;
+  // Plain variable: read and written only inside updateAway, never drives rendering.
+  let mustSee: MustSeeLatch = { from: null, seen: false };
 
   // Hidden until the first settle completes (reset when the list empties — a new session).
   let settled = $state(false);
@@ -300,11 +326,14 @@
   function updateAway(offset?: number) {
     if (!list) return;
     const off = offset ?? list.getScrollOffset();
+    const distance = list.getScrollSize() - list.getViewportSize() - off;
+    // Only settled geometry counts as having reached the bottom (the settle phase scrolls transiently).
+    if (settled) mustSee = mustSeeLatch(mustSee, { mustSeeFrom, distance, bottomTolerance: stickThreshold });
     const away = settled && isScrolledAway({
-      distance: list.getScrollSize() - list.getViewportSize() - off,
+      distance,
       awayThreshold: scrollAwayThreshold,
       bottomTolerance: stickThreshold,
-      mustSeeFrom,
+      mustSeeFrom: armedFrom(mustSee),
       count: rows.length,
     });
     if (away !== prevAway) { prevAway = away; onScrollAwayChange?.(away); }
@@ -336,6 +365,7 @@
       setPinned(true);
       pendingRelease = null;
       if (prevAway) { prevAway = false; onScrollAwayChange?.(false); }
+      mustSee = { from: null, seen: false };
       return;
     }
     tick().then(() => {

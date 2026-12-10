@@ -1,6 +1,45 @@
 import { describe, it, expect } from 'vitest'
-import { pressKey, safeHref, widgetTitle } from './helpers'
-import type { WidgetViewData } from './types'
+import { pressKey, safeHref, visibleActions, widgetTitle } from './helpers'
+import type { WidgetAction, WidgetViewData } from './types'
+
+const act = (id: string, kind: WidgetAction['kind'], patch: Partial<WidgetAction> = {}): WidgetAction =>
+  ({ id, label: id, style: 'secondary', kind, ...patch })
+const all = [
+  act('approve', 'submit'),
+  act('rows', 'open'),
+  act('site', 'link', { url: 'https://example.com' }),
+  act('page', 'route', { route: 'page' })
+]
+const can = { outdated: false, canOpen: true, canRoute: true }
+const ids = (actions: WidgetAction[]) => actions.map((a) => a.id)
+
+describe('visibleActions', () => {
+  it('active card → every action', () => {
+    expect(ids(visibleActions(all, { state: 'active', ...can }))).toEqual(['approve', 'rows', 'site', 'page'])
+    expect(ids(visibleActions(all, { state: 'done', ...can }))).toEqual(['approve', 'rows', 'site', 'page'])
+  })
+
+  it('expired / cancelled → only the detail openers', () => {
+    expect(ids(visibleActions(all, { state: 'expired', ...can }))).toEqual(['rows'])
+    expect(ids(visibleActions(all, { state: 'cancelled', ...can }))).toEqual(['rows'])
+  })
+
+  it('closed without openers → nothing', () => {
+    expect(visibleActions([act('approve', 'submit'), act('site', 'link', { url: 'https://example.com' })], { state: 'expired', ...can })).toEqual([])
+    expect(visibleActions([], { state: 'cancelled', ...can })).toEqual([])
+  })
+
+  it('an opener needs a detail handler, closed or not', () => {
+    expect(ids(visibleActions(all, { state: 'active', ...can, canOpen: false }))).toEqual(['approve', 'site', 'page'])
+    expect(visibleActions(all, { state: 'expired', ...can, canOpen: false })).toEqual([])
+  })
+
+  it('outdated hides submit; route needs canRoute and a route; link needs a safe url', () => {
+    expect(ids(visibleActions(all, { state: 'active', ...can, outdated: true }))).toEqual(['rows', 'site', 'page'])
+    expect(ids(visibleActions(all, { state: 'active', ...can, canRoute: false }))).toEqual(['approve', 'rows', 'site'])
+    expect(ids(visibleActions([act('page', 'route'), act('bad', 'link', { url: 'javascript:alert(1)' })], { state: 'active', ...can }))).toEqual([])
+  })
+})
 
 describe('widget helpers', () => {
   it('pressKey: UUIDv4 shape, unique per call', () => {

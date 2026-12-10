@@ -1,4 +1,4 @@
-import type { WidgetViewData } from './types'
+import type { WidgetAction, WidgetState, WidgetViewData } from './types'
 
 /** An idempotency key of a press: UUIDv4 from `getRandomValues` (the compat target, Chrome 80, has no UUID method on crypto). */
 export function pressKey(): string {
@@ -23,4 +23,24 @@ export function safeHref(url: unknown): string | undefined {
 /** The one-line title of a view: its header, else the first block's alt. */
 export function widgetTitle(view: WidgetViewData): string {
   return view.header?.title || view.blocks?.[0]?.alt || ''
+}
+
+/** The actions a card shows. A closed view (expired, cancelled) keeps only its detail openers (`open`): they change
+ *  nothing and its read-only details stay reachable; submit, link and route go. Otherwise every kind shows when it
+ *  can work here: submit unless the view is outdated, open with a detail handler, route with a router and a route,
+ *  link with a safe url. */
+export function visibleActions(actions: WidgetAction[], { state, outdated, canOpen, canRoute }: {
+  state: WidgetState
+  outdated: boolean
+  canOpen: boolean
+  canRoute: boolean
+}): WidgetAction[] {
+  const closed = state === 'expired' || state === 'cancelled'
+  return actions.filter((a) => {
+    if (a.kind === 'open') return canOpen
+    if (closed) return false
+    if (a.kind === 'submit') return !outdated
+    if (a.kind === 'route') return canRoute && !!a.route
+    return !!safeHref(a.url)
+  })
 }

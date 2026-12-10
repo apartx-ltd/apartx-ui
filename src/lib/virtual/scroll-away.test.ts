@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isScrolledAway } from './MessagesList.svelte';
+import { armedFrom, isScrolledAway, mustSeeLatch } from './MessagesList.svelte';
 
 // The host's scroll-to-bottom button. Read content below the edge shows it only past the coarse
 // threshold; content from `mustSeeFrom` on (the unread tail) shows it as soon as any of it hides
@@ -37,5 +37,44 @@ describe('isScrolledAway', () => {
 
   it('anchor is the last row and partly below the edge → away', () => {
     expect(isScrolledAway({ ...base, distance: 20, mustSeeFrom: 39 })).toBe(true);
+  });
+});
+
+// The must-see rule holds only until the user has reached the bottom once for the current anchor;
+// after that the plain threshold applies again, and a new anchor re-arms it.
+describe('mustSeeLatch', () => {
+  const tol = { bottomTolerance: 1.5 };
+  const fresh = { from: null, seen: false };
+
+  it('not at the bottom yet → armed; the rule still shows the button 10px off', () => {
+    const latch = mustSeeLatch(fresh, { ...tol, mustSeeFrom: 38, distance: 44 });
+    expect(latch).toEqual({ from: 38, seen: false });
+    expect(isScrolledAway({ ...base, distance: 10, mustSeeFrom: armedFrom(latch) })).toBe(true);
+  });
+
+  it('reached the bottom → seen; 10px up afterwards is plain threshold, 101px still away', () => {
+    let latch = mustSeeLatch(fresh, { ...tol, mustSeeFrom: 38, distance: 44 });
+    latch = mustSeeLatch(latch, { ...tol, mustSeeFrom: 38, distance: 0.4 });
+    expect(latch).toEqual({ from: 38, seen: true });
+    latch = mustSeeLatch(latch, { ...tol, mustSeeFrom: 38, distance: 10 });
+    expect(latch.seen).toBe(true);
+    expect(armedFrom(latch)).toBeNull();
+    expect(isScrolledAway({ ...base, distance: 10, mustSeeFrom: armedFrom(latch) })).toBe(false);
+    expect(isScrolledAway({ ...base, distance: 101, mustSeeFrom: armedFrom(latch) })).toBe(true);
+  });
+
+  it('a new anchor re-arms, even after a seen one (and back again)', () => {
+    let latch = mustSeeLatch(fresh, { ...tol, mustSeeFrom: 38, distance: 0 });
+    expect(latch.seen).toBe(true);
+    latch = mustSeeLatch(latch, { ...tol, mustSeeFrom: 41, distance: 10 });
+    expect(latch).toEqual({ from: 41, seen: false });
+    expect(isScrolledAway({ ...base, count: 45, distance: 10, mustSeeFrom: armedFrom(latch) })).toBe(true);
+    latch = mustSeeLatch(latch, { ...tol, mustSeeFrom: 38, distance: 10 });
+    expect(latch).toEqual({ from: 38, seen: false });
+  });
+
+  it('no anchor → nothing armed', () => {
+    expect(armedFrom(mustSeeLatch(fresh, { ...tol, mustSeeFrom: null, distance: 44 }))).toBeNull();
+    expect(armedFrom(mustSeeLatch(fresh, { ...tol, mustSeeFrom: -1, distance: 44 }))).toBe(-1);
   });
 });

@@ -9,7 +9,7 @@
   import BlockList from './BlockList.svelte'
   import WidgetActions from './WidgetActions.svelte'
   import { remaining, nextTick } from './timer'
-  import { safeHref, widgetTitle } from './helpers'
+  import { visibleActions, widgetTitle } from './helpers'
   import { widgetStrings, type WidgetStrings } from './strings'
   import type { WidgetModel } from './model.svelte'
   import type { WidgetAction, WidgetHandlers, WidgetTone } from './types'
@@ -34,7 +34,6 @@
   } = $props()
 
   const view = $derived(model.view)
-  const closed = $derived(view.state === 'expired' || view.state === 'cancelled')
   const working = $derived(view.state === 'processing' || model.pending !== null)
 
   // Badge variants are the primitive's; the view's tones map onto them:
@@ -65,12 +64,7 @@
   // The kit never changes the state itself (final states come from the server), it only dims submit once the time is up.
   const timedOut = $derived(until !== null && left === null)
 
-  const visible = $derived(closed ? [] : view.actions.filter((a) => {
-    if (a.kind === 'submit') return !model.outdated
-    if (a.kind === 'open') return !!onOpen
-    if (a.kind === 'route') return canRoute && !!a.route
-    return !!safeHref(a.url)
-  }))
+  const visible = $derived(visibleActions(view.actions, { state: view.state, outdated: model.outdated, canOpen: !!onOpen, canRoute }))
   const locked = $derived(!canSubmit || view.state === 'processing' || timedOut)
 
   const resultLook = {
@@ -80,7 +74,8 @@
   } as const
   const itemIcon = { done: faCheck, pending: faClock, failed: faXmark } as const
 
-  let lineOpen = $state(false)
+  // In the model, like a section's: a remount of the row (resize, list recycling) keeps the line open.
+  const lineOpen = $derived(model.expanded.line ?? false)
 
   const retry = (event: MouseEvent) => {
     event.stopPropagation()
@@ -88,7 +83,7 @@
   }
   const toggleLine = (event: MouseEvent) => {
     event.stopPropagation()
-    lineOpen = !lineOpen
+    model.setExpanded('line', !lineOpen)
   }
 </script>
 
