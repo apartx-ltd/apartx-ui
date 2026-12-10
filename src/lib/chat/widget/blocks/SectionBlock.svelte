@@ -6,7 +6,7 @@
   import type { SectionBlock, WidgetHandlers } from '../types'
   import BlockList from '../BlockList.svelte'
 
-  let { block, index = 0, locale = 'en', strings = widgetStrings(), model = undefined, onOpen, upload = undefined, messageId = undefined }: {
+  let { block, index = 0, locale = 'en', strings = widgetStrings(), model = undefined, onOpen, upload = undefined, messageId = undefined, tableLimit = 8 }: {
     block: SectionBlock
     index?: number
     locale?: string
@@ -15,6 +15,7 @@
     onOpen?: (id: string) => void
     upload?: WidgetHandlers['upload']
     messageId?: string
+    tableLimit?: number
   } = $props()
 
   let localOpen = $state<boolean | undefined>(undefined)
@@ -42,7 +43,7 @@
   </button>
   {#if open}
     <div data-testid="widget-section-body" class="min-w-0">
-      <BlockList blocks={block.blocks} {locale} {strings} {model} {onOpen} {upload} {messageId} nested />
+      <BlockList blocks={block.blocks} {locale} {strings} {model} {onOpen} {upload} {messageId} {tableLimit} nested />
     </div>
   {/if}
 </div>

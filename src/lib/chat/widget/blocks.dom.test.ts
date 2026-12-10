@@ -75,6 +75,16 @@ describe('widget blocks: display', () => {
     document.body.removeEventListener('click', bubbled)
   })
 
+  it('table: tableLimit raises the row cap (detail view) and the default stays 8', () => {
+    const rows = Array.from({ length: 50 }, (_, i) => ({ name: `Item ${i}` }))
+    const table = { type: 'table' as const, alt: 'T', columns: [{ key: 'name', label: 'Name' }], rows }
+    render([table])
+    expect(q('widget-block-table')!.querySelectorAll('tbody tr').length).toBe(8)
+    unmount(comp); target.remove()
+    render([table], { tableLimit: Infinity })
+    expect(q('widget-block-table')!.querySelectorAll('tbody tr').length).toBe(50)
+  })
+
   it('table: no more button without more', () => {
     render(fixtureBlocks('table'))
     expect(q('widget-table-more')).toBeNull()

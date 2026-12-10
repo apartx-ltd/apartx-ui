@@ -71,7 +71,7 @@
 <Dialog bind:open {title} layout="list" data-testid="widget-detail">
   <div class="flex min-w-0 flex-col gap-3 px-4 py-2 sm:px-6">
     {#if blocks.length}
-      <BlockList {blocks} {locale} {strings} {messageId} />
+      <BlockList {blocks} {locale} {strings} {messageId} tableLimit={Infinity} />
     {/if}
     {#if loading}
       <div data-testid="widget-detail-loading" class="flex flex-col gap-2" aria-busy="true">

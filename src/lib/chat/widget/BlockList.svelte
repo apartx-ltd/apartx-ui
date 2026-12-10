@@ -17,7 +17,7 @@
   import SectionBlock from './blocks/SectionBlock.svelte'
   import AltBlock from './blocks/AltBlock.svelte'
 
-  let { blocks, locale = 'en', strings = widgetStrings(), model = undefined, onOpen, nested = false, upload = undefined, messageId = undefined }: {
+  let { blocks, locale = 'en', strings = widgetStrings(), model = undefined, onOpen, nested = false, upload = undefined, messageId = undefined, tableLimit = 8 }: {
     blocks: (WidgetBlock | UnknownBlock)[]
     locale?: string
     strings?: WidgetStrings
@@ -26,6 +26,7 @@
     nested?: boolean
     upload?: WidgetHandlers['upload']
     messageId?: string
+    tableLimit?: number
   } = $props()
 </script>
 
@@ -37,7 +38,7 @@
     {:else if block.type === 'rows'}
       <RowsBlock {block} {locale} />
     {:else if block.type === 'table'}
-      <TableBlock {block} {locale} {strings} {onOpen} />
+      <TableBlock {block} {locale} {strings} {onOpen} limit={tableLimit} />
     {:else if block.type === 'steps'}
       <StepsBlock {block} {locale} />
     {:else if block.type === 'metrics'}
@@ -63,7 +64,7 @@
         upload={upload && messageId ? (file, onProgress) => upload(file, { messageId, blockKey: block.key, onProgress }) : undefined}
       />
     {:else if block.type === 'section' && !nested}
-      <SectionBlock {block} index={i} {locale} {strings} {model} {onOpen} {upload} {messageId} />
+      <SectionBlock {block} index={i} {locale} {strings} {model} {onOpen} {upload} {messageId} {tableLimit} />
     {:else}
       <AltBlock {block} />
     {/if}
