@@ -1,0 +1,292 @@
+import type { WidgetAction, WidgetBlock, WidgetViewData } from './types'
+
+const card = (name: string, patch: Partial<WidgetViewData> = {}): WidgetViewData => ({
+  schema: 1,
+  name,
+  layout: 'card',
+  provenance: 'system',
+  state: 'active',
+  version: 1,
+  blocks: [],
+  actions: [],
+  ...patch
+})
+
+const withBlock = (name: string, block: WidgetBlock): WidgetViewData =>
+  card(name, { header: { title: 'Sample card' }, blocks: [block] })
+
+/** A tiny inline picture, so the demo shows images without the network. */
+const picture = (fill: string, w = 160, h = 90): string =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${fill}"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 4}" fill="#ffffff" fill-opacity="0.6"/></svg>`)}`
+
+const confirmAction: WidgetAction = { id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }
+const declineAction: WidgetAction = { id: 'decline', label: 'Decline', style: 'secondary', kind: 'submit' }
+
+const choiceOptions = [
+  { id: 'a', label: 'Item A', description: 'First option', price: { value: 12000, currency: 'USD' } },
+  { id: 'b', label: 'Item B', description: 'Second option', price: { value: 18000, currency: 'USD' } },
+  { id: 'c', label: 'Item C', description: 'Third option', disabled: true }
+]
+
+const stateCard = (state: WidgetViewData['state'], patch: Partial<WidgetViewData> = {}): WidgetViewData => {
+  const editable = state === 'active' || state === 'failed'
+  const closed = state === 'expired' || state === 'cancelled'
+  return card(`state_${state}`, {
+    state,
+    header: { title: 'Sample card', subtitle: 'Two buttons', badge: { text: state, tone: 'neutral' } },
+    blocks: [
+      { type: 'text', alt: 'Description', text: 'Please review the details below.' },
+      { type: 'rows', alt: 'Details', rows: [{ label: 'Item A', value: 'First' }, { label: 'Total', value: { money: { value: 54100, currency: 'USD' } }, total: true }] },
+      { type: 'fields', alt: 'Form', key: 'form', readonly: !editable, fields: [{ key: 'note', type: 'text', label: 'Note', value: 'Sample' }] }
+    ],
+    actions: closed ? [] : [confirmAction, declineAction],
+    ...patch
+  })
+}
+
+const longText = 'A long text value that must wrap and never overflow the card container width'
+
+export const widgetFixtures: Record<string, WidgetViewData> = {
+  text: withBlock('text', { type: 'text', alt: 'Text', text: 'Plain text of the card.' }),
+  rows: withBlock('rows', {
+    type: 'rows',
+    alt: 'Rows',
+    rows: [
+      { label: 'Item A', value: 'First' },
+      { label: 'Date', value: { date: '2026-12-10' } },
+      { label: 'Total', value: { money: { value: 54100, currency: 'USD' } }, total: true }
+    ]
+  }),
+  table: withBlock('table', {
+    type: 'table',
+    alt: 'Table',
+    columns: [{ key: 'name', label: 'Name' }, { key: 'price', label: 'Price', align: 'end' }],
+    rows: [
+      { name: 'Item A', price: { money: { value: 1000, currency: 'USD' } } },
+      { name: 'Item B', price: { money: { value: 2500, currency: 'USD' } } }
+    ]
+  }),
+  table_more: withBlock('table_more', {
+    type: 'table',
+    alt: 'Table',
+    key: 'items',
+    columns: [{ key: 'name', label: 'Name' }, { key: 'qty', label: 'Qty', align: 'end' }],
+    rows: [{ name: 'Item A', qty: '1' }, { name: 'Item B', qty: '2' }, { name: 'Item C', qty: '3' }],
+    more: { count: 5, actionId: 'items_more' }
+  }),
+  steps: withBlock('steps', {
+    type: 'steps',
+    alt: 'Steps',
+    tz: 'Asia/Almaty',
+    steps: [
+      { label: 'Step one', state: 'done', at: '2026-12-10T09:00:00Z' },
+      { label: 'Step two', state: 'active', eta: '2026-12-10T12:00:00Z' },
+      { label: 'Step three', state: 'pending' },
+      { label: 'Step four', state: 'delayed' },
+      { label: 'Step five', state: 'failed' }
+    ],
+    progress: 40
+  }),
+  metrics: withBlock('metrics', {
+    type: 'metrics',
+    alt: 'Metrics',
+    metrics: [{ key: 'a', label: 'Metric A', value: '120', delta: '+5%' }, { key: 'b', label: 'Metric B', value: '8' }],
+    series: { values: [1, 3, 2, 5, 4], reference: [2, 2, 3, 3, 4], ariaLabel: 'Trend' }
+  }),
+  files: withBlock('files', {
+    type: 'files',
+    alt: 'Files',
+    files: [
+      { fileId: 'f1', name: 'document-a.pdf', mime: 'application/pdf', sizeBytes: 245000, pages: 3, url: 'https://example.com/a.pdf' },
+      { fileId: 'f2', name: 'image-b.png', mime: 'image/png', sizeBytes: 90000, thumbUrl: picture('#7c9cbf', 40, 40) }
+    ]
+  }),
+  code: withBlock('code', { type: 'code', alt: 'Code', code: '482 193', secret: true }),
+  person: withBlock('person', { type: 'person', alt: 'Person', name: 'Person A', role: 'Role A', initials: 'PA' }),
+  media: withBlock('media', { type: 'media', alt: 'Image', url: picture('#5f8f7a'), caption: 'Caption' }),
+  choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
+  choice_list: withBlock('choice_list', {
+    type: 'choice',
+    alt: 'Choice',
+    key: 'pick',
+    variant: 'list',
+    multi: true,
+    min: 1,
+    max: 2,
+    options: [
+      { ...choiceOptions[0], blocks: [{ type: 'text', alt: 'Note', text: 'Extra details' }] },
+      choiceOptions[1],
+      choiceOptions[2]
+    ],
+    selected: []
+  }),
+  choice_carousel: withBlock('choice_carousel', {
+    type: 'choice',
+    alt: 'Choice',
+    key: 'pick',
+    variant: 'carousel',
+    options: [
+      { ...choiceOptions[0], imageUrl: picture('#8a7fb5', 160, 120) },
+      { ...choiceOptions[1], imageUrl: picture('#c08a5a', 160, 120) }
+    ]
+  }),
+  // The server allows at most 5 fields in a block: the field types are split over two cards.
+  fields: withBlock('fields', {
+    type: 'fields',
+    alt: 'Form',
+    key: 'form',
+    fields: [
+      { key: 'name', type: 'text', label: 'Name', required: true, placeholder: 'Name' },
+      { key: 'note', type: 'textarea', label: 'Note', maxLength: 200 },
+      { key: 'qty', type: 'number', label: 'Quantity', value: 1 },
+      { key: 'phone', type: 'phone', label: 'Phone' },
+      { key: 'email', type: 'email', label: 'Email' }
+    ]
+  }),
+  fields_more: withBlock('fields_more', {
+    type: 'fields',
+    alt: 'Form',
+    key: 'form',
+    fields: [
+      { key: 'code', type: 'code', label: 'Code', pattern: '^\\d{6}$' },
+      { key: 'flag', type: 'toggle', label: 'Option', help: 'Hint', price: { value: 500, currency: 'USD' } },
+      { key: 'kind', type: 'select', label: 'Kind', options: [{ id: 'x', label: 'Kind X' }, { id: 'y', label: 'Kind Y' }] },
+      { key: 'period', type: 'dateRange', label: 'Period' }
+    ]
+  }),
+  upload: withBlock('upload', {
+    type: 'upload',
+    alt: 'Upload',
+    key: 'docs',
+    minFiles: 1,
+    maxFiles: 3,
+    accept: ['image/*', 'application/pdf'],
+    maxMb: 10,
+    hints: ['Hint one', 'Hint two'],
+    files: [
+      { fileId: 'u1', name: 'file-a.pdf', mime: 'application/pdf', sizeBytes: 120000, status: 'uploaded' },
+      { fileId: 'u2', name: 'file-b.png', mime: 'image/png', status: 'uploading', progress: 0.4 },
+      { fileId: 'u3', name: 'file-c.png', mime: 'image/png', status: 'failed', error: 'Too large' }
+    ]
+  }),
+  section: withBlock('section', {
+    type: 'section',
+    alt: 'Section',
+    title: 'More details',
+    collapsed: true,
+    blocks: [
+      { type: 'text', alt: 'Text', text: 'Hidden text' },
+      { type: 'rows', alt: 'Rows', rows: [{ label: 'Item A', value: 'First' }] },
+      { type: 'fields', alt: 'Form', key: 'extra', fields: [{ key: 'note', type: 'text', label: 'Note' }] }
+    ]
+  }),
+
+  state_active: stateCard('active'),
+  state_processing: stateCard('processing', { actions: [{ ...confirmAction, disabled: true }, { ...declineAction, disabled: true }] }),
+  state_done: stateCard('done', { result: { text: 'Done', tone: 'success', items: [{ label: 'Step one', state: 'done' }] } }),
+  state_failed: stateCard('failed', { result: { text: 'Failed', tone: 'danger', items: [{ label: 'Step one', state: 'failed' }] } }),
+  state_expired: stateCard('expired'),
+  state_cancelled: stateCard('cancelled'),
+
+  line: card('line', { layout: 'line', header: { title: 'Item A' }, result: { text: 'Done', tone: 'success' }, state: 'done' }),
+  provenance_system: card('provenance_system', { provenance: 'system', header: { title: 'System card' }, blocks: [{ type: 'text', alt: 'Text', text: 'From the system.' }] }),
+  provenance_agent: card('provenance_agent', { provenance: 'agent', header: { title: 'Agent card' }, blocks: [{ type: 'text', alt: 'Text', text: 'From the agent.' }] }),
+  provenance_user: card('provenance_user', { provenance: 'user', header: { title: 'User card' }, blocks: [{ type: 'text', alt: 'Text', text: 'From the user.' }] }),
+
+  field_errors: card('field_errors', {
+    header: { title: 'Form with errors' },
+    blocks: [{
+      type: 'fields',
+      alt: 'Form',
+      key: 'form',
+      fields: [
+        { key: 'name', type: 'text', label: 'Name', required: true, error: 'Required' },
+        { key: 'email', type: 'email', label: 'Email', value: 'bad', error: 'Invalid email' }
+      ]
+    }],
+    actions: [confirmAction]
+  }),
+
+  unknown_block: card('unknown_block', {
+    header: { title: 'Unknown block' },
+    blocks: [
+      { type: 'text', alt: 'Text', text: 'Known block.' },
+      { type: 'hologram', alt: 'Alternative text of an unknown block' }
+    ],
+    actions: [confirmAction]
+  }),
+  future_schema: card('future_schema', {
+    schema: 2,
+    header: { title: 'Future card' },
+    blocks: [
+      { type: 'text', alt: 'Text', text: 'Known block.' },
+      { type: 'slider', alt: 'Alternative text of an input block', key: 'level' }
+    ],
+    actions: [confirmAction]
+  }),
+
+  future_schema_display: card('future_schema_display', {
+    schema: 2,
+    header: { title: 'Future card' },
+    blocks: [
+      { type: 'text', alt: 'Text', text: 'Known block.' },
+      { type: 'hologram', alt: 'Alternative text of a display block' }
+    ],
+    actions: [confirmAction]
+  }),
+
+  navigation: card('navigation', {
+    header: { title: 'Navigation' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'Links and pages.' }],
+    actions: [
+      { id: 'site', label: 'Open site', style: 'secondary', kind: 'link', url: 'https://example.com/page' },
+      { id: 'page', label: 'Open page', style: 'secondary', kind: 'route', route: 'items/a' },
+      { id: 'details', label: 'Details', style: 'ghost', kind: 'open' }
+    ]
+  }),
+  timer: card('timer', {
+    header: { title: 'Timed card' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'Answer before the deadline.' }],
+    timer: { until: '2030-01-01T02:14:00.000Z', label: 'Time left' },
+    actions: [confirmAction]
+  }),
+
+  danger_confirm: card('danger_confirm', {
+    header: { title: 'Dangerous action' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'This cannot be undone.' }],
+    actions: [
+      { id: 'remove', label: 'Remove', style: 'danger', kind: 'submit', confirm: { title: 'Remove item?', body: 'This cannot be undone.' } },
+      { id: 'keep', label: 'Keep', style: 'secondary', kind: 'submit' }
+    ]
+  }),
+  action_options: card('action_options', {
+    header: { title: 'Action with options' },
+    blocks: [{ type: 'text', alt: 'Text', text: 'Pick a variant.' }],
+    actions: [
+      { id: 'send', label: 'Send', style: 'primary', kind: 'submit', options: [{ id: 'now', label: 'Now' }, { id: 'later', label: 'Later' }] },
+      { id: 'skip', label: 'Skip', style: 'ghost', kind: 'submit' }
+    ]
+  }),
+
+  long_content: card('long_content', {
+    header: { title: longText, subtitle: longText },
+    blocks: [
+      {
+        type: 'table',
+        alt: 'Wide table',
+        columns: [
+          { key: 'a', label: 'Column A' },
+          { key: 'b', label: 'Column B' },
+          { key: 'c', label: 'Column C', align: 'end' },
+          { key: 'd', label: 'Column D', align: 'end' }
+        ],
+        rows: [{ a: longText, b: 'Value', c: '12', d: { money: { value: 123456789012, currency: 'USD' } } }]
+      },
+      { type: 'rows', alt: 'Rows', rows: [{ label: longText, value: { money: { value: 9876543210987, currency: 'KZT' } }, total: true }] }
+    ],
+    actions: [
+      { id: 'long', label: 'A primary button label long enough to wrap', style: 'primary', kind: 'submit' },
+      { id: 'other', label: 'Other', style: 'secondary', kind: 'submit' }
+    ]
+  })
+}

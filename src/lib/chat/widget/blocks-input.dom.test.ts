@@ -1,0 +1,650 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { mount, unmount, flushSync } from 'svelte'
+import Harness from './blocks-input.harness.svelte'
+import { widgetFixtures } from './fixtures'
+import { widgetModel, resetWidgetModels } from './model.svelte'
+import type { WidgetBlock, WidgetHandlers, WidgetViewData } from './types'
+
+let comp: any = null
+let target: HTMLElement
+
+function render(blocks: WidgetBlock[], opts: { handlers?: WidgetHandlers, onRowClick?: () => void, bare?: boolean } = {}) {
+  const view = { ...(widgetFixtures.choice_chips as WidgetViewData), blocks }
+  const model = widgetModel('m1', view, () => opts.handlers)
+  target = document.createElement('div')
+  document.body.appendChild(target)
+  comp = mount(Harness, { target, props: { blocks, model: opts.bare ? undefined : model, onRowClick: opts.onRowClick, handlers: opts.handlers } as any })
+  flushSync()
+  return model
+}
+
+const q = (id: string) => target.querySelector(`[data-testid="${id}"]`) as HTMLElement | null
+const options = () => Array.from(target.querySelectorAll('[data-testid="widget-choice-option"]')) as HTMLElement[]
+const opt = (id: string) => options().find((o) => o.getAttribute('data-option-id') === id)!
+const choice = (name: string) => structuredClone(widgetFixtures[name].blocks.find((b) => b.type === 'choice')) as any
+
+afterEach(() => {
+  if (comp) unmount(comp)
+  comp = null
+  target?.remove()
+  resetWidgetModels()
+})
+
+describe('widget blocks: choice', () => {
+  it('single choice: click sets the model value to [id]; clicking another option replaces it', () => {
+    const model = render([choice('choice_chips')])
+    expect(q('widget-block-choice')!.querySelector('[role="radiogroup"]')).not.toBeNull()
+    expect(opt('a').getAttribute('aria-checked')).toBe('true')
+    opt('b').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['b'])
+    expect(opt('b').getAttribute('aria-checked')).toBe('true')
+    expect(opt('a').getAttribute('aria-checked')).toBe('false')
+    opt('a').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['a'])
+  })
+
+  it('single choice: arrow keys move the selection among enabled options', () => {
+    const model = render([choice('choice_chips')])
+    opt('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    flushSync()
+    expect(model.input.pick).toEqual(['b'])
+    opt('b').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    flushSync()
+    expect(model.input.pick).toEqual(['a']) // c is disabled and skipped
+  })
+
+  it('single choice: clicking the selected option keeps it, unless min is 0', () => {
+    const keep = render([choice('choice_chips')])
+    opt('a').click()
+    flushSync()
+    expect(keep.input.pick).toEqual(['a'])
+    unmount(comp); target.remove(); resetWidgetModels()
+    const b = { ...choice('choice_chips'), min: 0 }
+    const model = render([b])
+    opt('a').click()
+    flushSync()
+    expect(model.input.pick).toEqual([])
+  })
+
+  it('multi with max 2: the third option is disabled while two are selected; deselecting is never blocked', () => {
+    const b = choice('choice_list')
+    b.options[2].disabled = false
+    b.max = 2
+    b.selected = ['a', 'b']
+    const model = render([b])
+    expect(q('widget-block-choice')!.querySelector('[role="group"]')).not.toBeNull()
+    expect((opt('c') as HTMLButtonElement).disabled).toBe(true)
+    expect(opt('a').getAttribute('aria-pressed')).toBe('true')
+    opt('c').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['a', 'b'])
+    opt('a').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['b'])
+    expect((opt('c') as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('readonly: click does not change the value, selected options stay marked', () => {
+    const b = { ...choice('choice_chips'), readonly: true }
+    const model = render([b])
+    expect(opt('a').getAttribute('aria-checked')).toBe('true')
+    expect((opt('b') as HTMLButtonElement).disabled).toBe(true)
+    opt('b').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['a'])
+    expect(opt('a').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('without a model it renders read-only from block.selected', () => {
+    render([choice('choice_chips')], { bare: true })
+    expect(opt('a').getAttribute('aria-checked')).toBe('true')
+    expect((opt('b') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('list: the price is formatted; nested blocks show only under the selected option', () => {
+    const b = choice('choice_list')
+    render([b])
+    expect(opt('a').textContent).toContain('$120.00')
+    expect(opt('a').textContent).toContain('First option')
+    expect(q('widget-choice-nested')).toBeNull()
+    expect(target.textContent).not.toContain('Extra details')
+    opt('a').click()
+    flushSync()
+    expect(target.querySelectorAll('[data-testid="widget-choice-nested"]').length).toBe(1)
+    expect(q('widget-choice-nested')!.textContent).toContain('Extra details')
+    opt('a').click()
+    flushSync()
+    expect(target.textContent).not.toContain('Extra details')
+  })
+
+  it('carousel: scrolls inside itself and shows option images', () => {
+    render([choice('choice_carousel')])
+    const scroller = q('widget-choice-carousel')!
+    expect(scroller.className).toContain('overflow-x-auto')
+    expect(scroller.className).toContain('snap-x')
+    expect(target.querySelectorAll('img').length).toBeGreaterThan(0)
+    opt('b').click()
+    flushSync()
+    expect(opt('b').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('the block error is shown with role="alert"; setValue clears it', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { pick: 'Pick one' } })
+    }
+    const model = render([choice('choice_chips')], { handlers })
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    const err = q('widget-block-error')!
+    expect(err.getAttribute('role')).toBe('alert')
+    expect(err.textContent).toContain('Pick one')
+    opt('b').click()
+    flushSync()
+    expect(q('widget-block-error')).toBeNull()
+  })
+
+  it('a click on an option does not bubble to the feed row', () => {
+    const onRowClick = vi.fn()
+    render([choice('choice_chips')], { onRowClick })
+    opt('b').click()
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+})
+
+const fieldsBlock = (fields: any[], extra: Record<string, unknown> = {}) =>
+  ({ type: 'fields', alt: 'Form', key: 'form', fields, ...extra }) as any
+const field = (key: string) => target.querySelector(`[data-testid="widget-field"][data-field-key="${key}"]`) as HTMLElement
+const control = (key: string) => field(key).querySelector('input, textarea, [role="switch"], [role="radiogroup"], [data-select-trigger]') as HTMLElement
+const typeInto = (el: HTMLElement, value: string) => {
+  ;(el as HTMLInputElement).value = value
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+}
+
+describe('widget blocks: fields', () => {
+  it('typing into text changes the model: { form: { name } }, the other fields of the block are kept', () => {
+    const model = render([fieldsBlock([
+      { key: 'name', type: 'text', label: 'Name' },
+      { key: 'note', type: 'text', label: 'Note', value: 'Sample' }
+    ])])
+    typeInto(control('name'), 'Ann')
+    expect(model.input.form).toEqual({ name: 'Ann', note: 'Sample' })
+    expect((control('note') as HTMLInputElement).value).toBe('Sample')
+    typeInto(control('note'), 'Other')
+    expect(model.input.form).toEqual({ name: 'Ann', note: 'Other' })
+  })
+
+  it('textarea is a native textarea and writes to the model', () => {
+    const model = render([fieldsBlock([{ key: 'note', type: 'textarea', label: 'Note', maxLength: 50 }])])
+    expect(control('note').tagName).toBe('TEXTAREA')
+    expect(control('note').getAttribute('maxlength')).toBe('50')
+    typeInto(control('note'), 'Hello')
+    expect(model.input.form).toEqual({ note: 'Hello' })
+  })
+
+  it('number puts a number into the model, not a string; an empty field drops the key', () => {
+    const model = render([fieldsBlock([{ key: 'qty', type: 'number', label: 'Qty', value: 1 }, { key: 'name', type: 'text', label: 'Name' }])])
+    expect((control('qty') as HTMLInputElement).type).toBe('number')
+    typeInto(control('qty'), '4')
+    expect(model.input.form).toEqual({ qty: 4 })
+    expect(typeof (model.input.form as any).qty).toBe('number')
+    typeInto(control('name'), 'Ann')
+    typeInto(control('qty'), '')
+    expect(model.input.form).toEqual({ name: 'Ann' })
+    expect('qty' in (model.input.form as object)).toBe(false)
+    expect((control('qty') as HTMLInputElement).value).toBe('')
+  })
+
+  it('email, phone and code get the right input type and mode', () => {
+    render([fieldsBlock([
+      { key: 'email', type: 'email', label: 'Email' },
+      { key: 'phone', type: 'phone', label: 'Phone' },
+      { key: 'code', type: 'code', label: 'Code', pattern: '^\\d{6}$' }
+    ])])
+    expect((control('email') as HTMLInputElement).type).toBe('email')
+    expect((control('phone') as HTMLInputElement).type).toBe('tel')
+    const code = control('code') as HTMLInputElement
+    expect(code.getAttribute('inputmode')).toBe('numeric')
+    expect(code.getAttribute('autocomplete')).toBe('one-time-code')
+    expect(code.getAttribute('pattern')).toBe('^\\d{6}$')
+    expect(field('code').innerHTML).toContain('font-mono')
+  })
+
+  it('toggle writes a boolean; select is a RadioGroup for 3 options and a Select for 4–5', () => {
+    const model = render([fieldsBlock([
+      { key: 'flag', type: 'toggle', label: 'Flag', price: { value: 500, currency: 'USD' } },
+      { key: 'few', type: 'select', label: 'Few', options: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }, { id: 'z', label: 'Z' }] },
+      { key: 'many', type: 'select', label: 'Many', options: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, label: id.toUpperCase() })) }
+    ])])
+    expect(field('flag').textContent).toContain('$5.00')
+    control('flag').click()
+    flushSync()
+    expect(model.input.form).toEqual({ flag: true })
+    control('flag').click()
+    flushSync()
+    expect(model.input.form).toEqual({ flag: false })
+    expect(field('few').getAttribute('data-control')).toBe('radio')
+    expect(field('many').getAttribute('data-control')).toBe('select')
+    const y = field('few').querySelectorAll('[role="radio"]')[1] as HTMLElement
+    y.click()
+    flushSync()
+    expect(model.input.form).toEqual({ flag: false, few: 'y' })
+    expect(field('many').querySelector('[data-select-trigger]')).not.toBeNull()
+  })
+
+  it('dateRange puts { from, to } in YYYY-MM-DD into the model, only when both ends are chosen', async () => {
+    const model = render([fieldsBlock([{ key: 'period', type: 'dateRange', label: 'Period' }])])
+    expect(field('period').getAttribute('data-control')).toBe('daterange')
+    ;(field('period').querySelector('button[aria-label="Open calendar"]') as HTMLElement).click()
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    const days = Array.from(document.body.querySelectorAll('[data-bits-day]:not([data-outside-month])')) as HTMLElement[]
+    expect(days.length).toBeGreaterThan(5)
+    days[2].click()
+    flushSync()
+    expect(model.input.form ?? {}).toEqual({})
+    const again = Array.from(document.body.querySelectorAll('[data-bits-day]:not([data-outside-month])')) as HTMLElement[]
+    again[4].click()
+    flushSync()
+    const v = (model.input.form as any).period
+    expect(v.from).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(v.to).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(v.from < v.to).toBe(true)
+  })
+
+  it('dateRange: the picker shows one month; Select and dateRange are named groups tied to their label and error', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.period': 'Pick dates', 'form.many': 'Pick one' } })
+    }
+    const model = render([fieldsBlock([
+      { key: 'period', type: 'dateRange', label: 'Period' },
+      { key: 'many', type: 'select', label: 'Many', options: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: id })) }
+    ])], { handlers })
+    for (const key of ['period', 'many']) {
+      const f = field(key)
+      expect(f.getAttribute('role')).toBe('group')
+      const label = document.getElementById(f.getAttribute('aria-labelledby')!)!
+      expect(label.textContent).toContain(key === 'period' ? 'Period' : 'Many')
+      expect(label.hasAttribute('for')).toBe(false)
+      expect(f.getAttribute('aria-describedby')).toBeNull()
+    }
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    for (const key of ['period', 'many']) {
+      const f = field(key)
+      expect(document.getElementById(f.getAttribute('aria-describedby')!)).toBe(f.querySelector('[data-testid="widget-field-error"]'))
+    }
+    ;(field('period').querySelector('button[aria-label="Open calendar"]') as HTMLElement).click()
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    expect(document.body.querySelectorAll('[data-range-calendar-grid], table[role="grid"]').length).toBe(1)
+  })
+
+  it('a half-picked range does not outlive a newer view version', async () => {
+    const model = render([fieldsBlock([{ key: 'period', type: 'dateRange', label: 'Period' }])])
+    ;(field('period').querySelector('button[aria-label="Open calendar"]') as HTMLElement).click()
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    const day = (document.body.querySelectorAll('[data-bits-day]:not([data-outside-month])')[2]) as HTMLElement
+    day.click()
+    flushSync()
+    const startDay = () => field('period').querySelector('[data-segment="day"]')!.textContent
+    expect(startDay()).toBe('03')
+    model.sync({ ...model.view, version: model.view.version + 1 })
+    flushSync()
+    await new Promise((r) => setTimeout(r, 0))
+    flushSync()
+    expect(startDay()).not.toBe('03')
+  })
+
+  it('a text input points aria-describedby at the visible field error', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.email': 'Invalid email' } })
+    }
+    const model = render([fieldsBlock([{ key: 'email', type: 'email', label: 'Email' }])], { handlers })
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    const err = field('email').querySelector('[data-testid="widget-field-error"]')!
+    expect(control('email').getAttribute('aria-describedby')).toBe(err.id)
+    expect(err.id).not.toBe('')
+  })
+
+  it('number: transient bad input (validity.badInput) does not write to the model', () => {
+    const model = render([fieldsBlock([{ key: 'qty', type: 'number', label: 'Qty', value: 2 }])])
+    const input = control('qty') as HTMLInputElement
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true })
+    typeInto(input, '')
+    expect(model.input.form).toEqual({ qty: 2 })
+    Object.defineProperty(input, 'validity', { value: { badInput: false }, configurable: true })
+    typeInto(input, '5')
+    expect(model.input.form).toEqual({ qty: 5 })
+  })
+
+  it('the error "form.email" is shown at the email field and focus moves there; a new input clears it', async () => {
+    const handlers: WidgetHandlers = {
+      act: vi.fn().mockResolvedValue({ status: 'invalid', view: widgetFixtures.choice_chips, errors: { 'form.email': 'Invalid email' } })
+    }
+    const model = render([fieldsBlock([
+      { key: 'name', type: 'text', label: 'Name' },
+      { key: 'email', type: 'email', label: 'Email' }
+    ])], { handlers })
+    expect(document.activeElement).not.toBe(control('email'))
+    await model.press({ id: 'go', label: 'Go', style: 'primary', kind: 'submit' })
+    flushSync()
+    const err = field('email').querySelector('[data-testid="widget-field-error"]')!
+    expect(err.textContent).toContain('Invalid email')
+    expect(field('name').querySelector('[data-testid="widget-field-error"]')).toBeNull()
+    expect(document.activeElement).toBe(control('email'))
+    typeInto(control('email'), 'a@b.c')
+    expect(field('email').querySelector('[data-testid="widget-field-error"]')).toBeNull()
+  })
+
+  it('an error carried by the view is shown without stealing focus on mount', () => {
+    render([fieldsBlock([{ key: 'name', type: 'text', label: 'Name', error: 'Required' }])])
+    expect(field('name').querySelector('[data-testid="widget-field-error"]')!.textContent).toContain('Required')
+    expect(document.activeElement).not.toBe(control('name'))
+  })
+
+  it('readonly: fields are disabled and show the view value; a code field shows dots, not the value', () => {
+    render([fieldsBlock([
+      { key: 'name', type: 'text', label: 'Name', value: 'Ann' },
+      { key: 'code', type: 'code', label: 'Code', value: '123456789' },
+      { key: 'flag', type: 'toggle', label: 'Flag', value: true }
+    ], { readonly: true })])
+    expect((control('name') as HTMLInputElement).disabled).toBe(true)
+    expect((control('name') as HTMLInputElement).value).toBe('Ann')
+    expect((control('code') as HTMLInputElement).value).toBe('•'.repeat(9))
+    expect(target.innerHTML).not.toContain('123456789')
+    expect(control('flag').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('without a model it renders read-only from the view', () => {
+    render([fieldsBlock([{ key: 'name', type: 'text', label: 'Name', value: 'Ann' }])], { bare: true })
+    expect((control('name') as HTMLInputElement).disabled).toBe(true)
+    expect((control('name') as HTMLInputElement).value).toBe('Ann')
+  })
+
+  it('required is marked with aria-required, maxLength is an attribute; label, help and price are shown', () => {
+    render([fieldsBlock([{ key: 'name', type: 'text', label: 'Name', required: true, maxLength: 20, help: 'Your name', placeholder: 'Full name', price: { value: 1000, currency: 'USD' } }])])
+    const input = control('name') as HTMLInputElement
+    expect(input.getAttribute('aria-required')).toBe('true')
+    expect(input.getAttribute('maxlength')).toBe('20')
+    expect(input.placeholder).toBe('Full name')
+    expect(field('name').textContent).toContain('Name')
+    expect(field('name').textContent).toContain('Your name')
+    expect(field('name').textContent).toContain('$10.00')
+    expect(field('name').getAttribute('data-field-type')).toBe('text')
+  })
+
+  it('a click inside a field does not bubble to the feed row', () => {
+    const onRowClick = vi.fn()
+    render([fieldsBlock([{ key: 'flag', type: 'toggle', label: 'Flag' }, { key: 'name', type: 'text', label: 'Name' }])], { onRowClick })
+    control('flag').click()
+    control('name').click()
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+})
+
+const uploadBlock = (extra: Record<string, unknown> = {}) =>
+  ({ type: 'upload', alt: 'Upload', key: 'docs', ...extra }) as any
+const deferred = <T,>() => {
+  let resolve!: (v: T) => void
+  let reject!: (e: unknown) => void
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+const pickFiles = (files: File[]) => {
+  const input = q('widget-upload-input') as HTMLInputElement
+  Object.defineProperty(input, 'files', { value: files, configurable: true })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+}
+const rows = () => Array.from(target.querySelectorAll('[data-testid="widget-upload-file"]')) as HTMLElement[]
+const mkFile = (name: string, size = 10, type = 'image/png') => {
+  const f = new File(['x'], name, { type })
+  Object.defineProperty(f, 'size', { value: size })
+  return f
+}
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); flushSync() }
+
+describe('widget blocks: upload, section', () => {
+  it('picking a file calls upload; progress 0.5 is shown; after success the id is in the block value', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    const file = mkFile('a.png')
+    pickFiles([file])
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(upload.mock.calls[0][0]).toBe(file)
+    expect(upload.mock.calls[0][1]).toMatchObject({ messageId: 'm1', blockKey: 'docs' })
+    expect(rows()[0].getAttribute('data-status')).toBe('uploading')
+    upload.mock.calls[0][1].onProgress(0.5)
+    flushSync()
+    expect(rows()[0].querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('50')
+    d.resolve({ fileId: 'f9', name: 'a.png', status: 'uploaded' })
+    await settle()
+    expect(model.input.docs).toEqual(['f9'])
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f9')
+  })
+
+  it('a file larger than maxMb is not sent and is shown with an error', () => {
+    const upload = vi.fn()
+    render([uploadBlock({ maxMb: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('big.png', 2 * 1024 * 1024)])
+    expect(upload).not.toHaveBeenCalled()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    expect(rows()[0].textContent).toContain('Upload failed')
+  })
+
+  it('a file over maxFiles is not sent', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ maxFiles: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png'), mkFile('b.png')])
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(rows().map((r) => r.getAttribute('data-status'))).toEqual(['uploading', 'failed'])
+  })
+
+  it('a file of a type outside accept is not sent', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ accept: ['image/*', '.pdf'] })], { handlers: { act: vi.fn(), upload } })
+    expect(q('widget-upload-input')!.getAttribute('accept')).toBe('image/*,.pdf')
+    pickFiles([mkFile('a.txt', 5, 'text/plain'), mkFile('b.PDF', 5, ''), mkFile('c.png')])
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(rows().map((r) => r.getAttribute('data-status'))).toEqual(['failed', 'uploading', 'uploading'])
+  })
+
+  it('a failed upload shows "Upload failed" and retry; the block value is unchanged; retry succeeds', async () => {
+    const first = deferred<any>()
+    const upload = vi.fn().mockReturnValueOnce(first.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    first.reject(new Error('net'))
+    await settle()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    expect(rows()[0].textContent).toContain('Upload failed')
+    expect(model.input.docs).toEqual([])
+    upload.mockResolvedValueOnce({ fileId: 'f1', name: 'a.png', status: 'uploaded' })
+    q('widget-upload-retry')!.click()
+    await settle()
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(model.input.docs).toEqual(['f1'])
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+  })
+
+  it('Remove drops the id from the value', async () => {
+    const upload = vi.fn().mockResolvedValue({ fileId: 'f2', name: 'b.png', status: 'uploaded' })
+    const model = render([uploadBlock({ files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })], { handlers: { act: vi.fn(), upload } })
+    expect(model.input.docs).toEqual(['f1'])
+    pickFiles([mkFile('b.png')])
+    await settle()
+    expect(model.input.docs).toEqual(['f1', 'f2'])
+    const remove = (id: string) => (rows().find((r) => r.getAttribute('data-file-id') === id)!.querySelector('[data-testid="widget-upload-remove"]') as HTMLElement).click()
+    remove('f1')
+    flushSync()
+    expect(model.input.docs).toEqual(['f2'])
+    expect(rows().length).toBe(1)
+    remove('f2')
+    flushSync()
+    expect(model.input.docs).toEqual([])
+    expect(rows().length).toBe(0)
+  })
+
+  it('while a file uploads model.busy is true; after it, false', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    expect(model.busy).toBe(false)
+    pickFiles([mkFile('a.png')])
+    expect(model.busy).toBe(true)
+    d.resolve({ fileId: 'f1', name: 'a.png', status: 'uploaded' })
+    await settle()
+    expect(model.busy).toBe(false)
+  })
+
+  it('unmount mid-upload: busy stays, the result lands in the model, the remounted row shows it uploaded', async () => {
+    const d = deferred<any>()
+    const upload = vi.fn().mockReturnValue(d.promise)
+    const handlers = { act: vi.fn(), upload }
+    const blocks = [uploadBlock()]
+    const model = render(blocks, { handlers })
+    pickFiles([mkFile('a.png')])
+    unmount(comp)
+    expect(model.busy).toBe(true)
+    d.resolve({ fileId: 'f2', name: 'a.png', status: 'uploaded' })
+    await Promise.resolve(); await Promise.resolve()
+    expect(model.busy).toBe(false)
+    expect(model.input.docs).toEqual(['f2'])
+    comp = mount(Harness, { target, props: { blocks, model, handlers } as any })
+    flushSync()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].getAttribute('data-status')).toBe('uploaded')
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f2')
+  })
+
+  it('upload inside a section survives collapse and expand; Remove drops the id', async () => {
+    const upload = vi.fn().mockResolvedValue({ fileId: 'f5', name: 'a.png', status: 'uploaded' })
+    const model = render([{ type: 'section', alt: 'S', title: 'T', blocks: [uploadBlock()] } as any], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    await settle()
+    expect(model.input.docs).toEqual(['f5'])
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(q('widget-section-body')).toBeNull()
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].getAttribute('data-file-id')).toBe('f5')
+    q('widget-upload-remove')!.click()
+    flushSync()
+    expect(model.input.docs).toEqual([])
+    expect(rows().length).toBe(0)
+  })
+
+  it('sync to a view where the block is readonly clears the upload state and busy', () => {
+    const upload = vi.fn().mockReturnValue(new Promise(() => {}))
+    const model = render([uploadBlock()], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    expect(model.busy).toBe(true)
+    const view = { ...(widgetFixtures.choice_chips as WidgetViewData), version: 99, blocks: [uploadBlock({ readonly: true })] }
+    model.sync(view as WidgetViewData)
+    flushSync()
+    expect(model.busy).toBe(false)
+  })
+
+  it('retry respects maxFiles', async () => {
+    const upload = vi.fn().mockRejectedValueOnce(new Error('x')).mockReturnValue(new Promise(() => {}))
+    render([uploadBlock({ maxFiles: 1 })], { handlers: { act: vi.fn(), upload } })
+    pickFiles([mkFile('a.png')])
+    await settle()
+    expect(rows()[0].getAttribute('data-status')).toBe('failed')
+    pickFiles([mkFile('b.png')])
+    expect(upload).toHaveBeenCalledTimes(2)
+    q('widget-upload-retry')!.click()
+    flushSync()
+    expect(upload).toHaveBeenCalledTimes(2)
+  })
+
+  it('readonly: no add and no remove buttons, the view files are shown; the same without an upload handler', () => {
+    const b = uploadBlock({ readonly: true, hints: ['Hint one'], files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })
+    render([b], { handlers: { act: vi.fn(), upload: vi.fn() } })
+    expect(q('widget-upload-add')).toBeNull()
+    expect(q('widget-upload-remove')).toBeNull()
+    expect(rows().length).toBe(1)
+    expect(rows()[0].textContent).toContain('a.png')
+    expect(q('widget-upload-hint')!.textContent).toContain('Hint one')
+    unmount(comp); target.remove(); resetWidgetModels()
+    render([uploadBlock({ files: [{ fileId: 'f1', name: 'a.png', status: 'uploaded' }] })], { handlers: { act: vi.fn() } })
+    expect(q('widget-upload-add')).toBeNull()
+    expect(q('widget-upload-remove')).toBeNull()
+    expect(rows().length).toBe(1)
+  })
+
+  it('the add button opens the hidden input; multiple only when maxFiles > 1; clicks do not bubble to the row', () => {
+    const onRowClick = vi.fn()
+    render([uploadBlock({ maxFiles: 3 })], { handlers: { act: vi.fn(), upload: vi.fn() }, onRowClick })
+    const input = q('widget-upload-input') as HTMLInputElement
+    const click = vi.spyOn(input, 'click')
+    q('widget-upload-add')!.click()
+    expect(click).toHaveBeenCalled()
+    expect(input.multiple).toBe(true)
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  const sectionBlock = (extra: Record<string, unknown> = {}) => ({
+    type: 'section', alt: 'Section', title: 'More details', blocks: [
+      { type: 'text', alt: 'Text', text: 'Hidden text' },
+      { type: 'fields', alt: 'Form', key: 'extra', fields: [{ key: 'note', type: 'text', label: 'Note' }] }
+    ], ...extra
+  }) as any
+
+  it('section: collapsed hides the body; a click expands it; aria-expanded changes; nested inputs work; state lives in the model', () => {
+    const model = render([sectionBlock({ collapsed: true })])
+    const toggle = q('widget-section-toggle')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(q('widget-section-body')).toBeNull()
+    expect(target.textContent).not.toContain('Hidden text')
+    toggle.click()
+    flushSync()
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(model.expanded['0']).toBe(true)
+    expect(q('widget-section-body')!.textContent).toContain('Hidden text')
+    typeInto(control('note'), 'Hi')
+    expect(model.input.extra).toEqual({ note: 'Hi' })
+    toggle.click()
+    flushSync()
+    expect(q('widget-section-body')).toBeNull()
+    expect(model.expanded['0']).toBe(false)
+  })
+
+  it('section survives remounting: the open state is taken from the model', () => {
+    const model = render([sectionBlock({ collapsed: true })])
+    q('widget-section-toggle')!.click()
+    flushSync()
+    unmount(comp)
+    comp = mount(Harness, { target, props: { blocks: [sectionBlock({ collapsed: true })], model } as any })
+    flushSync()
+    expect(q('widget-section-toggle')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('section without a model toggles locally; a click does not bubble', () => {
+    const onRowClick = vi.fn()
+    render([sectionBlock({ collapsed: true })], { bare: true, onRowClick })
+    q('widget-section-toggle')!.click()
+    flushSync()
+    expect(q('widget-section-body')).not.toBeNull()
+    expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  it('a section inside a section is drawn by its alt', () => {
+    render([sectionBlock({ blocks: [{ type: 'section', alt: 'Inner alt', title: 'Inner', blocks: [] }] })])
+    expect(q('widget-block-alt')!.textContent).toContain('Inner alt')
+    expect(target.querySelectorAll('[data-testid="widget-section-toggle"]').length).toBe(1)
+  })
+})

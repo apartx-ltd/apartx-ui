@@ -35,6 +35,12 @@ describe('SplitButton', () => {
     expect(byTestId('sb')!.dataset.value).toBe('save');
   });
 
+  it('основная часть растёт на ширину корня (корень с w-full — кнопка во всю ширину)', () => {
+    setup();
+    expect(byTestId('sb')!.classList).toContain('grow');
+    expect(byTestId('sb-toggle')!.classList).toContain('shrink-0');
+  });
+
   it('клик по основной части зовёт onclick со значением', () => {
     const onclick = vi.fn();
     setup({ onclick });

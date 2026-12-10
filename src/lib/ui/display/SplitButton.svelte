@@ -81,7 +81,7 @@
     {size}
     {loading}
     {disabled}
-    class="min-w-0 rounded-r-none whitespace-normal text-left"
+    class="min-w-0 grow rounded-r-none whitespace-normal text-left"
     data-testid={testid}
     data-value={current}
     onclick={act}

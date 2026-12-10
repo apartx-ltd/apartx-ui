@@ -46,6 +46,7 @@
     { path: '/lightbox', label: 'Lightbox' },
     { path: '/hooks', label: 'Hooks' },
     { path: '/chat', label: 'Chat' },
+    { path: '/chat/widgets', label: 'Chat widgets' },
     { path: '/editor', label: 'Editor' },
   ];
 

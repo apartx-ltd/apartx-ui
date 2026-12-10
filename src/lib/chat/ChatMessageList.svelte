@@ -101,6 +101,14 @@
   });
 
   export function scrollToBottom() { listCmp?.scrollToBottom(); }
+
+  /** Scrolls the row of `messageId` to `align` (default `'start'`) and keeps it there — the feed does not snap
+   *  back to the bottom. `false` when that message is not among the session's messages or nothing was scrolled. */
+  export function scrollToMessage(messageId: string, opts?: { align?: 'start' | 'center' | 'end' }): boolean {
+    const index = messages.findIndex((m) => m._id === messageId);
+    if (index < 0 || !listCmp) return false;
+    return listCmp.scrollToIndex(index, { ...opts, stick: 'release' });
+  }
 </script>
 
 <div class="relative h-full min-h-0">

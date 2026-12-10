@@ -340,6 +340,76 @@ Host example:
 </VirtualRouter>
 ```
 
+### Chat widgets — `WidgetView`
+
+A widget is a chat message whose body is a **view** built by the server: a header, a list of blocks (`text`,
+`rows`, `table`, `steps`, `metrics`, `files`, `code`, `person`, `media`, `section` and the input blocks `choice`,
+`fields`, `upload`), actions and an optional timer/result (`WidgetViewData`, schema `WIDGET_SCHEMA`). The kit draws
+any view and knows nothing about what a card means. Strings of the view arrive in the viewer's language; money
+comes in minor units (`{ value, currency }`) and dates as ISO — the kit formats them with `Intl` by the locale.
+Its own few strings (`Copy`, `Try again`, …) go through `chatT('chat.widget.*')` (`widgetStrings()`).
+
+`WidgetView` renders one widget anywhere (`messageId`, `view`, `handlers?`, `locale?`, `strings?`, `onOpen?`,
+`frameless?` — `true` drops the card's own border, background and padding when it sits in a frame of its own, as
+the feed bubble does). The typed input lives in a model keyed by `messageId` outside the component, so it survives
+the feed row being unmounted; `dropWidgetModel(messageId)` forgets it. The model always uses the handlers of the
+latest mounted view of that message. Views are built per viewer at the same version and the model takes only a
+newer version, so **the host calls `resetWidgetModels()` when the viewer changes** (an account switch without a
+reload); a card mounted before the reset takes a fresh model with the next view of its message. A failed press
+(network) is cleared when a view newer than the pressed version arrives by a live update — the server did run it.
+
+Robustness: a malformed view does not break the feed — in the feed slot a view without `blocks` or one that throws
+while rendering shows the same fallback line as a message without a view, and `estimateHeight` returns `undefined`
+for it. Server ids in lists (block keys, option ids, field keys…) may repeat. Server URLs become links only for
+`http:`, `https:`, `mailto:` and `tel:` (a `link` action with any other URL is not shown, a file without a safe URL
+has no download link). A field type newer than the kit is shown read-only and never enters the input; with a newer
+`schema` it also hides `submit` and asks to update the app, like an unknown input block.
+
+The host executes everything through `WidgetHandlers`:
+
+```ts
+interface WidgetHandlers {
+  // A submit action: the reply is { status: 'ok' | 'stale' | 'invalid', view, errors? } — the new view is drawn,
+  // `invalid` puts `errors['<block>.<field>']` under the fields and keeps what was typed.
+  act(args: { messageId, actionId, option?, version, input, key }): Promise<WidgetReply>
+  change?(args: { messageId, version, input }): Promise<WidgetReply>     // live recalculation, 400 ms after typing
+  detail?(args: { messageId, id, page? }): Promise<{ view, nextPage? }>  // `open` actions and a table's "more"
+  route?(route: string, message: { _id: string }): void                  // `route` actions — the host's router
+  upload?(file, { messageId, blockKey, onProgress }): Promise<UploadedFile>
+}
+```
+
+`key` is the idempotency key of a press (a UUIDv4 built from `crypto.getRandomValues`, so it works on the
+Chrome 80 compat target): a retry after a network error resends the same key, a new press gets a new one. Without handlers the card is drawn with its submit buttons disabled.
+
+**In the feed nothing has to be registered**: the `widget` message type is built into `registerChatDefaults()` and
+survives `setMessageRendererRegistry(...)` — the host's map does not need to mention it. A widget message carries
+`meta.widget.view` (and `meta.widget.text` — the fallback line for an old client). The handlers and the viewer's
+language reach the built-in slot through the slot context:
+
+```ts
+import { setSlotContext } from 'apartx-ui/chat';
+
+setSlotContext(() => ({ ...hostContext, widget: handlers, language: i18n.language }));
+```
+
+`WidgetPinned` is a strip above the feed for widgets waiting for the viewer (`items: { messageId, view }[]`,
+`onSelect(messageId)`, `strings?`, `title?`). It never acts: tapping it only tells the host which message to scroll to.
+
+```svelte
+<WidgetPinned items={pinned} onSelect={(id) => feed.scrollToMessage(id)} />
+<ChatMessageList bind:this={feed} {session} />
+```
+
+`ChatMessageList.scrollToMessage(messageId, { align? })` (default `align: 'start'`) scrolls the feed to that message
+and keeps it there: the feed's stick-to-bottom is released the way a user gesture releases it, and the move goes
+through the virtualizer's `scrollToIndex`, so a row that is not mounted yet is reached too. Returns `false` when
+the message is not among the session's messages or nothing was scrolled.
+
+Formatters for host code that shows the same values: `formatWidgetMoney`, `formatWidgetDate`, `formatWidgetValue`.
+`widgetFixtures` holds sample views of every block and state; the demo route `/chat/widgets` renders them all with
+mock handlers (theme, locale and width switches) and a feed with the pinned strip.
+
 ## Scope
 
 Pure, standalone UI lives here. App-specific concerns intentionally **stay in

@@ -37,7 +37,8 @@
 
   // Per-type `layout: 'center'`: the body alone, centred in the feed, no bubble/header/time/footer.
   // Removed messages keep the regular «deleted» plaque. Body gets the same props MessageRenderer passes.
-  const centered = $derived(!removed && !isService && slots.layout === 'center');
+  const layout = $derived(typeof slots.layout === 'function' ? slots.layout(message) : slots.layout);
+  const centered = $derived(!removed && !isService && layout === 'center');
   const centerProps = $derived({
     ...getSlotContext(), message, meUserId, me: mine, authorName, timeLabel,
     isGroupStart, isGroupEnd, fullBleed: false,
