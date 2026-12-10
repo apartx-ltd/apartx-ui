@@ -18,6 +18,27 @@
   export function clearMessagesPosition(key: string): void {
     positionMemory.delete(key);
   }
+
+  /**
+   * "Scrolled away from the bottom" for the host's scroll-to-bottom button. `distance` is how far the
+   * content bottom sits below the viewport bottom. Read content shows the button only past
+   * `awayThreshold`; rows from `mustSeeFrom` on are content the user must not miss (a chat's unread
+   * tail): while the list holds such rows and isn't at the bottom (`bottomTolerance`, the same
+   * "stuck" tolerance as the pin, so a sub-pixel overhang never toggles it) the button shows however
+   * little is hidden. Hidden content below the edge is always the list's tail, so a valid
+   * `mustSeeFrom` (≤ the last index) means part of it is must-see.
+   */
+  export function isScrolledAway({ distance, awayThreshold, bottomTolerance, mustSeeFrom = null, count }: {
+    distance: number;
+    awayThreshold: number;
+    bottomTolerance: number;
+    mustSeeFrom?: number | null;
+    count: number;
+  }): boolean {
+    if (distance > awayThreshold) return true;
+    if (mustSeeFrom == null || mustSeeFrom < 0 || mustSeeFrom >= count) return false;
+    return distance > bottomTolerance;
+  }
 </script>
 
 <script lang="ts">
@@ -71,6 +92,10 @@
      *  host scroll-to-bottom button. Larger than `stickThreshold` so the button only shows
      *  after a deliberate scroll up, not on a hair off the bottom. */
     scrollAwayThreshold = 100,
+    /** Index from which rows must not stay hidden below the viewport (e.g. a chat's unread tail):
+     *  while any such row is below the edge, `onScrollAwayChange(true)` fires regardless of
+     *  `scrollAwayThreshold` — at the bottom (`stickThreshold`) it clears as usual. null/−1 = none. */
+    mustSeeFrom = null,
     onScrollAwayChange,
     /** Index to land on at first load: the unread divider, else < 1 for the bottom. Positioning is
      *  driven ONCE, here — the host must not also call scrollToBottom/scrollToIndex on open. */
@@ -95,6 +120,7 @@
     stickThreshold?: number;
     onStickChange?: (stuck: boolean) => void;
     scrollAwayThreshold?: number;
+    mustSeeFrom?: number | null;
     onScrollAwayChange?: (away: boolean) => void;
     initialIndex?: number | null;
     onSettledChange?: (settled: boolean) => void;
@@ -274,7 +300,13 @@
   function updateAway(offset?: number) {
     if (!list) return;
     const off = offset ?? list.getScrollOffset();
-    const away = settled && list.getScrollSize() - list.getViewportSize() - off > scrollAwayThreshold;
+    const away = settled && isScrolledAway({
+      distance: list.getScrollSize() - list.getViewportSize() - off,
+      awayThreshold: scrollAwayThreshold,
+      bottomTolerance: stickThreshold,
+      mustSeeFrom,
+      count: rows.length,
+    });
     if (away !== prevAway) { prevAway = away; onScrollAwayChange?.(away); }
   }
 
@@ -336,7 +368,10 @@
   // correction churn is instead removed at the source by the `cacheKey` measured-size reuse.
   function handleContentResize() {
     if (settling) { assertTarget(); return; }
-    if (pinned) scrollToBottom();
+    if (pinned) { scrollToBottom(); return; }
+    // Not pinned: virtua keeps the top offset and emits no scroll, yet content below the edge may
+    // have grown (a new row arrived) — re-evaluate the scroll-to-bottom button.
+    updateAway();
   }
 
   // --- User-gesture window: the ONLY thing allowed to change `pinned` via geometry. Opened by an
