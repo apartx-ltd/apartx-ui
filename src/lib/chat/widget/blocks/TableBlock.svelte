@@ -5,11 +5,12 @@
   import { showMore, widgetStrings, type WidgetStrings } from '../strings'
   import type { TableBlock } from '../types'
 
-  let { block, locale = 'en', strings = widgetStrings(), onOpen }: {
+  let { block, locale = 'en', strings = widgetStrings(), onOpen, limit = 8 }: {
     block: TableBlock
     locale?: string
     strings?: WidgetStrings
     onOpen?: (id: string) => void
+    limit?: number
   } = $props()
 
   const align = (end: boolean | undefined) => (end ? 'text-right' : 'text-left')
@@ -26,7 +27,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each block.rows.slice(0, 8) as row, i (i)}
+        {#each block.rows.slice(0, limit) as row, i (i)}
           <tr class="border-b border-outline-variant/50">
             {#each block.columns as column, c (c)}
               <td class={cn('px-2 py-1 align-top', align(column.align === 'end'))}>

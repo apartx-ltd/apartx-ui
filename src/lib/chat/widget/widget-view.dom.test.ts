@@ -265,6 +265,17 @@ describe('widget view', () => {
       expect(dq('widget-detail')!.textContent).toContain('Everything')
     })
 
+    it('a table in the detail dialog shows all 50 rows; in the card it stays at 8', async () => {
+      const rows = Array.from({ length: 50 }, (_, i) => ({ name: `Item ${i}` }))
+      const table = { type: 'table' as const, alt: 'T', key: 'items', columns: [{ key: 'name', label: 'Name' }], rows }
+      const detail = vi.fn().mockResolvedValue({ view: { ...detailView('All', 'x'), blocks: [table] } })
+      render({ ...fx('table_more'), blocks: [{ ...table, more: { count: 42, actionId: 'items_more' } }] }, { handlers: { act: vi.fn(), detail } })
+      expect(q('widget-block-table')!.querySelectorAll('tbody tr').length).toBe(8)
+      q('widget-table-more')!.click()
+      await settle()
+      expect(dq('widget-detail')!.querySelectorAll('tbody tr').length).toBe(50)
+    })
+
     it('nextPage: "Next" loads and appends; no button without nextPage', async () => {
       const detail = vi.fn()
         .mockResolvedValueOnce({ view: detailView('Pages', 'Page zero'), nextPage: 1 })
