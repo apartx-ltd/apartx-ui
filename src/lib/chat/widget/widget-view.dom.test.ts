@@ -181,6 +181,28 @@ describe('widget view', () => {
     unmount(comp); target.remove(); resetWidgetModels()
     render(fx('state_cancelled'), { handlers: { act: vi.fn() } })
     expect(actions()).toHaveLength(0)
+    expect(q('widget-actions')).toBeNull()
+  })
+
+  it('expired with an opener and a submit: only the opener shows, and it opens the read-only detail', async () => {
+    const detail = vi.fn().mockResolvedValue({
+      view: { ...fx('text'), header: { title: 'All rows' }, blocks: [{ type: 'text', alt: 'Text', text: 'Row list' }] }
+    })
+    const act = vi.fn()
+    render({
+      ...fx('state_expired'),
+      actions: [
+        { id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' },
+        { id: 'rows', label: 'Show all (3)', style: 'ghost', kind: 'open' }
+      ]
+    }, { handlers: { act, detail } })
+    expect(actions().map((a) => a.getAttribute('data-action-id'))).toEqual(['rows'])
+    action('rows')!.click()
+    await settle()
+    expect(detail).toHaveBeenCalledWith({ messageId: 'm1', id: 'rows', page: 0 })
+    const dialog = document.querySelector('[data-testid="widget-detail"]') as HTMLElement
+    expect(dialog.textContent).toContain('Row list')
+    expect(act).not.toHaveBeenCalled()
   })
 
   it('processing from the server: buttons disabled without a local press, no spinner', () => {
@@ -410,6 +432,22 @@ describe('widget view', () => {
     flushSync()
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(target.textContent).toContain('Line details')
+  })
+
+  it('layout line: the open line survives a remount of the row (resize, list recycling)', () => {
+    const view: WidgetViewData = { ...fx('line'), blocks: [{ type: 'text', alt: 'Text', text: 'Line details' }] }
+    render(view, { handlers: { act: vi.fn() } })
+    q('widget-line-toggle')!.click()
+    flushSync()
+    unmount(comp); target.remove()
+    render(view, { handlers: { act: vi.fn() } })
+    expect(q('widget-line-toggle')!.getAttribute('aria-expanded')).toBe('true')
+    expect(target.textContent).toContain('Line details')
+    q('widget-line-toggle')!.click()
+    flushSync()
+    unmount(comp); target.remove()
+    render(view, { handlers: { act: vi.fn() } })
+    expect(q('widget-line-toggle')!.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('provenance agent is marked; system is not', () => {

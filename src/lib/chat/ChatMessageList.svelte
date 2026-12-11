@@ -55,6 +55,12 @@
   // (MessagesList treats < 1 as "bottom"). This is the ONLY initial-scroll signal — MessagesList
   // owns the actual scroll so there is a single, race-free driver. (A saved position from a prior
   // visit — MessagesList's positionKey memory — takes priority over this inside MessagesList.)
+  // The same index is the feed's must-see tail (MessagesList mustSeeFrom): landing aligns the divider
+  // row to the bottom edge, so newer rows may sit just below it — closer than scrollAwayThreshold. The
+  // scroll-to-bottom button shows whenever any of them is hidden — until the user has reached the
+  // bottom once; then the usual threshold is back (MessagesList latches it). The divider stays frozen while the
+  // chat is open, so the button doesn't hinge on per-message read flags (the read-on-render flush may
+  // already cover rows below the edge).
   const initialIndex = $derived(unreadId ? messages.findIndex((m) => m._id === unreadId) : -1);
 
   // One key drives both persistence layers: measured row sizes (VirtualList cacheKey) and the
@@ -123,6 +129,7 @@
     hasMore={hasMore}
     onLoadOlder={() => session.loadOlder()}
     {initialIndex}
+    mustSeeFrom={initialIndex}
     onScrollAwayChange={(away) => (showScrollDown = away)}
     onSettledChange={(s) => (revealed = s)}
   >
