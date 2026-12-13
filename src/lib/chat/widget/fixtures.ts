@@ -138,7 +138,7 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     fields: [
       { key: 'name', type: 'text', label: 'Name', required: true, placeholder: 'Name' },
       { key: 'note', type: 'textarea', label: 'Note', maxLength: 200 },
-      { key: 'qty', type: 'number', label: 'Quantity', value: 1 },
+      { key: 'qty', type: 'number', label: 'Quantity', value: 1, step: 1, min: 1 },
       { key: 'phone', type: 'phone', label: 'Phone' },
       { key: 'email', type: 'email', label: 'Email' }
     ]

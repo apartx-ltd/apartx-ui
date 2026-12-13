@@ -70,6 +70,10 @@ export type WidgetField = {
   price?: Money
   pattern?: string
   maxLength?: number
+  /** number: with a step the kit draws "−"/"+" buttons next to the input. */
+  step?: number
+  /** number: the lower bound the "−" button stops at (0 when absent). */
+  min?: number
 }
 export type FieldsBlock = InputBase & { type: 'fields', fields: WidgetField[] }
 

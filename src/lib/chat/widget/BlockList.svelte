@@ -54,7 +54,7 @@
     {:else if block.type === 'choice'}
       <ChoiceBlock {block} {locale} {strings} {model} />
     {:else if block.type === 'fields'}
-      <FieldsBlock {block} {locale} {model} />
+      <FieldsBlock {block} {locale} {strings} {model} />
     {:else if block.type === 'upload'}
       <UploadBlock
         {block}

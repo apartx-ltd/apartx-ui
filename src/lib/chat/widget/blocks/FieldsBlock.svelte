@@ -4,15 +4,20 @@
   import RadioGroup from '../../../ui/forms/RadioGroup.svelte'
   import Select from '../../../ui/forms/Select.svelte'
   import DateRangePicker from '../../../ui/forms/DateRangePicker.svelte'
+  import Button from '../../../ui/display/Button.svelte'
+  import Icon from '../../../ui/display/Icon.svelte'
+  import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
   import { untrack } from 'svelte'
   import { cn } from '../../../ui/utils/cn'
   import { formatMoney } from '../format'
+  import { widgetStrings, type WidgetStrings } from '../strings'
   import { KNOWN_FIELD_TYPES, type WidgetModel } from '../model.svelte'
   import type { FieldsBlock, WidgetField } from '../types'
 
-  let { block, locale = 'en', model = undefined }: {
+  let { block, locale = 'en', strings = widgetStrings(), model = undefined }: {
     block: FieldsBlock
     locale?: string
+    strings?: WidgetStrings
     model?: WidgetModel | undefined
   } = $props()
 
@@ -49,6 +54,19 @@
     const n = input.value === '' ? NaN : Number(input.value)
     set(field, Number.isNaN(n) ? undefined : n)
   }
+  // number with `step`: "−"/"+" buttons. "−" stops at `min` (0 without it); on an empty field "+" starts from `min ?? 0`.
+  const stepped = (field: WidgetField) => !locked && field.type === 'number' && typeof field.step === 'number' && field.step > 0
+  const nudge = (field: WidgetField, direction: 1 | -1) => {
+    const step = field.step as number
+    const floor = field.min ?? 0
+    const now = current(field)
+    if (typeof now !== 'number') {
+      if (direction === 1) set(field, floor + step)
+      return
+    }
+    set(field, direction === 1 ? now + step : Math.max(floor, now - step))
+  }
+
   // A half-picked range lives here: the model only gets a range once both ends are chosen,
   // and without this the picker would see the empty model value and drop its start.
   let partial = $state<Record<string, { start: string, end: string }>>({})
@@ -207,6 +225,12 @@
           class={rangeFit}
         />
       {:else}
+        {#snippet decrease()}
+          <Button variant="icon" size="sm" aria-label={strings.decrease} data-testid="widget-field-decrease" onclick={() => nudge(field, -1)}><Icon icon={faMinus} /></Button>
+        {/snippet}
+        {#snippet increase()}
+          <Button variant="icon" size="sm" aria-label={strings.increase} data-testid="widget-field-increase" onclick={() => nudge(field, 1)}><Icon icon={faPlus} /></Button>
+        {/snippet}
         <TextField
           bind:value={() => text(field), (v: string) => setText(field, v)}
           id={idOf(field)}
@@ -219,6 +243,8 @@
           disabled={locked}
           error={flag(field)}
           oninput={(event: Event) => onNumberInput(field, event)}
+          start={stepped(field) ? decrease : undefined}
+          end={stepped(field) ? increase : undefined}
           class={field.type === 'code' ? '[&_input]:font-mono [&_input]:tracking-widest' : undefined}
           {...common(field)}
         />

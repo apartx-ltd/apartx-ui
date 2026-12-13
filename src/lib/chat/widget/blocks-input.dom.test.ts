@@ -315,6 +315,62 @@ describe('widget blocks: fields', () => {
     expect(err.id).not.toBe('')
   })
 
+  describe('number step buttons', () => {
+    const btn = (key: string, label: string) =>
+      Array.from(field(key).querySelectorAll('button')).find((b) => b.getAttribute('aria-label') === label) as HTMLButtonElement | undefined
+    const click = (b: HTMLElement) => { b.click(); flushSync() }
+    const qty = (extra: Record<string, unknown> = {}) => ({ key: 'qty', type: 'number', label: 'Qty', ...extra })
+
+    it('a number field with step draws the buttons with aria-labels; without step it does not', () => {
+      render([fieldsBlock([qty({ step: 1 }), { ...qty({ value: 2 }), key: 'plain' }])])
+      expect(btn('qty', 'Decrease')).toBeTruthy()
+      expect(btn('qty', 'Increase')).toBeTruthy()
+      expect(field('plain').querySelectorAll('button').length).toBe(0)
+    })
+
+    it('"+" adds step, "-" subtracts; the model gets a number', () => {
+      const model = render([fieldsBlock([qty({ step: 5, value: 10 })])])
+      click(btn('qty', 'Increase')!)
+      expect(model.input.form).toEqual({ qty: 15 })
+      expect(typeof (model.input.form as any).qty).toBe('number')
+      click(btn('qty', 'Decrease')!)
+      click(btn('qty', 'Decrease')!)
+      expect(model.input.form).toEqual({ qty: 5 })
+      expect((control('qty') as HTMLInputElement).value).toBe('5')
+    })
+
+    it('empty field: "+" sets step, or min + step; "-" does nothing', () => {
+      const model = render([fieldsBlock([qty({ step: 2 }), { ...qty({ step: 2, min: 10 }), key: 'm' }])])
+      click(btn('qty', 'Decrease')!)
+      expect(model.input.form).toEqual({})
+      click(btn('qty', 'Increase')!)
+      expect(model.input.form).toEqual({ qty: 2 })
+      click(btn('m', 'Increase')!)
+      expect(model.input.form).toEqual({ qty: 2, m: 12 })
+    })
+
+    it('"-" never goes below min; without min, below 0', () => {
+      const model = render([fieldsBlock([qty({ step: 5, min: 3, value: 6 }), { ...qty({ step: 5, value: 2 }), key: 'z' }])])
+      click(btn('qty', 'Decrease')!)
+      expect(model.input.form).toEqual({ qty: 3, z: 2 })
+      click(btn('z', 'Decrease')!)
+      expect(model.input.form).toEqual({ qty: 3, z: 0 })
+    })
+
+    it('a frozen (readonly) block has no buttons', () => {
+      render([fieldsBlock([qty({ step: 1, value: 3 })], { readonly: true })])
+      expect(field('qty').querySelectorAll('button').length).toBe(0)
+    })
+
+    it('manual typing works as before', () => {
+      const model = render([fieldsBlock([qty({ step: 1, value: 1 })])])
+      typeInto(control('qty'), '7')
+      expect(model.input.form).toEqual({ qty: 7 })
+      click(btn('qty', 'Increase')!)
+      expect(model.input.form).toEqual({ qty: 8 })
+    })
+  })
+
   it('number: transient bad input (validity.badInput) does not write to the model', () => {
     const model = render([fieldsBlock([{ key: 'qty', type: 'number', label: 'Qty', value: 2 }])])
     const input = control('qty') as HTMLInputElement

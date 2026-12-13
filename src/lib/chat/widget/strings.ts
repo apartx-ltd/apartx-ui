@@ -19,6 +19,8 @@ const defaults = {
   pinned_title: 'Waiting for you',
   from_agent: 'From the assistant',
   pages: 'Pages: {{count}}',
+  decrease: 'Decrease',
+  increase: 'Increase',
   pinned_more: '{{count}} more'
 } as const
 
