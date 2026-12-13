@@ -1,3 +1,4 @@
+import { MAP_PREVIEW_HEIGHT } from './helpers'
 import type { UnknownBlock, WidgetBlock, WidgetViewData } from './types'
 
 const count = (list: unknown) => (Array.isArray(list) ? list.length : 0)
@@ -19,6 +20,7 @@ function blockHeight(block: WidgetBlock | UnknownBlock): number {
     case 'code': return 64
     case 'person': return 48
     case 'media': return 180
+    case 'map': return MAP_PREVIEW_HEIGHT
     case 'section': return 40 + (b.collapsed || !Array.isArray(b.blocks) ? 0 : b.blocks.reduce((sum, inner) => sum + blockHeight(inner), 0))
     default: return 40
   }

@@ -1,4 +1,4 @@
-export const WIDGET_SCHEMA = 1
+export const WIDGET_SCHEMA = 2
 
 export type WidgetState = 'active' | 'processing' | 'done' | 'failed' | 'expired' | 'cancelled'
 export type Money = { value: number, currency: string }
@@ -35,8 +35,11 @@ export type CodeBlock = Base & { type: 'code', code: string, secret?: boolean }
 export type PersonBlock = Base & { type: 'person', name: string, role?: string, initials?: string, avatarUrl?: string }
 export type MediaBlock = Base & { type: 'media', url: string, caption?: string }
 
+/** One point on a map: a static preview, the live map on tap. No `key`: an old client keeps its buttons and shows `alt`. */
+export type MapBlock = Base & { type: 'map', lat: number, lng: number, title?: string, zoom?: number }
+
 export type DisplayBlock = TextBlock | RowsBlock | TableBlock | StepsBlock | MetricsBlock | FilesBlock | CodeBlock
-  | PersonBlock | MediaBlock
+  | PersonBlock | MediaBlock | MapBlock
 
 export type ChoiceOption = {
   id: string
@@ -70,6 +73,10 @@ export type WidgetField = {
   price?: Money
   pattern?: string
   maxLength?: number
+  /** number: with a step the kit draws "−"/"+" buttons next to the input. */
+  step?: number
+  /** number: the lower bound the "−" button stops at (0 when absent). */
+  min?: number
 }
 export type FieldsBlock = InputBase & { type: 'fields', fields: WidgetField[] }
 
@@ -101,7 +108,7 @@ export type SectionBlock = Base & {
 }
 
 export type WidgetBlock = TextBlock | RowsBlock | TableBlock | StepsBlock | MetricsBlock | FilesBlock | CodeBlock
-  | PersonBlock | MediaBlock | ChoiceBlock | FieldsBlock | UploadBlock | SectionBlock
+  | PersonBlock | MediaBlock | MapBlock | ChoiceBlock | FieldsBlock | UploadBlock | SectionBlock
 export type UnknownBlock = { type: string, alt: string, key?: string }
 
 export type WidgetAction = {

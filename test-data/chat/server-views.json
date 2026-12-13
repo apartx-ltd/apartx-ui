@@ -5,7 +5,7 @@
       "example": "pending",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -49,7 +49,7 @@
       "example": "pending",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -106,7 +106,7 @@
       "example": "pending",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -150,7 +150,7 @@
       "example": "pending",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -175,7 +175,7 @@
       "example": "pending_remember",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -219,7 +219,7 @@
       "example": "pending_remember",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -286,7 +286,7 @@
       "example": "pending_remember",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -330,7 +330,7 @@
       "example": "pending_remember",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -355,7 +355,7 @@
       "example": "approved_undo_available",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -400,7 +400,7 @@
       "example": "approved_undo_available",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -456,7 +456,7 @@
       "example": "approved_undo_available",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -501,7 +501,7 @@
       "example": "approved_undo_available",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -526,7 +526,7 @@
       "example": "undo_running",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -570,7 +570,7 @@
       "example": "undo_running",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -614,7 +614,7 @@
       "example": "undo_running",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -658,7 +658,7 @@
       "example": "undo_running",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -683,7 +683,7 @@
       "example": "undo_stale",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -735,7 +735,7 @@
       "example": "undo_stale",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -797,7 +797,7 @@
       "example": "undo_stale",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -849,7 +849,7 @@
       "example": "undo_stale",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -874,7 +874,7 @@
       "example": "undo_done",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -926,7 +926,7 @@
       "example": "undo_done",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -978,7 +978,7 @@
       "example": "undo_done",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1030,7 +1030,7 @@
       "example": "undo_done",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1055,7 +1055,7 @@
       "example": "undo_failed",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1107,7 +1107,7 @@
       "example": "undo_failed",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1169,7 +1169,7 @@
       "example": "undo_failed",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1221,7 +1221,7 @@
       "example": "undo_failed",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1246,7 +1246,7 @@
       "example": "rejected",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1291,7 +1291,7 @@
       "example": "rejected",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1336,7 +1336,7 @@
       "example": "rejected",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1381,7 +1381,7 @@
       "example": "rejected",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1406,7 +1406,7 @@
       "example": "closed",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1450,7 +1450,7 @@
       "example": "closed",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1494,7 +1494,7 @@
       "example": "closed",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1538,7 +1538,7 @@
       "example": "closed",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1563,7 +1563,7 @@
       "example": "expired",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1607,7 +1607,7 @@
       "example": "expired",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1651,7 +1651,7 @@
       "example": "expired",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1695,7 +1695,7 @@
       "example": "expired",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_approval",
         "layout": "card",
         "provenance": "system",
@@ -1720,7 +1720,7 @@
       "example": "pending",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -1805,7 +1805,7 @@
       "example": "pending",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -1902,7 +1902,7 @@
       "example": "pending",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -1987,7 +1987,7 @@
       "example": "pending",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2012,7 +2012,7 @@
       "example": "pending_remember",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2097,7 +2097,7 @@
       "example": "pending_remember",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2204,7 +2204,7 @@
       "example": "pending_remember",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2289,7 +2289,7 @@
       "example": "pending_remember",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2314,7 +2314,7 @@
       "example": "approved_undo_available",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2394,7 +2394,7 @@
       "example": "approved_undo_available",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2484,7 +2484,7 @@
       "example": "approved_undo_available",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2564,7 +2564,7 @@
       "example": "approved_undo_available",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2589,7 +2589,7 @@
       "example": "undo_running",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2668,7 +2668,7 @@
       "example": "undo_running",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2747,7 +2747,7 @@
       "example": "undo_running",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2826,7 +2826,7 @@
       "example": "undo_running",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2851,7 +2851,7 @@
       "example": "undo_stale",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -2937,7 +2937,7 @@
       "example": "undo_stale",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3033,7 +3033,7 @@
       "example": "undo_stale",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3119,7 +3119,7 @@
       "example": "undo_stale",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3144,7 +3144,7 @@
       "example": "undo_done",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3230,7 +3230,7 @@
       "example": "undo_done",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3316,7 +3316,7 @@
       "example": "undo_done",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3402,7 +3402,7 @@
       "example": "undo_done",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3427,7 +3427,7 @@
       "example": "undo_failed",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3513,7 +3513,7 @@
       "example": "undo_failed",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3609,7 +3609,7 @@
       "example": "undo_failed",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3695,7 +3695,7 @@
       "example": "undo_failed",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3720,7 +3720,7 @@
       "example": "rejected",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3800,7 +3800,7 @@
       "example": "rejected",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3880,7 +3880,7 @@
       "example": "rejected",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3960,7 +3960,7 @@
       "example": "rejected",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -3985,7 +3985,7 @@
       "example": "closed",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4064,7 +4064,7 @@
       "example": "closed",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4143,7 +4143,7 @@
       "example": "closed",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4222,7 +4222,7 @@
       "example": "closed",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4247,7 +4247,7 @@
       "example": "expired",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4326,7 +4326,7 @@
       "example": "expired",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4405,7 +4405,7 @@
       "example": "expired",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4484,7 +4484,7 @@
       "example": "expired",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_changes",
         "layout": "card",
         "provenance": "system",
@@ -4509,7 +4509,7 @@
       "example": "pending",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4556,7 +4556,7 @@
       "example": "pending",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4609,7 +4609,7 @@
       "example": "pending",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4656,7 +4656,7 @@
       "example": "pending",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4681,7 +4681,7 @@
       "example": "answered",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4708,7 +4708,7 @@
       "example": "answered",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4735,7 +4735,7 @@
       "example": "answered",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4762,7 +4762,7 @@
       "example": "answered",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4787,7 +4787,7 @@
       "example": "closed",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4813,7 +4813,7 @@
       "example": "closed",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4839,7 +4839,7 @@
       "example": "closed",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4865,7 +4865,7 @@
       "example": "closed",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4890,7 +4890,7 @@
       "example": "expired",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4916,7 +4916,7 @@
       "example": "expired",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4942,7 +4942,7 @@
       "example": "expired",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4968,7 +4968,7 @@
       "example": "expired",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_question",
         "layout": "card",
         "provenance": "system",
@@ -4993,7 +4993,7 @@
       "example": "one_rule",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5046,7 +5046,7 @@
       "example": "one_rule",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5099,7 +5099,7 @@
       "example": "one_rule",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5152,7 +5152,7 @@
       "example": "one_rule",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "card",
         "provenance": "system",
@@ -5174,7 +5174,7 @@
       "example": "one_classifier",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5227,7 +5227,7 @@
       "example": "one_classifier",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5280,7 +5280,7 @@
       "example": "one_classifier",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5333,7 +5333,7 @@
       "example": "one_classifier",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "card",
         "provenance": "system",
@@ -5355,7 +5355,7 @@
       "example": "three",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5474,7 +5474,7 @@
       "example": "three",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5593,7 +5593,7 @@
       "example": "three",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -5712,7 +5712,7 @@
       "example": "three",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "card",
         "provenance": "system",
@@ -5734,7 +5734,7 @@
       "example": "twelve",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -6150,7 +6150,7 @@
       "example": "twelve",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -6566,7 +6566,7 @@
       "example": "twelve",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -6982,7 +6982,7 @@
       "example": "twelve",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "card",
         "provenance": "system",
@@ -7004,7 +7004,7 @@
       "example": "empty",
       "role": "guest",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -7023,7 +7023,7 @@
       "example": "empty",
       "role": "host",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -7042,7 +7042,7 @@
       "example": "empty",
       "role": "support",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "line",
         "provenance": "system",
@@ -7061,7 +7061,7 @@
       "example": "empty",
       "role": "agent",
       "view": {
-        "schema": 1,
+        "schema": 2,
         "name": "ai_event",
         "layout": "card",
         "provenance": "system",
@@ -7076,6 +7076,1156 @@
         ],
         "actions": [],
         "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "pending",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [
+          {
+            "id": "no",
+            "label": "No",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "yes",
+            "label": "Yes",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "pending",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "pending",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "pending",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "yes",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Yes",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "yes",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Yes",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "yes",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Yes",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "yes",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?\nanswered: yes",
+            "type": "text",
+            "text": "Is your issue resolved?\nanswered: yes"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "no",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "No"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "no",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "No"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "no",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "No"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "no",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?\nanswered: no",
+            "type": "text",
+            "text": "Is your issue resolved?\nanswered: no"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "closed",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "closed",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "closed",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "key": "question",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "support_resolved",
+      "example": "closed",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "support_resolved",
+        "layout": "card",
+        "provenance": "system",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "Is your issue resolved?",
+            "type": "text",
+            "text": "Is your issue resolved?"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "custom",
+      "example": "choice",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning time",
+          "subtitle": "Apartment 12"
+        },
+        "blocks": [
+          {
+            "alt": "When should the cleaner come tomorrow?",
+            "type": "text",
+            "text": "When should the cleaner come tomorrow?"
+          },
+          {
+            "alt": "Morning, Noon, Evening",
+            "key": "slot",
+            "readonly": true,
+            "type": "choice",
+            "variant": "chips",
+            "options": [
+              {
+                "id": "morning",
+                "label": "Morning"
+              },
+              {
+                "id": "noon",
+                "label": "Noon"
+              },
+              {
+                "id": "evening",
+                "label": "Evening"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "choice",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning time",
+          "subtitle": "Apartment 12"
+        },
+        "blocks": [
+          {
+            "alt": "When should the cleaner come tomorrow?",
+            "type": "text",
+            "text": "When should the cleaner come tomorrow?"
+          },
+          {
+            "alt": "Morning, Noon, Evening",
+            "key": "slot",
+            "readonly": true,
+            "type": "choice",
+            "variant": "chips",
+            "options": [
+              {
+                "id": "morning",
+                "label": "Morning"
+              },
+              {
+                "id": "noon",
+                "label": "Noon"
+              },
+              {
+                "id": "evening",
+                "label": "Evening"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "choice",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning time",
+          "subtitle": "Apartment 12"
+        },
+        "blocks": [
+          {
+            "alt": "When should the cleaner come tomorrow?",
+            "type": "text",
+            "text": "When should the cleaner come tomorrow?"
+          },
+          {
+            "alt": "Morning, Noon, Evening",
+            "key": "slot",
+            "readonly": true,
+            "type": "choice",
+            "variant": "chips",
+            "options": [
+              {
+                "id": "morning",
+                "label": "Morning"
+              },
+              {
+                "id": "noon",
+                "label": "Noon"
+              },
+              {
+                "id": "evening",
+                "label": "Evening"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "choice",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning time",
+          "subtitle": "Apartment 12"
+        },
+        "blocks": [
+          {
+            "alt": "When should the cleaner come tomorrow?",
+            "type": "text",
+            "text": "When should the cleaner come tomorrow?"
+          },
+          {
+            "alt": "Morning, Noon, Evening",
+            "key": "slot",
+            "readonly": true,
+            "type": "choice",
+            "variant": "chips",
+            "options": [
+              {
+                "id": "morning",
+                "label": "Morning"
+              },
+              {
+                "id": "noon",
+                "label": "Noon"
+              },
+              {
+                "id": "evening",
+                "label": "Evening"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "form",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Guest details",
+          "subtitle": "Needed for check-in"
+        },
+        "blocks": [
+          {
+            "alt": "Full name, Phone, Comment",
+            "key": "guest",
+            "readonly": true,
+            "type": "fields",
+            "fields": [
+              {
+                "key": "name",
+                "type": "text",
+                "label": "Full name",
+                "required": true
+              },
+              {
+                "key": "phone",
+                "type": "phone",
+                "label": "Phone",
+                "required": true
+              },
+              {
+                "key": "comment",
+                "type": "textarea",
+                "label": "Comment"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "form",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Guest details",
+          "subtitle": "Needed for check-in"
+        },
+        "blocks": [
+          {
+            "alt": "Full name, Phone, Comment",
+            "key": "guest",
+            "readonly": true,
+            "type": "fields",
+            "fields": [
+              {
+                "key": "name",
+                "type": "text",
+                "label": "Full name",
+                "required": true
+              },
+              {
+                "key": "phone",
+                "type": "phone",
+                "label": "Phone",
+                "required": true
+              },
+              {
+                "key": "comment",
+                "type": "textarea",
+                "label": "Comment"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "form",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Guest details",
+          "subtitle": "Needed for check-in"
+        },
+        "blocks": [
+          {
+            "alt": "Full name, Phone, Comment",
+            "key": "guest",
+            "readonly": true,
+            "type": "fields",
+            "fields": [
+              {
+                "key": "name",
+                "type": "text",
+                "label": "Full name",
+                "required": true
+              },
+              {
+                "key": "phone",
+                "type": "phone",
+                "label": "Phone",
+                "required": true
+              },
+              {
+                "key": "comment",
+                "type": "textarea",
+                "label": "Comment"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "form",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Guest details",
+          "subtitle": "Needed for check-in"
+        },
+        "blocks": [
+          {
+            "alt": "Full name, Phone, Comment",
+            "key": "guest",
+            "readonly": true,
+            "type": "fields",
+            "fields": [
+              {
+                "key": "name",
+                "type": "text",
+                "label": "Full name",
+                "required": true
+              },
+              {
+                "key": "phone",
+                "type": "phone",
+                "label": "Phone",
+                "required": true
+              },
+              {
+                "key": "comment",
+                "type": "textarea",
+                "label": "Comment"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "address",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Where to meet",
+          "subtitle": "Key handover"
+        },
+        "blocks": [
+          {
+            "alt": "Come to the main entrance, the host will meet you there.",
+            "type": "text",
+            "text": "Come to the main entrance, the host will meet you there."
+          },
+          {
+            "alt": "Main entrance",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Main entrance",
+            "zoom": 16
+          }
+        ],
+        "actions": [
+          {
+            "id": "route",
+            "label": "Open in maps",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/maps/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "address",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Where to meet",
+          "subtitle": "Key handover"
+        },
+        "blocks": [
+          {
+            "alt": "Come to the main entrance, the host will meet you there.",
+            "type": "text",
+            "text": "Come to the main entrance, the host will meet you there."
+          },
+          {
+            "alt": "Main entrance",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Main entrance",
+            "zoom": 16
+          }
+        ],
+        "actions": [
+          {
+            "id": "route",
+            "label": "Open in maps",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/maps/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "address",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Where to meet",
+          "subtitle": "Key handover"
+        },
+        "blocks": [
+          {
+            "alt": "Come to the main entrance, the host will meet you there.",
+            "type": "text",
+            "text": "Come to the main entrance, the host will meet you there."
+          },
+          {
+            "alt": "Main entrance",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Main entrance",
+            "zoom": 16
+          }
+        ],
+        "actions": [
+          {
+            "id": "route",
+            "label": "Open in maps",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/maps/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "address",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Where to meet",
+          "subtitle": "Key handover"
+        },
+        "blocks": [
+          {
+            "alt": "Come to the main entrance, the host will meet you there.",
+            "type": "text",
+            "text": "Come to the main entrance, the host will meet you there."
+          },
+          {
+            "alt": "Main entrance",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Main entrance",
+            "zoom": 16
+          }
+        ],
+        "actions": [
+          {
+            "id": "route",
+            "label": "Open in maps",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/maps/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "card",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Booking summary",
+          "subtitle": "Apartment 12, 3 nights"
+        },
+        "blocks": [
+          {
+            "alt": "Check-in: Dec 20, 14:00\nCheck-out: Dec 23, 12:00\nTotal: KZT 45,000.00",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Check-in",
+                "value": "Dec 20, 14:00"
+              },
+              {
+                "label": "Check-out",
+                "value": "Dec 23, 12:00"
+              },
+              {
+                "label": "Total",
+                "value": {
+                  "money": {
+                    "value": 4500000,
+                    "currency": "KZT"
+                  }
+                },
+                "total": true
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open booking",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/bookings/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "card",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Booking summary",
+          "subtitle": "Apartment 12, 3 nights"
+        },
+        "blocks": [
+          {
+            "alt": "Check-in: Dec 20, 14:00\nCheck-out: Dec 23, 12:00\nTotal: KZT 45,000.00",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Check-in",
+                "value": "Dec 20, 14:00"
+              },
+              {
+                "label": "Check-out",
+                "value": "Dec 23, 12:00"
+              },
+              {
+                "label": "Total",
+                "value": {
+                  "money": {
+                    "value": 4500000,
+                    "currency": "KZT"
+                  }
+                },
+                "total": true
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open booking",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/bookings/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "card",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Booking summary",
+          "subtitle": "Apartment 12, 3 nights"
+        },
+        "blocks": [
+          {
+            "alt": "Check-in: Dec 20, 14:00\nCheck-out: Dec 23, 12:00\nTotal: KZT 45,000.00",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Check-in",
+                "value": "Dec 20, 14:00"
+              },
+              {
+                "label": "Check-out",
+                "value": "Dec 23, 12:00"
+              },
+              {
+                "label": "Total",
+                "value": {
+                  "money": {
+                    "value": 4500000,
+                    "currency": "KZT"
+                  }
+                },
+                "total": true
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open booking",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/bookings/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "card",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Booking summary",
+          "subtitle": "Apartment 12, 3 nights"
+        },
+        "blocks": [
+          {
+            "alt": "Check-in: Dec 20, 14:00\nCheck-out: Dec 23, 12:00\nTotal: KZT 45,000.00",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Check-in",
+                "value": "Dec 20, 14:00"
+              },
+              {
+                "label": "Check-out",
+                "value": "Dec 23, 12:00"
+              },
+              {
+                "label": "Total",
+                "value": {
+                  "money": {
+                    "value": 4500000,
+                    "currency": "KZT"
+                  }
+                },
+                "total": true
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open booking",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/bookings/example"
+          }
+        ],
+        "pin": true
       }
     }
   ]

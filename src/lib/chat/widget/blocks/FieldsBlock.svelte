@@ -4,15 +4,20 @@
   import RadioGroup from '../../../ui/forms/RadioGroup.svelte'
   import Select from '../../../ui/forms/Select.svelte'
   import DateRangePicker from '../../../ui/forms/DateRangePicker.svelte'
+  import Button from '../../../ui/display/Button.svelte'
+  import Icon from '../../../ui/display/Icon.svelte'
+  import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
   import { untrack } from 'svelte'
   import { cn } from '../../../ui/utils/cn'
   import { formatMoney } from '../format'
+  import { widgetStrings, type WidgetStrings } from '../strings'
   import { KNOWN_FIELD_TYPES, type WidgetModel } from '../model.svelte'
   import type { FieldsBlock, WidgetField } from '../types'
 
-  let { block, locale = 'en', model = undefined }: {
+  let { block, locale = 'en', strings = widgetStrings(), model = undefined }: {
     block: FieldsBlock
     locale?: string
+    strings?: WidgetStrings
     model?: WidgetModel | undefined
   } = $props()
 
@@ -49,6 +54,23 @@
     const n = input.value === '' ? NaN : Number(input.value)
     set(field, Number.isNaN(n) ? undefined : n)
   }
+  // number with `step`: "−"/"+" buttons. "−" stops at `min` (0 without it); on an empty field "+" starts from `min ?? 0`.
+  const stepped = (field: WidgetField) => !locked && field.type === 'number' && typeof field.step === 'number' && field.step > 0
+  const decimals = (n: number) => (String(n).split('.')[1] ?? '').length
+  const nudge = (field: WidgetField, direction: 1 | -1) => {
+    const step = field.step as number
+    const floor = field.min ?? 0
+    // Fractions: round to the decimals of step/min, or 0.1 + 0.2 would be stored as 0.30000000000000004.
+    const now = current(field)
+    const places = Math.min(20, Math.max(decimals(step), decimals(floor), typeof now === 'number' ? decimals(now) : 0))
+    const put = (n: number) => set(field, Number(n.toFixed(places)))
+    if (typeof now !== 'number') {
+      if (direction === 1) put(floor + step)
+      return
+    }
+    put(direction === 1 ? now + step : Math.max(floor, now - step))
+  }
+
   // A half-picked range lives here: the model only gets a range once both ends are chosen,
   // and without this the picker would see the empty model value and drop its start.
   let partial = $state<Record<string, { start: string, end: string }>>({})
@@ -207,6 +229,12 @@
           class={rangeFit}
         />
       {:else}
+        {#snippet decrease()}
+          <Button variant="icon" size="sm" aria-label={strings.decrease} data-testid="widget-field-decrease" onclick={() => nudge(field, -1)}><Icon icon={faMinus} /></Button>
+        {/snippet}
+        {#snippet increase()}
+          <Button variant="icon" size="sm" aria-label={strings.increase} data-testid="widget-field-increase" onclick={() => nudge(field, 1)}><Icon icon={faPlus} /></Button>
+        {/snippet}
         <TextField
           bind:value={() => text(field), (v: string) => setText(field, v)}
           id={idOf(field)}
@@ -215,10 +243,14 @@
           autocomplete={field.type === 'code' ? 'one-time-code' : undefined}
           pattern={field.pattern}
           maxlength={field.maxLength}
+          min={field.type === 'number' ? field.min : undefined}
+          step={field.type === 'number' ? field.step : undefined}
           placeholder={field.placeholder}
           disabled={locked}
           error={flag(field)}
           oninput={(event: Event) => onNumberInput(field, event)}
+          start={stepped(field) ? decrease : undefined}
+          end={stepped(field) ? increase : undefined}
           class={field.type === 'code' ? '[&_input]:font-mono [&_input]:tracking-widest' : undefined}
           {...common(field)}
         />

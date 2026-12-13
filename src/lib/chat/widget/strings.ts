@@ -19,6 +19,10 @@ const defaults = {
   pinned_title: 'Waiting for you',
   from_agent: 'From the assistant',
   pages: 'Pages: {{count}}',
+  decrease: 'Decrease',
+  increase: 'Increase',
+  show_on_map: 'Show on map',
+  open_in_maps: 'Open in Maps',
   pinned_more: '{{count}} more'
 } as const
 

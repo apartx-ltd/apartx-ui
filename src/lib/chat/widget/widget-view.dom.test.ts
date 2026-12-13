@@ -406,7 +406,7 @@ describe('widget view', () => {
     })
   })
 
-  it('schema 2 with an unknown input block: submit hidden, update_app line; with an unknown display block: alt and buttons stay', () => {
+  it('schema 3 with an unknown input block: submit hidden, update_app line; with an unknown display block: alt and buttons stay', () => {
     render(fx('future_schema'), { handlers: { act: vi.fn() } })
     expect(action('confirm')).toBeNull()
     expect(q('widget-update-app')!.textContent).toContain('Update the app to see this message')
@@ -657,9 +657,9 @@ describe('widget view: robustness and compatibility', () => {
     expect(q('widget-update-app')).toBeNull()
   })
 
-  it('schema 2 with an unknown field type: submit hidden, "update the app" shown', () => {
+  it('schema 3 with an unknown field type: submit hidden, "update the app" shown', () => {
     const view = fx('text')
-    view.schema = 2
+    view.schema = 3
     view.blocks = [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'level', type: 'slider' as any, label: 'Level' }] }]
     view.actions = [{ id: 'confirm', label: 'Confirm', style: 'primary', kind: 'submit' }]
     render(view, { handlers: { act: vi.fn() } })

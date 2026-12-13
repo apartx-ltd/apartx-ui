@@ -68,7 +68,7 @@ describe('widget format', () => {
       expect(typeof view.version).toBe('number')
       walk(view.blocks)
     }
-    expect(widgetFixtures.future_schema.schema).toBe(2)
+    expect(widgetFixtures.future_schema.schema).toBe(3)
     expect(widgetFixtures.state_expired.actions).toEqual([])
     expect(widgetFixtures.state_cancelled.actions).toEqual([])
   })
