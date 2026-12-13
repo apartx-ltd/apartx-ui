@@ -64,7 +64,7 @@ describe('map block', () => {
     expect(dialog.textContent).toContain('Abay 1')
     const stub = document.querySelector('[data-testid="map-stub"]') as HTMLElement
     expect(stub.dataset.zoom).toBe('16')
-    expect(dialog.querySelector('a')!.getAttribute('href')).toBe('https://yandex.com/maps/?pt=76.8897,43.2389&z=16')
+    expect(dialog.querySelector('a')!.getAttribute('href')).toBe('https://yandex.ru/maps/?pt=76.8897%2C43.2389&z=16&l=map')
   })
 
   it('без MapConfig: подпись и ссылка «Открыть в картах» с координатами, превью нет', () => {
@@ -75,7 +75,7 @@ describe('map block', () => {
     expect(root.textContent).toContain('Abay 1')
     const link = root.querySelector('a')!
     expect(link.textContent).toContain('Open in Maps')
-    expect(link.getAttribute('href')).toBe('https://maps.google.com/?q=43.2389,76.8897')
+    expect(link.getAttribute('href')).toBe('https://yandex.ru/maps/?pt=76.8897%2C43.2389&z=16&l=map')
   })
 
   it('MapConfig без ключа: как без конфигурации; google — ссылка google, yandex — pt и z (15 по умолчанию)', () => {
@@ -83,7 +83,15 @@ describe('map block', () => {
     render([noZoom], { provider: 'yandex' })
     const root = q('widget-block-map')!
     expect(root.querySelector('img')).toBeNull()
-    expect(root.querySelector('a')!.getAttribute('href')).toBe('https://yandex.com/maps/?pt=76.8897,43.2389&z=15')
+    expect(root.querySelector('a')!.getAttribute('href')).toBe('https://yandex.ru/maps/?pt=76.8897%2C43.2389&z=15&l=map')
+  })
+
+  it('провайдер google — ссылка google; координаты не числа — без ссылки', () => {
+    render([map], { provider: 'google' })
+    expect(q('widget-block-map')!.querySelector('a')!.getAttribute('href')).toBe('https://www.google.com/maps/search/?api=1&query=43.2389%2C76.8897')
+    unmount(comp); target.remove()
+    render([{ ...map, lat: Number.NaN }])
+    expect(q('widget-block-map')!.querySelector('a')).toBeNull()
   })
 
   it('без подписи и без превью остаётся alt и ссылка', () => {

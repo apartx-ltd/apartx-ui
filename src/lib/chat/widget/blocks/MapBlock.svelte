@@ -2,6 +2,7 @@
   import Link from '../../../ui/display/Link.svelte'
   import MapPreview from '../../../maps/MapPreview.svelte'
   import { getMapConfigOptional } from '../../../maps/context'
+  import { externalMapUrl } from '../../../maps/providers/static'
   import { MAP_PREVIEW_HEIGHT } from '../helpers'
   import { widgetStrings, type WidgetStrings } from '../strings'
   import type { MapBlock } from '../types'
@@ -11,19 +12,17 @@
   const config = getMapConfigOptional()
   const zoom = $derived(block.zoom ?? 15)
   const center = $derived({ lat: block.lat, lng: block.lng })
-  const provider = $derived(config?.provider ?? 'google')
+  // The kit's own URL builder: null for non-finite coordinates, then there is no link.
+  const href = $derived(externalMapUrl(config?.provider ?? 'yandex', center, zoom))
   // The preview needs a static image key; without one only the label and the external link remain.
   const preview = $derived(!!config && !!(config.config.staticApiKey || config.config.apiKey))
-  const href = $derived(
-    provider === 'yandex'
-      ? `https://yandex.com/maps/?pt=${block.lng},${block.lat}&z=${zoom}`
-      : `https://maps.google.com/?q=${block.lat},${block.lng}`
-  )
   const label = $derived(block.title ?? block.alt)
 </script>
 
 {#snippet openLink()}
+  {#if href}
   <Link {href} target="_blank" rel="noopener noreferrer" data-testid="widget-map-link" class="text-label-md">{strings.open_in_maps}</Link>
+  {/if}
 {/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
