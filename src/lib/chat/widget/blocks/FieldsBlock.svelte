@@ -243,6 +243,8 @@
           autocomplete={field.type === 'code' ? 'one-time-code' : undefined}
           pattern={field.pattern}
           maxlength={field.maxLength}
+          min={field.type === 'number' ? field.min : undefined}
+          step={field.type === 'number' ? field.step : undefined}
           placeholder={field.placeholder}
           disabled={locked}
           error={flag(field)}

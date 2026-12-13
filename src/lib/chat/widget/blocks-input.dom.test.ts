@@ -328,6 +328,13 @@ describe('widget blocks: fields', () => {
       expect(field('plain').querySelectorAll('button').length).toBe(0)
     })
 
+    it('the number input carries min and step natively', () => {
+      render([fieldsBlock([qty({ step: 5, min: 3 })])])
+      const input = field('qty').querySelector('input') as HTMLInputElement
+      expect(input.getAttribute('min')).toBe('3')
+      expect(input.getAttribute('step')).toBe('5')
+    })
+
     it('"+" adds step, "-" subtracts; the model gets a number', () => {
       const model = render([fieldsBlock([qty({ step: 5, value: 10 })])])
       click(btn('qty', 'Increase')!)

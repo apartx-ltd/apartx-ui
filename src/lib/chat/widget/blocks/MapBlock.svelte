@@ -15,9 +15,14 @@
   const center = $derived({ lat: block.lat, lng: block.lng })
   // The kit's own URL builder: null for non-finite coordinates, then there is no link.
   const href = $derived(externalMapUrl(config?.provider ?? 'yandex', center, zoom))
-  // The preview needs a static image key; without one only the label and the external link remain.
-  const preview = $derived(!!config && !!(config.config.staticApiKey || config.config.apiKey))
   const label = $derived(block.title ?? block.alt)
+  // The preview needs the key its static image really loads with (see buildStaticMapUrl): Yandex takes only
+  // `staticApiKey` (the JS key is refused), Google reuses the interactive `apiKey`. Without it only the label and the link remain.
+  const preview = $derived.by(() => {
+    if (!config) return false
+    if (config.provider === 'google') return !!(config.config.apiKey || config.config.staticApiKey)
+    return !!config.config.staticApiKey
+  })
 </script>
 
 {#snippet openLink()}
@@ -46,7 +51,7 @@
         markers={[{ coordinates: center }]}
         alt={block.alt}
         title={label}
-        openLabel={strings.show_on_map}
+        openLabel={`${strings.show_on_map}: ${label}`}
         class="h-full w-full object-cover"
         footer={dialogFooter}
       />

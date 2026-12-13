@@ -56,6 +56,20 @@ describe('map block', () => {
     expect(q('widget-block-map')!.textContent).toContain('Abay 1')
   })
 
+  it('yandex с одним ключом карты (без staticApiKey): превью нет, ссылка; google с apiKey — превью есть', () => {
+    render([map], { provider: 'yandex', apiKey: 'js-key' })
+    expect(q('widget-block-map')!.querySelector('img')).toBeNull()
+    expect(q('widget-block-map')!.querySelector('a')).not.toBeNull()
+    unmount(comp); target.remove()
+    render([map], { provider: 'google', apiKey: 'g-key' })
+    expect(q('widget-block-map')!.querySelector('button img')).not.toBeNull()
+  })
+
+  it('метка кнопки превью называет адрес', () => {
+    render([map], yandex)
+    expect(q('widget-block-map')!.querySelector('button')!.getAttribute('aria-label')).toBe('Show on map: Abay 1')
+  })
+
   it('нажатие на превью открывает диалог с заголовком-подписью и ссылкой «Открыть в картах»', async () => {
     render([map], yandex)
     ;(q('widget-block-map')!.querySelector('button') as HTMLButtonElement).click()

@@ -11,8 +11,11 @@
 * `WIDGET_SCHEMA = 2`. Новый блок показа `{ type: 'map', alt, lat, lng, title?, zoom? }` (тип `MapBlock`): статичное
   превью одной точки (`MapPreview`, высота фиксирована — `MAP_PREVIEW_HEIGHT`, та же цифра в `estimateWidgetHeight`),
   нажатие открывает живую карту в модалке с заголовком `title`. Рисуется на верхнем уровне, в `section` и в варианте `choice`.
-* Провайдер и ключи берутся из `<MapConfig>` хоста. Без конфигурации или без ключа статики превью нет — остаются подпись и
-  ссылка «Открыть в картах» (`https://maps.google.com/?q=<lat>,<lng>`; у `yandex` — `https://yandex.com/maps/?pt=<lng>,<lat>&z=<zoom>`, zoom по умолчанию 15).
+* Провайдер и ключи берутся из `<MapConfig>` хоста; без конфигурации провайдер по умолчанию — `yandex`. Превью рисуется,
+  только если картинка статики загрузится: у `yandex` нужен `staticApiKey`, у `google` — `apiKey` (или `staticApiKey`).
+  Иначе остаются подпись и ссылка «Открыть в картах». Ссылка строится `externalMapUrl`: google —
+  `https://www.google.com/maps/search/?api=1&query=<lat>,<lng>`, yandex — `https://yandex.ru/maps/?pt=<lng>,<lat>&z=<zoom>&l=map`
+  (zoom по умолчанию 15). В окне карты — кнопка «Открыть в картах» на всю ширину; метка кнопки превью — «Show on map: <адрес>».
 * У блока нет `key`: клиент схемы 1 показывает его по `alt` и не прячет кнопки отправки.
 * Тексты: `show_on_map` («Show on map»), `open_in_maps` («Open in Maps») — переводятся хостом как `chat.widget.<key>`.
 * Примеры витрины со `schema: 2` (`future_schema*`) переведены на 3 — они изображают вид «новее клиента».
@@ -20,7 +23,7 @@
 ### feat(chat/widget): кнопки шага у поля числа
 
 * Поле `number` с `step` получает кнопки «минус»/«плюс» (строки `decrease`/`increase`); шаг считается без накопления
-  ошибки дробей.
+  ошибки дробей. `min` и `step` передаются и самому `<input type=number>`.
 
 ## 2026-12-11
 
