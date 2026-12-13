@@ -64,7 +64,14 @@ describe('map block', () => {
     expect(dialog.textContent).toContain('Abay 1')
     const stub = document.querySelector('[data-testid="map-stub"]') as HTMLElement
     expect(stub.dataset.zoom).toBe('16')
-    expect(dialog.querySelector('a')!.getAttribute('href')).toBe('https://yandex.ru/maps/?pt=76.8897%2C43.2389&z=16&l=map')
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const button = dialog.querySelector('[data-testid="widget-map-open"]') as HTMLButtonElement
+    expect(button.textContent).toContain('Open in Maps')
+    expect(button.classList).toContain('w-full')
+    expect(button.parentElement!.classList).toContain('p-4')
+    button.click()
+    expect(open).toHaveBeenCalledWith('https://yandex.ru/maps/?pt=76.8897%2C43.2389&z=16&l=map', '_blank', 'noopener,noreferrer')
+    open.mockRestore()
   })
 
   it('без MapConfig: подпись и ссылка «Открыть в картах» с координатами, превью нет', () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from '../../../ui/display/Button.svelte'
   import Link from '../../../ui/display/Link.svelte'
   import MapPreview from '../../../maps/MapPreview.svelte'
   import { getMapConfigOptional } from '../../../maps/context'
@@ -21,7 +22,16 @@
 
 {#snippet openLink()}
   {#if href}
-  <Link {href} target="_blank" rel="noopener noreferrer" data-testid="widget-map-link" class="text-label-md">{strings.open_in_maps}</Link>
+    <Link {href} target="_blank" rel="noopener noreferrer" data-testid="widget-map-link" class="text-label-md">{strings.open_in_maps}</Link>
+  {/if}
+{/snippet}
+
+{#snippet dialogFooter()}
+  {#if href}
+    <div class="p-4">
+      <!-- Button renders a <button>: the external page opens from its handler. -->
+      <Button class="w-full" data-testid="widget-map-open" onclick={() => window.open(href, '_blank', 'noopener,noreferrer')}>{strings.open_in_maps}</Button>
+    </div>
   {/if}
 {/snippet}
 
@@ -38,7 +48,7 @@
         title={label}
         openLabel={strings.show_on_map}
         class="h-full w-full object-cover"
-        footer={openLink}
+        footer={dialogFooter}
       />
     </div>
     {#if block.title}<div class="break-words text-label-sm text-on-surface-variant">{block.title}</div>{/if}
