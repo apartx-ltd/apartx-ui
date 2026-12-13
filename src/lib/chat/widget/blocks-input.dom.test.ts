@@ -357,6 +357,35 @@ describe('widget blocks: fields', () => {
       expect(model.input.form).toEqual({ qty: 3, z: 0 })
     })
 
+    it('fractional steps do not accumulate float error (0.1)', () => {
+      const model = render([fieldsBlock([qty({ step: 0.1, value: 0.1 })])])
+      click(btn('qty', 'Increase')!)
+      expect((model.input.form as any).qty).toBe(0.2)
+      click(btn('qty', 'Increase')!)
+      expect((model.input.form as any).qty).toBe(0.3)
+      click(btn('qty', 'Decrease')!)
+      expect((model.input.form as any).qty).toBe(0.2)
+      click(btn('qty', 'Decrease')!)
+      click(btn('qty', 'Decrease')!)
+      expect((model.input.form as any).qty).toBe(0)
+    })
+
+    it('step 0.25 lands on exact values; min with decimals', () => {
+      const model = render([fieldsBlock([qty({ step: 0.25, min: 0.05 })])])
+      click(btn('qty', 'Increase')!)
+      expect((model.input.form as any).qty).toBe(0.3)
+      click(btn('qty', 'Increase')!)
+      expect((model.input.form as any).qty).toBe(0.55)
+      click(btn('qty', 'Decrease')!)
+      click(btn('qty', 'Decrease')!)
+      expect((model.input.form as any).qty).toBe(0.05)
+    })
+
+    it('min without step draws no buttons', () => {
+      render([fieldsBlock([qty({ min: 1, value: 2 })])])
+      expect(field('qty').querySelectorAll('button').length).toBe(0)
+    })
+
     it('a frozen (readonly) block has no buttons', () => {
       render([fieldsBlock([qty({ step: 1, value: 3 })], { readonly: true })])
       expect(field('qty').querySelectorAll('button').length).toBe(0)

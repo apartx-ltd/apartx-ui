@@ -56,15 +56,19 @@
   }
   // number with `step`: "−"/"+" buttons. "−" stops at `min` (0 without it); on an empty field "+" starts from `min ?? 0`.
   const stepped = (field: WidgetField) => !locked && field.type === 'number' && typeof field.step === 'number' && field.step > 0
+  const decimals = (n: number) => (String(n).split('.')[1] ?? '').length
   const nudge = (field: WidgetField, direction: 1 | -1) => {
     const step = field.step as number
     const floor = field.min ?? 0
+    // Fractions: round to the decimals of step/min, or 0.1 + 0.2 would be stored as 0.30000000000000004.
     const now = current(field)
+    const places = Math.min(20, Math.max(decimals(step), decimals(floor), typeof now === 'number' ? decimals(now) : 0))
+    const put = (n: number) => set(field, Number(n.toFixed(places)))
     if (typeof now !== 'number') {
-      if (direction === 1) set(field, floor + step)
+      if (direction === 1) put(floor + step)
       return
     }
-    set(field, direction === 1 ? now + step : Math.max(floor, now - step))
+    put(direction === 1 ? now + step : Math.max(floor, now - step))
   }
 
   // A half-picked range lives here: the model only gets a range once both ends are chosen,
