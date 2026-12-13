@@ -11,6 +11,7 @@
   import CodeBlock from './blocks/CodeBlock.svelte'
   import PersonBlock from './blocks/PersonBlock.svelte'
   import MediaBlock from './blocks/MediaBlock.svelte'
+  import MapBlock from './blocks/MapBlock.svelte'
   import ChoiceBlock from './blocks/ChoiceBlock.svelte'
   import FieldsBlock from './blocks/FieldsBlock.svelte'
   import UploadBlock from './blocks/UploadBlock.svelte'
@@ -51,6 +52,8 @@
       <PersonBlock {block} />
     {:else if block.type === 'media'}
       <MediaBlock {block} />
+    {:else if block.type === 'map'}
+      <MapBlock {block} {strings} />
     {:else if block.type === 'choice'}
       <ChoiceBlock {block} {locale} {strings} {model} />
     {:else if block.type === 'fields'}

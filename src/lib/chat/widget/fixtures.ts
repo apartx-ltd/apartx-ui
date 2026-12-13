@@ -104,6 +104,11 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
   code: withBlock('code', { type: 'code', alt: 'Code', code: '482 193', secret: true }),
   person: withBlock('person', { type: 'person', alt: 'Person', name: 'Person A', role: 'Role A', initials: 'PA' }),
   media: withBlock('media', { type: 'media', alt: 'Image', url: picture('#5f8f7a'), caption: 'Caption' }),
+  map: card('map', {
+    schema: 2,
+    header: { title: 'Sample card' },
+    blocks: [{ type: 'map', alt: 'Office on the map', lat: 43.238949, lng: 76.889709, title: 'Abay Ave 1, Almaty', zoom: 16 }]
+  }),
   choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
   choice_list: withBlock('choice_list', {
     type: 'choice',
@@ -216,7 +221,7 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     actions: [confirmAction]
   }),
   future_schema: card('future_schema', {
-    schema: 2,
+    schema: 3,
     header: { title: 'Future card' },
     blocks: [
       { type: 'text', alt: 'Text', text: 'Known block.' },
@@ -226,7 +231,7 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
   }),
 
   future_schema_display: card('future_schema_display', {
-    schema: 2,
+    schema: 3,
     header: { title: 'Future card' },
     blocks: [
       { type: 'text', alt: 'Text', text: 'Known block.' },

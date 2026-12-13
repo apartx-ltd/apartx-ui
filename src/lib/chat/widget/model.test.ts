@@ -281,15 +281,15 @@ describe('widget model', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('outdated: schema 2 + неизвестный блок с key → true; неизвестный блок без key → false', () => {
-    const withKey = widgetModel('m1', view({ schema: 2, blocks: [{ type: 'rating', alt: 'Rate', key: 'stars' }] }), () => undefined)
+  it('outdated: schema 3 + неизвестный блок с key → true; неизвестный блок без key → false', () => {
+    const withKey = widgetModel('m1', view({ schema: 3, blocks: [{ type: 'rating', alt: 'Rate', key: 'stars' }] }), () => undefined)
     expect(withKey.outdated).toBe(true)
     const nested = widgetModel('m2', view({
-      schema: 2,
+      schema: 3,
       blocks: [{ type: 'section', alt: 'S', title: 'S', blocks: [{ type: 'rating', alt: 'Rate', key: 'stars' } as any] }]
     }), () => undefined)
     expect(nested.outdated).toBe(true)
-    const withoutKey = widgetModel('m3', view({ schema: 2, blocks: [{ type: 'rating', alt: 'Rate' }] }), () => undefined)
+    const withoutKey = widgetModel('m3', view({ schema: 3, blocks: [{ type: 'rating', alt: 'Rate' }] }), () => undefined)
     expect(withoutKey.outdated).toBe(false)
     const sameSchema = widgetModel('m4', view({ schema: 1, blocks: [{ type: 'rating', alt: 'Rate', key: 'stars' }] }), () => undefined)
     expect(sameSchema.outdated).toBe(false)
@@ -392,14 +392,14 @@ describe('widget model', () => {
     expect(act).toHaveBeenCalledTimes(1)
   })
 
-  it('outdated: schema 2 + блок fields с неизвестным типом поля → true; при schema 1 → false', () => {
+  it('outdated: schema 3 + блок fields с неизвестным типом поля → true; при schema 1 → false', () => {
     const fields = (schema: number) => view({
       schema,
       blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'level', type: 'slider' as any, label: 'Level' }] }]
     })
-    expect(widgetModel('m1', fields(2), () => undefined).outdated).toBe(true)
+    expect(widgetModel('m1', fields(3), () => undefined).outdated).toBe(true)
     expect(widgetModel('m2', fields(1), () => undefined).outdated).toBe(false)
-    const known = view({ schema: 2, blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'a', type: 'text', label: 'A' }] }] })
+    const known = view({ schema: 3, blocks: [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'a', type: 'text', label: 'A' }] }] })
     expect(widgetModel('m3', known, () => undefined).outdated).toBe(false)
   })
 

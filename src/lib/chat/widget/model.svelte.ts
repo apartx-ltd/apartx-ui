@@ -34,7 +34,7 @@ type AnyBlock = { type: string, key?: string, readonly?: boolean, blocks?: AnyBl
 type Press = { actionId: string, option?: string, version: number, input: WidgetInput, key: string }
 
 const INPUT_TYPES = ['choice', 'fields', 'upload']
-const KNOWN_TYPES = ['text', 'rows', 'table', 'steps', 'metrics', 'files', 'code', 'person', 'media', 'section', ...INPUT_TYPES]
+const KNOWN_TYPES = ['text', 'rows', 'table', 'steps', 'metrics', 'files', 'code', 'person', 'media', 'map', 'section', ...INPUT_TYPES]
 /** Field types of a `fields` block this kit can edit; a newer one is shown read-only and never enters the input. */
 export const KNOWN_FIELD_TYPES = ['text', 'textarea', 'number', 'phone', 'email', 'code', 'toggle', 'select', 'dateRange']
 const CHANGE_DELAY_MS = 400

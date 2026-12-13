@@ -10,6 +10,9 @@ export function pressKey(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
+/** Height (px) of a map block's static preview; the feed's estimate uses the same figure. */
+export const MAP_PREVIEW_HEIGHT = 160
+
 const SAFE_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:']
 
 /** A server URL usable as `href`: absolute http(s), mailto or tel only; anything else (javascript:, relative) → undefined. */
