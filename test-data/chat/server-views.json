@@ -8523,6 +8523,1030 @@
       }
     },
     {
+      "name": "rent_request",
+      "example": "full",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Almaty\nDates: 20.12.2026 – 20.01.2027\nPrice from: 50,000\nPrice to: 70,000\nComment: With a balcony, please",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Almaty"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 20.01.2027"
+              },
+              {
+                "label": "Price from",
+                "value": "50,000"
+              },
+              {
+                "label": "Price to",
+                "value": "70,000"
+              },
+              {
+                "label": "Comment",
+                "value": "With a balcony, please"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "full",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Almaty\nDates: 20.12.2026 – 20.01.2027\nPrice from: 50,000\nPrice to: 70,000\nComment: With a balcony, please",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Almaty"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 20.01.2027"
+              },
+              {
+                "label": "Price from",
+                "value": "50,000"
+              },
+              {
+                "label": "Price to",
+                "value": "70,000"
+              },
+              {
+                "label": "Comment",
+                "value": "With a balcony, please"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "full",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Almaty\nDates: 20.12.2026 – 20.01.2027\nPrice from: 50,000\nPrice to: 70,000\nComment: With a balcony, please",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Almaty"
+              },
+              {
+                "label": "Dates",
+                "value": "20.12.2026 – 20.01.2027"
+              },
+              {
+                "label": "Price from",
+                "value": "50,000"
+              },
+              {
+                "label": "Price to",
+                "value": "70,000"
+              },
+              {
+                "label": "Comment",
+                "value": "With a balcony, please"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "full",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent request: Almaty\ndates 2026-12-20 – 2027-01-20\nprice from 50000\nprice to 70000\ncomment: With a balcony, please",
+            "type": "text",
+            "text": "rent request: Almaty\ndates 2026-12-20 – 2027-01-20\nprice from 50000\nprice to 70000\ncomment: With a balcony, please"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "minimal",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Astana",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Astana"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "minimal",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Astana",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Astana"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "minimal",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "New rent request"
+        },
+        "blocks": [
+          {
+            "alt": "City: Astana",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "City",
+                "value": "Astana"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_request",
+      "example": "minimal",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent request: Astana",
+            "type": "text",
+            "text": "rent request: Astana"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "open",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "open",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "open",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "open",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open",
+            "type": "text",
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "openFromTenant",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "openFromTenant",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "openFromTenant",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "openFromTenant",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open",
+            "type": "text",
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selected",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Prepayment",
+                "value": "4500 KZT"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Property selected",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selected",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Prepayment",
+                "value": "4500 KZT"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Property selected",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selected",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Prepayment",
+                "value": "4500 KZT"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Property selected",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selected",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selected",
+            "type": "text",
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selected"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selectionCancelled",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Selection cancelled",
+          "tone": "warning"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selectionCancelled",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Selection cancelled",
+          "tone": "warning"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selectionCancelled",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "ghost",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "result": {
+          "text": "Selection cancelled",
+          "tone": "warning"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "selectionCancelled",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selection cancelled",
+            "type": "text",
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selection cancelled"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "superseded",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "superseded",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "superseded",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Studio on Abay Ave"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000 KZT"
+              },
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "rent_offer",
+      "example": "superseded",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "rent_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus closed",
+            "type": "text",
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus closed"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
       "name": "custom",
       "example": "choice",
       "role": "guest",
