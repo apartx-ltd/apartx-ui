@@ -8,7 +8,7 @@
   import type { WidgetAction, WidgetHandlers, WidgetViewData } from './types'
 
   /** A widget message: independent of the feed, works on any page. */
-  let { messageId, view, handlers = undefined, locale = 'en', strings = widgetStrings(), onOpen = undefined, frameless = false }: {
+  let { messageId, view, handlers = undefined, locale = 'en', strings: stringsProp = undefined, onOpen = undefined, frameless = false }: {
     messageId: string
     view: WidgetViewData
     handlers?: WidgetHandlers
@@ -19,6 +19,12 @@
     /** A card inside a frame of its own (a feed bubble) drops its border, background and outer padding. */
     frameless?: boolean
   } = $props()
+
+  // Kit strings follow the language; ones passed by the host win.
+  const strings = $derived.by(() => {
+    locale
+    return stringsProp ?? widgetStrings()
+  })
 
   // The getter reads this view's current `handlers` prop. widgetModel() hands it to the shared model on every call,
   // so the model of a messageId always asks the latest mounted view — a remount with handlers revives a model

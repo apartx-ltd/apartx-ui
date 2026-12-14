@@ -18,7 +18,10 @@
   })
   const handlers = $derived(widget as WidgetHandlers | undefined)
   const locale = $derived(language ?? 'en')
-  const strings = widgetStrings()
+  const strings = $derived.by(() => {
+    locale
+    return widgetStrings()
+  })
 </script>
 
 {#snippet fallback()}

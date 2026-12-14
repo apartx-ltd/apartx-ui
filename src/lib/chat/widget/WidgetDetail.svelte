@@ -5,10 +5,12 @@
   import Dialog from '../../ui/overlays/Dialog.svelte'
   import BlockList from './BlockList.svelte'
   import { widgetStrings, type WidgetStrings } from './strings'
-  import type { WidgetBlock, UnknownBlock, WidgetHandlers } from './types'
+  import { localizeView } from './localize'
+  import { chatT } from '../i18n'
+  import type { WidgetBlock, UnknownBlock, WidgetHandlers, WidgetViewData } from './types'
 
   /** The detail view of an `open` action or a table's "more": paged, display-only. */
-  let { messageId, id, handlers, locale = 'en', strings = widgetStrings(), open = $bindable(false) }: {
+  let { messageId, id, handlers, locale = 'en', strings: stringsProp = undefined, open = $bindable(false) }: {
     messageId: string
     id: string
     handlers: WidgetHandlers
@@ -17,8 +19,20 @@
     open?: boolean
   } = $props()
 
-  let title = $state('')
-  let blocks = $state.raw<(WidgetBlock | UnknownBlock)[]>([])
+  const strings = $derived.by(() => {
+    locale
+    return stringsProp ?? widgetStrings()
+  })
+
+  // The pages as they came; each is translated on its own (its i18n paths count its own blocks) and again on a
+  // language change.
+  let pages = $state.raw<WidgetViewData[]>([])
+  const localized = $derived.by(() => {
+    locale
+    return pages.map((page) => localizeView(page, chatT))
+  })
+  const title = $derived(localized[0]?.header?.title ?? '')
+  const blocks = $derived<(WidgetBlock | UnknownBlock)[]>(localized.flatMap((page) => (Array.isArray(page.blocks) ? page.blocks : [])))
   let nextPage = $state<number | undefined>(undefined)
   let loading = $state(false)
   let failed = $state(false)
@@ -33,9 +47,9 @@
     try {
       const reply = await handlers.detail!({ messageId, id, page: wanted })
       if (mine !== seq) return
-      if (wanted === 0) title = reply.view.header?.title ?? ''
-      const got = Array.isArray(reply.view.blocks) ? reply.view.blocks : []
-      blocks = wanted === 0 ? got : [...blocks, ...got]
+      // A reply without a view is a failed page, as before (it threw on reading its header).
+      if (!reply.view || typeof reply.view !== 'object') throw new Error('no view')
+      pages = wanted === 0 ? [reply.view] : [...pages, reply.view]
       nextPage = reply.nextPage
     } catch {
       if (mine !== seq) return
@@ -51,8 +65,7 @@
     untrack(() => {
       seq++
       if (!isOpen || !forId) return
-      title = ''
-      blocks = []
+      pages = []
       nextPage = undefined
       void load(0)
     })

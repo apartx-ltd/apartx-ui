@@ -4,15 +4,30 @@
   import Popover from '../../ui/display/Popover.svelte'
   import { widgetStrings, withCount, type WidgetStrings } from './strings'
   import { widgetTitle as titleOf } from './helpers'
+  import { localizeView } from './localize'
+  import { chatT } from '../i18n'
   import type { WidgetViewData } from './types'
 
   /** A strip above the feed: widgets waiting for the viewer. It only points at the message; it never acts. */
-  let { items, onSelect, strings = widgetStrings(), title = strings.pinned_title }: {
+  let { items: rawItems, onSelect, locale = undefined, strings: stringsProp = undefined, title: titleProp = undefined }: {
     items: { messageId: string, view: WidgetViewData }[]
     onSelect: (messageId: string) => void
+    /** The client's language: titles, hints and kit strings are redone when it changes. Without it they are
+     *  translated once, at the language current then. */
+    locale?: string
     strings?: WidgetStrings
     title?: string
   } = $props()
+
+  const strings = $derived.by(() => {
+    locale
+    return stringsProp ?? widgetStrings()
+  })
+  const title = $derived(titleProp ?? strings.pinned_title)
+  const items = $derived.by(() => {
+    locale
+    return rawItems.map((item) => ({ messageId: item.messageId, view: localizeView(item.view, chatT) }))
+  })
 
   let open = $state(false)
 

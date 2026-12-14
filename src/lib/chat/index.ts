@@ -41,6 +41,7 @@ export {
 } from './widget/format';
 export { widgetFixtures } from './widget/fixtures';
 export { widgetStrings, type WidgetStrings } from './widget/strings';
+export { localizeView } from './widget/localize';
 export { dropWidgetModel, resetWidgetModels } from './widget/model.svelte';
 export { estimateWidgetHeight } from './widget/estimate';
 export { default as WidgetView } from './widget/WidgetView.svelte';
