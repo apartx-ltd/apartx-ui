@@ -142,6 +142,14 @@ export interface WidgetViewData {
   timer?: { until: string, label?: string }
   result?: WidgetResult
   pin?: boolean
+  /** Strings of this view the client may translate: the string at `path` is the `defaultValue` of `key`. */
+  i18n?: WidgetI18nRecord[]
+}
+
+export interface WidgetI18nRecord {
+  path: (string | number)[]
+  key: string
+  params?: Record<string, string | number | boolean>
 }
 
 // { [ключ блока]: значение }; у fields — { [ключ поля]: значение }

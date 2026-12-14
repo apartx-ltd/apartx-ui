@@ -11,11 +11,13 @@
   import { remaining, nextTick } from './timer'
   import { visibleActions, widgetTitle } from './helpers'
   import { widgetStrings, type WidgetStrings } from './strings'
+  import { localizeView } from './localize'
+  import { chatT } from '../i18n'
   import type { WidgetModel } from './model.svelte'
   import type { WidgetAction, WidgetHandlers, WidgetTone } from './types'
 
   let {
-    model, locale = 'en', strings = widgetStrings(), onAction, onOpen = undefined, canSubmit = true, canRoute = false,
+    model, locale = 'en', strings: stringsProp = undefined, onAction, onOpen = undefined, canSubmit = true, canRoute = false,
     upload = undefined, messageId = undefined, frameless = false
   }: {
     model: WidgetModel
@@ -33,7 +35,16 @@
     frameless?: boolean
   } = $props()
 
-  const view = $derived(model.view)
+  // Translated for the client's language and redone when it changes; the model stays on the raw view, so the input,
+  // block keys and the draft never depend on the translation.
+  const view = $derived.by(() => {
+    locale
+    return localizeView(model.view, chatT)
+  })
+  const strings = $derived.by(() => {
+    locale
+    return stringsProp ?? widgetStrings()
+  })
   const working = $derived(view.state === 'processing' || model.pending !== null)
 
   // Badge variants are the primitive's; the view's tones map onto them:
