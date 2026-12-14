@@ -101,6 +101,17 @@ describe('localizeView', () => {
     expect(view).toEqual(before)
   })
 
+  it.each(['id', 'key', 'value'])('skips a record that ends on an identifier (%s)', (last) => {
+    const view = {
+      ...base(),
+      blocks: [{ type: 'select', alt: 'Pick', options: [{ id: 'a', key: 'a', value: 'a', label: 'A' }] }],
+      i18n: [{ path: ['blocks', 0, 'options', 0, last], key: 'common.accept' }]
+    } as unknown as WidgetViewData
+    const out = localizeView(view, () => 'X')
+    expect(out).toEqual(view)
+    expect(out.blocks).toBe(view.blocks)
+  })
+
   it('returns the same object for a view without i18n', () => {
     const view = base()
     expect(localizeView(view, () => 'X')).toBe(view)

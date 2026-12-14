@@ -5,6 +5,9 @@ type Node = Record<string | number, unknown>
 
 const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype'])
 
+/** Identifiers go back to the server or are matched against raw input: translating them would desync a selection. */
+const IDENTIFIERS = new Set(['id', 'key', 'value'])
+
 const isStep = (step: unknown): step is string | number =>
   (typeof step === 'string' && !FORBIDDEN.has(step)) || (typeof step === 'number' && Number.isInteger(step) && step >= 0)
 
@@ -14,6 +17,7 @@ const isObject = (value: unknown): value is Node => value !== null && typeof val
  *  written in place). Returns the new root, or null when the record does not apply. */
 function apply(root: Node, record: WidgetI18nRecord, t: ChatT, fresh: WeakSet<object>): Node | null {
   if (!isObject(record) || typeof record.key !== 'string' || !Array.isArray(record.path) || record.path.length === 0) return null
+  if (IDENTIFIERS.has(String(record.path[record.path.length - 1]))) return null
   const chain: Node[] = []
   let node: unknown = root
   for (const step of record.path) {
@@ -39,7 +43,7 @@ function apply(root: Node, record: WidgetI18nRecord, t: ChatT, fresh: WeakSet<ob
 
 /** The view with its strings in the client's language. The source object is never changed; a view without i18n
  *  comes back as the same object, and branches no record touches keep their references. A record whose path is
- *  missing from the view or leads to a non-string is skipped; a key without a translation keeps the view's text. */
+ *  missing from the view, leads to a non-string or ends on `id`/`key`/`value` is skipped; a key without a translation keeps the view's text. */
 export function localizeView(view: WidgetViewData, t: ChatT): WidgetViewData {
   const records = view.i18n
   if (!Array.isArray(records) || records.length === 0) return view

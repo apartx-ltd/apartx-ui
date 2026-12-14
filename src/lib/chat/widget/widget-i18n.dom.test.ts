@@ -89,9 +89,12 @@ describe('widget translation on the client', () => {
     mountIn(ViewHarness, { view, locale: 'en' })
     expect(q('widget-provenance')!.textContent).toBe('From the assistant')
     dictionaries.ru['chat.widget.from_agent'] = 'От ассистента'
-    switchTo('ru')
-    expect(q('widget-provenance')!.textContent).toBe('От ассистента')
-    delete dictionaries.ru['chat.widget.from_agent']
+    try {
+      switchTo('ru')
+      expect(q('widget-provenance')!.textContent).toBe('От ассистента')
+    } finally {
+      delete dictionaries.ru['chat.widget.from_agent']
+    }
   })
 
   it('the detail view is translated page by page and on a switch', async () => {
