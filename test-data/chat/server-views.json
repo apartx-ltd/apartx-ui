@@ -7477,6 +7477,1052 @@
       }
     },
     {
+      "name": "cleaning_offer",
+      "example": "open",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          },
+          {
+            "alt": "Price",
+            "key": "counter",
+            "type": "fields",
+            "fields": [
+              {
+                "key": "price",
+                "type": "number",
+                "label": "Price",
+                "value": 15000,
+                "step": 500,
+                "min": 0
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "counter",
+            "label": "Offer a price",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "accept",
+            "label": "Accept",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "open",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          },
+          {
+            "alt": "Price",
+            "key": "counter",
+            "type": "fields",
+            "fields": [
+              {
+                "key": "price",
+                "type": "number",
+                "label": "Price",
+                "value": 15000,
+                "step": 500,
+                "min": 0
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "counter",
+            "label": "Offer a price",
+            "style": "secondary",
+            "kind": "submit"
+          },
+          {
+            "id": "accept",
+            "label": "Accept",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "open",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "open",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning price offer: 15000\nstatus open",
+            "type": "text",
+            "text": "cleaning price offer: 15000\nstatus open"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "accepted",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Price accepted",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "accepted",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Price accepted",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "accepted",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "done",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "result": {
+          "text": "Price accepted",
+          "tone": "success"
+        },
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "accepted",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "done",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning price offer: 15000\nstatus accepted",
+            "type": "text",
+            "text": "cleaning price offer: 15000\nstatus accepted"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "superseded",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "superseded",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "superseded",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "header": {
+          "title": "Price request"
+        },
+        "blocks": [
+          {
+            "alt": "Price: 15000",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Price",
+                "value": "15000"
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_offer",
+      "example": "superseded",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_offer",
+        "layout": "card",
+        "provenance": "user",
+        "state": "cancelled",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning price offer: 15000\nstatus closed",
+            "type": "text",
+            "text": "cleaning price offer: 15000\nstatus closed"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "open",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          },
+          {
+            "alt": "Price",
+            "key": "offer",
+            "type": "fields",
+            "fields": [
+              {
+                "key": "price",
+                "type": "number",
+                "label": "Price",
+                "required": true,
+                "step": 500,
+                "min": 0
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          },
+          {
+            "id": "offer",
+            "label": "Offer a price",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "open",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "open",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "open",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus open",
+            "type": "text",
+            "text": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus open"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "unlocated",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          },
+          {
+            "alt": "Price",
+            "key": "offer",
+            "type": "fields",
+            "fields": [
+              {
+                "key": "price",
+                "type": "number",
+                "label": "Price",
+                "required": true,
+                "step": 500,
+                "min": 0
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          },
+          {
+            "id": "offer",
+            "label": "Offer a price",
+            "style": "primary",
+            "kind": "submit"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "unlocated",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "unlocated",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "unlocated",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus open",
+            "type": "text",
+            "text": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus open"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "closed",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "closed",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "closed",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Cleaning request"
+        },
+        "blocks": [
+          {
+            "alt": "Abay Ave 10, Almaty",
+            "type": "map",
+            "lat": 43.2389,
+            "lng": 76.8897,
+            "title": "Abay Ave 10, Almaty",
+            "zoom": 16
+          },
+          {
+            "alt": "Address: Abay Ave 10, Almaty\nCleaning date: 20.12.2026\nStart time: 10:00\nEnd time: 14:00\nComment: Keys are in the lockbox",
+            "type": "rows",
+            "rows": [
+              {
+                "label": "Address",
+                "value": "Abay Ave 10, Almaty"
+              },
+              {
+                "label": "Cleaning date",
+                "value": "20.12.2026"
+              },
+              {
+                "label": "Start time",
+                "value": "10:00"
+              },
+              {
+                "label": "End time",
+                "value": "14:00"
+              },
+              {
+                "label": "Comment",
+                "value": "Keys are in the lockbox"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "property",
+            "label": "Open",
+            "style": "secondary",
+            "kind": "route",
+            "route": "#/property/property-1"
+          }
+        ],
+        "pin": false
+      }
+    },
+    {
+      "name": "cleaning_request",
+      "example": "closed",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "cleaning_request",
+        "layout": "card",
+        "provenance": "system",
+        "state": "active",
+        "version": 1,
+        "blocks": [
+          {
+            "alt": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus closed",
+            "type": "text",
+            "text": "cleaning request: Abay Ave 10, Almaty\nwindow 2026-12-20 10:00-14:00\ncomment: Keys are in the lockbox\nstatus closed"
+          }
+        ],
+        "actions": [],
+        "pin": false
+      }
+    },
+    {
       "name": "custom",
       "example": "choice",
       "role": "guest",
