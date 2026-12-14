@@ -8810,12 +8810,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -8852,12 +8852,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -8894,12 +8894,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -8933,9 +8933,9 @@
         "version": 1,
         "blocks": [
           {
-            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open",
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus open",
             "type": "text",
-            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open"
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus open"
           }
         ],
         "actions": [],
@@ -8958,12 +8958,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9000,12 +9000,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9042,12 +9042,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9081,9 +9081,9 @@
         "version": 1,
         "blocks": [
           {
-            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open",
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus open",
             "type": "text",
-            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus open"
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus open"
           }
         ],
         "actions": [],
@@ -9106,12 +9106,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4,500 KZT",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9119,7 +9119,7 @@
               },
               {
                 "label": "Prepayment",
-                "value": "4500 KZT"
+                "value": "4,500 KZT"
               }
             ]
           }
@@ -9156,12 +9156,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4,500 KZT",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9169,7 +9169,7 @@
               },
               {
                 "label": "Prepayment",
-                "value": "4500 KZT"
+                "value": "4,500 KZT"
               }
             ]
           }
@@ -9206,12 +9206,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4500 KZT",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty\nPrepayment: 4,500 KZT",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9219,7 +9219,7 @@
               },
               {
                 "label": "Prepayment",
-                "value": "4500 KZT"
+                "value": "4,500 KZT"
               }
             ]
           }
@@ -9253,9 +9253,9 @@
         "version": 1,
         "blocks": [
           {
-            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selected",
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus selected",
             "type": "text",
-            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selected"
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus selected"
           }
         ],
         "actions": [],
@@ -9278,12 +9278,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9324,12 +9324,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9370,12 +9370,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9413,9 +9413,9 @@
         "version": 1,
         "blocks": [
           {
-            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selection cancelled",
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus selection cancelled",
             "type": "text",
-            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus selection cancelled"
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus selection cancelled"
           }
         ],
         "actions": [],
@@ -9438,12 +9438,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9472,12 +9472,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9506,12 +9506,12 @@
         },
         "blocks": [
           {
-            "alt": "Price: 15000 KZT\nAddress: Abay Ave 10, Almaty",
+            "alt": "Price: 15,000 KZT\nAddress: Abay Ave 10, Almaty",
             "type": "rows",
             "rows": [
               {
                 "label": "Price",
-                "value": "15000 KZT"
+                "value": "15,000 KZT"
               },
               {
                 "label": "Address",
@@ -9537,9 +9537,9 @@
         "version": 1,
         "blocks": [
           {
-            "alt": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus closed",
+            "alt": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus closed",
             "type": "text",
-            "text": "rent offer: Studio on Abay Ave\nprice per day 15000 KZT, 3 days, prepayment 4500 KZT\nstatus closed"
+            "text": "rent offer: Studio on Abay Ave\nprice per day 15,000 KZT, 3 days, prepayment 4,500 KZT\nstatus closed"
           }
         ],
         "actions": [],
