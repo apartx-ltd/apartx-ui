@@ -1,5 +1,6 @@
 <script>
   import { cn } from '../utils/cn';
+  import { autoHeight } from './auto-height';
 
   let {
     value = $bindable(''),
@@ -9,6 +10,12 @@
     type = 'text',
     disabled = false,
     required = false,
+    // Многострочное поле: <textarea> вместо <input>, растёт с текстом от rows строк до maxRows,
+    // выше — внутренняя прокрутка. type при этом игнорируется. Все три пропа разобраны здесь,
+    // чтобы в однострочном режиме не утечь атрибутами на <input> через restProps.
+    multiline = false,
+    rows = 3,
+    maxRows = 12,
     start,
     end,
     class: className,
@@ -47,6 +54,26 @@
     focused = false;
     onblur?.(e);
   }
+
+  /** @type {HTMLTextAreaElement | null} */
+  let textarea = $state(null);
+
+  // Высота по содержимому: сброс в auto, замер scrollHeight, границы — из auto-height.ts.
+  // Эффект зависит от value, а не от события input: значение, выставленное родителем после
+  // монтирования (подписка, сброс формы), тоже пересчитывает высоту.
+  $effect(() => {
+    value;
+    rows;
+    maxRows;
+    if (!textarea) return;
+    const style = getComputedStyle(textarea);
+    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 || 24;
+    const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+    textarea.style.height = 'auto';
+    const next = autoHeight({ scrollHeight: textarea.scrollHeight, lineHeight, padding, rows, maxRows });
+    textarea.style.height = `${next.height}px`;
+    textarea.style.overflowY = next.overflow;
+  });
 </script>
 
 <!-- min-w-0: без него flex-элемент не ужимается ниже min-content своего содержимого, а его задаёт
@@ -60,9 +87,13 @@
     </label>
   {/if}
 
+  <!-- Многострочной рамке нужна высота по содержимому: min-h-12 py-2 items-start вместо
+       h-12 items-center. Однострочная строка классов та же, что и была. -->
   <div
     class={cn(
-      'flex items-center gap-2 px-3 h-12 rounded-xs border transition-colors',
+      multiline
+        ? 'flex items-start gap-2 px-3 py-2 min-h-12 rounded-xs border transition-colors'
+        : 'flex items-center gap-2 px-3 h-12 rounded-xs border transition-colors',
       error
         ? 'border-error'
         : focused
@@ -75,21 +106,40 @@
       <div class="flex-shrink-0 text-on-surface-variant">{@render start()}</div>
     {/if}
 
-    <input
-      id={inputId}
-      {type}
-      {value}
-      {placeholder}
-      {disabled}
-      {required}
-      class="flex-1 bg-transparent border-none outline-none text-body-lg text-on-surface placeholder:text-on-surface-variant/60 min-w-0"
-      oninput={handleInput}
-      onfocus={handleFocus}
-      onblur={handleBlur}
-      aria-invalid={error ? 'true' : undefined}
-      aria-describedby={error ? errorId : undefined}
-      {...restProps}
-    />
+    {#if multiline}
+      <textarea
+        bind:this={textarea}
+        id={inputId}
+        {rows}
+        {value}
+        {placeholder}
+        {disabled}
+        {required}
+        class="flex-1 bg-transparent border-none outline-none text-body-lg text-on-surface placeholder:text-on-surface-variant/60 min-w-0 resize-none"
+        oninput={handleInput}
+        onfocus={handleFocus}
+        onblur={handleBlur}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+        {...restProps}
+      ></textarea>
+    {:else}
+      <input
+        id={inputId}
+        {type}
+        {value}
+        {placeholder}
+        {disabled}
+        {required}
+        class="flex-1 bg-transparent border-none outline-none text-body-lg text-on-surface placeholder:text-on-surface-variant/60 min-w-0"
+        oninput={handleInput}
+        onfocus={handleFocus}
+        onblur={handleBlur}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+        {...restProps}
+      />
+    {/if}
 
     {#if end}
       <div class="flex-shrink-0 text-on-surface-variant">{@render end()}</div>
