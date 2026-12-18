@@ -89,14 +89,14 @@ describe('TextField: multiline', () => {
     expect(input.hasAttribute('multiline')).toBe(false);
   });
 
-  it('multiline рисует textarea с rows, input нет', () => {
+  it('multiline рисует textarea с rows по умолчанию 3, input нет', () => {
     render({ multiline: true });
     expect(host.querySelector('input')).toBeNull();
     expect(host.querySelector('textarea')!.getAttribute('rows')).toBe('3');
-    comp && unmount(comp);
-    comp = null;
-    host.remove();
-    render({ multiline: true, rows: 5 });
+  });
+
+  it('rows={5} попадает атрибутом, maxRows и type — нет', () => {
+    render({ multiline: true, rows: 5, type: 'email' });
     const ta = host.querySelector('textarea')!;
     expect(ta.getAttribute('rows')).toBe('5');
     expect(ta.hasAttribute('maxrows')).toBe(false);
@@ -144,14 +144,20 @@ describe('TextField: multiline', () => {
 // Рост. jsdom не считает вёрстку: высота строки и поля задаются стилем (getComputedStyle их
 // читает), scrollHeight подменяется — строки содержимого, но не меньше атрибута rows, как у
 // браузера при height: auto.
+// wrap — во сколько строк переносится каждая строка текста (узкое поле), hidden — поле в скрытом
+// контейнере: scrollHeight там 0, как у браузера при display: none.
 const LINE = 20;
 const PAD = 0;
+let wrap = 1;
+let hidden = false;
 
 describe('TextField: multiline — рост по содержимому', () => {
   let style: HTMLStyleElement;
   let restore: () => void;
 
   beforeEach(() => {
+    wrap = 1;
+    hidden = false;
     style = document.createElement('style');
     style.textContent = `textarea { line-height: ${LINE}px; padding-top: ${PAD}px; padding-bottom: ${PAD}px; }`;
     document.head.appendChild(style);
@@ -160,7 +166,8 @@ describe('TextField: multiline — рост по содержимому', () => 
     Object.defineProperty(proto, 'scrollHeight', {
       configurable: true,
       get(this: HTMLTextAreaElement) {
-        const lines = this.value ? this.value.split('\n').length : 0;
+        if (hidden) return 0;
+        const lines = this.value ? this.value.split('\n').length * wrap : 0;
         return Math.max(lines, this.rows) * LINE + PAD * 2;
       },
     });
@@ -212,5 +219,88 @@ describe('TextField: multiline — рост по содержимому', () => 
     type(ta, '');
     expect(ta.style.height).toBe(`${3 * LINE}px`);
     expect(ta.style.overflowY).toBe('hidden');
+  });
+
+  // Смена ширины (поворот, ресайз, перекладка карточки) и показ скрытого поля переносят текст
+  // без события input. jsdom не знает ResizeObserver — подменяем его, колбэк зовёт тест.
+  describe('пересчёт при смене ширины', () => {
+    let observers: { cb: ResizeObserverCallback; targets: Element[]; disconnected: boolean }[];
+    const original = (globalThis as any).ResizeObserver;
+
+    beforeEach(() => {
+      observers = [];
+      (globalThis as any).ResizeObserver = class {
+        rec: { cb: ResizeObserverCallback; targets: Element[]; disconnected: boolean };
+        constructor(cb: ResizeObserverCallback) {
+          this.rec = { cb, targets: [], disconnected: false };
+          observers.push(this.rec);
+        }
+        observe(el: Element) { this.rec.targets.push(el); }
+        unobserve() {}
+        disconnect() { this.rec.disconnected = true; }
+      };
+    });
+
+    afterEach(() => {
+      (globalThis as any).ResizeObserver = original;
+      if (original === undefined) delete (globalThis as any).ResizeObserver;
+    });
+
+    function resize(ta: HTMLTextAreaElement, width: number) {
+      const live = observers.filter((o) => !o.disconnected && o.targets.includes(ta));
+      expect(live.length).toBe(1);
+      const entry = { target: ta, contentRect: { width, height: 0 } } as unknown as ResizeObserverEntry;
+      live[0].cb([entry], {} as ResizeObserver);
+      flushSync();
+    }
+
+    it('сужение поля переносит текст в больше строк — высота растёт, текст не обрезан', () => {
+      const { ta } = renderHarness({ multiline: true, rows: 3, maxRows: 10 });
+      resize(ta, 400);
+      type(ta, lines(4));
+      expect(ta.style.height).toBe(`${4 * LINE}px`);
+      wrap = 2;
+      resize(ta, 200);
+      expect(ta.style.height).toBe(`${8 * LINE}px`);
+      expect(ta.style.overflowY).toBe('hidden');
+    });
+
+    it('рост за потолок после сужения включает прокрутку', () => {
+      const { ta } = renderHarness({ multiline: true, rows: 3, maxRows: 6 });
+      resize(ta, 400);
+      type(ta, lines(4));
+      wrap = 2;
+      resize(ta, 200);
+      expect(ta.style.height).toBe(`${6 * LINE}px`);
+      expect(ta.style.overflowY).toBe('auto');
+    });
+
+    it('без смены ширины (только высота) не перемеряет', () => {
+      const { ta } = renderHarness({ multiline: true, rows: 3, maxRows: 10 });
+      resize(ta, 400);
+      type(ta, lines(4));
+      wrap = 2;
+      resize(ta, 400);
+      expect(ta.style.height).toBe(`${4 * LINE}px`);
+    });
+
+    it('скрытое поле, заполненное снаружи, при показе получает высоту по содержимому', () => {
+      hidden = true;
+      const { ta, set } = renderHarness({ multiline: true, rows: 3, maxRows: 10 });
+      resize(ta, 0);
+      set(lines(7));
+      expect(ta.style.height).toBe(`${3 * LINE}px`);
+      hidden = false;
+      resize(ta, 300);
+      expect(ta.style.height).toBe(`${7 * LINE}px`);
+    });
+
+    it('размонтирование отключает наблюдатель', () => {
+      renderHarness({ multiline: true });
+      expect(observers.length).toBe(1);
+      unmount(comp);
+      comp = null;
+      expect(observers[0].disconnected).toBe(true);
+    });
   });
 });

@@ -59,20 +59,43 @@
   let textarea = $state(null);
 
   // Высота по содержимому: сброс в auto, замер scrollHeight, границы — из auto-height.ts.
-  // Эффект зависит от value, а не от события input: значение, выставленное родителем после
-  // монтирования (подписка, сброс формы), тоже пересчитывает высоту.
-  $effect(() => {
-    value;
-    rows;
-    maxRows;
+  function measure() {
     if (!textarea) return;
     const style = getComputedStyle(textarea);
+    // line-height: normal не парсится в число; браузеры рисуют normal примерно в 1.2 размера
+    // шрифта. 24 — line-height text-body-lg, если не вычислился и шрифт.
     const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 || 24;
     const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
     textarea.style.height = 'auto';
     const next = autoHeight({ scrollHeight: textarea.scrollHeight, lineHeight, padding, rows, maxRows });
     textarea.style.height = `${next.height}px`;
     textarea.style.overflowY = next.overflow;
+  }
+
+  // Эффект зависит от value, а не от события input: значение, выставленное родителем после
+  // монтирования (подписка, сброс формы), тоже пересчитывает высоту.
+  $effect(() => {
+    value;
+    rows;
+    maxRows;
+    measure();
+  });
+
+  // Смена ширины (поворот, ресайз окна, перекладка карточки) переносит текст в другое число строк,
+  // а показ скрытого поля — это ширина из 0 в не-0: там scrollHeight был 0, и без пересчёта текст
+  // обрезался бы при overflow: hidden. Реагируем только на ширину — высоту меняем мы сами, и
+  // отклик на неё зациклил бы наблюдатель. Без ResizeObserver (SSR, старые тестовые среды) — молча.
+  $effect(() => {
+    if (!textarea || typeof ResizeObserver === 'undefined') return;
+    let width = -1;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[entries.length - 1].contentRect.width;
+      if (next === width) return;
+      width = next;
+      measure();
+    });
+    observer.observe(textarea);
+    return () => observer.disconnect();
   });
 </script>
 
