@@ -10,6 +10,8 @@ import type { SlotSet } from './types';
  */
 let registry: Record<string, SlotSet> = {};
 let defaults: SlotSet = {};
+/** Kit-owned built-in types (e.g. `widget`). Separate from `registry`, whose map the host replaces wholesale. */
+let builtins: Record<string, SlotSet> = {};
 
 export function setMessageRendererRegistry(r: Record<string, SlotSet>): void {
   registry = r;
@@ -17,13 +19,17 @@ export function setMessageRendererRegistry(r: Record<string, SlotSet>): void {
 export function setDefaultSlots(d: SlotSet): void {
   defaults = d;
 }
+/** Install the kit's built-in types. A host registry entry for the same type wins over the builtin. */
+export function setBuiltinSlots(b: Record<string, SlotSet>): void {
+  builtins = b;
+}
 export function getMessageRendererRegistry(): Record<string, SlotSet> {
   return registry;
 }
 
-/** Resolve the slot set for a message type: registered slots merged over the kit defaults. */
+/** Resolve the slot set for a message type: host-registered (else built-in) slots merged over the kit defaults. */
 export function resolveComponents(type?: string): SlotSet {
-  const slots = (type && registry[type]) || {};
+  const slots = (type && (registry[type] ?? builtins[type])) || {};
   return { ...defaults, ...slots };
 }
 

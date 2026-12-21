@@ -32,3 +32,16 @@ export { default as DocumentRow } from './slots/DocumentRow.svelte';
 export { default as AlbumMedia } from './slots/AlbumMedia.svelte';
 export { default as MediaAttachments } from './slots/MediaAttachments.svelte';
 export { default as ChatListItem } from './ChatListItem.svelte';
+// Widgets: the `widget` message type is built in (registerChatDefaults); these are for rendering outside the feed.
+// The formatters carry a `Widget` prefix: the root barrel already exports `formatDate` from ui/utils/date.
+export type * from './widget/types';
+export { WIDGET_SCHEMA } from './widget/types';
+export {
+  formatMoney as formatWidgetMoney, formatDate as formatWidgetDate, formatValue as formatWidgetValue,
+} from './widget/format';
+export { widgetFixtures } from './widget/fixtures';
+export { widgetStrings, type WidgetStrings } from './widget/strings';
+export { dropWidgetModel, resetWidgetModels } from './widget/model.svelte';
+export { estimateWidgetHeight } from './widget/estimate';
+export { default as WidgetView } from './widget/WidgetView.svelte';
+export { default as WidgetPinned } from './widget/WidgetPinned.svelte';

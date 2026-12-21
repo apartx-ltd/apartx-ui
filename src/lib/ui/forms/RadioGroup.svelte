@@ -2,11 +2,12 @@
   import { RadioGroup as BitsRadioGroup } from 'bits-ui';
   import { cn } from '../utils/cn';
 
-  type Option = { value: string; label?: string; disabled?: boolean };
+  type Option = { value: string; label?: string; description?: string; disabled?: boolean };
 
   /**
    * Radio group (bits-ui) — single choice from a list. M3-styled.
-   * `options` is `{ value, label?, disabled? }[]`; bind `value`.
+   * `options` is `{ value, label?, description?, disabled? }[]`; bind `value`.
+   * `description` — вторая строка (supporting text) под подписью; input ссылается на неё через `aria-describedby`.
    * All labels are caller props (translate at the call site).
    */
   let {
@@ -34,6 +35,8 @@
     class?: string;
     [key: string]: any;
   } = $props();
+
+  const uid = $props.id();
 </script>
 
 <div class={cn('flex flex-col gap-1', className)}>
@@ -53,17 +56,20 @@
     class={cn('flex gap-2', orientation === 'horizontal' ? 'flex-row flex-wrap gap-4' : 'flex-col')}
     {...restProps}
   >
-    {#each options as opt (opt.value)}
+    {#each options as opt, i (opt.value)}
       <label
         class={cn(
-          'inline-flex items-center gap-2 cursor-pointer',
+          'inline-flex gap-2 cursor-pointer',
+          opt.description ? 'items-start' : 'items-center',
           opt.disabled && 'opacity-38 cursor-not-allowed',
         )}
       >
         <BitsRadioGroup.Item
           value={opt.value}
           disabled={opt.disabled}
+          aria-describedby={opt.description ? `${uid}-desc-${i}` : undefined}
           class={cn(
+            opt.description && 'mt-0.5',
             'group/radio-item relative w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors',
             'border-outline data-[state=checked]:border-primary',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
@@ -73,7 +79,14 @@
                ловил и отмеченный элемент снаружи группы, и точка горела у всех опций. -->
           <span class="w-2.5 h-2.5 rounded-full bg-primary scale-0 transition-transform group-data-[state=checked]/radio-item:scale-100"></span>
         </BitsRadioGroup.Item>
-        {#if opt.label}
+        {#if opt.description}
+          <span class="flex flex-col">
+            {#if opt.label}
+              <span class="text-body-md text-on-surface">{opt.label}</span>
+            {/if}
+            <span id="{uid}-desc-{i}" class="text-body-sm text-on-surface-variant">{opt.description}</span>
+          </span>
+        {:else if opt.label}
           <span class="text-body-md text-on-surface">{opt.label}</span>
         {/if}
       </label>

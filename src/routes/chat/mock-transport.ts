@@ -1,4 +1,6 @@
-import type { ChatTransport, LiveEvent, Message, OutgoingDraft } from '$lib/chat';
+import type { ChatTransport, LiveEvent, OutgoingDraft } from '$lib/chat';
+// The chat barrel also exports the Message component under the same name: the type comes from its module.
+import type { Message } from '$lib/chat/types';
 
 const CHAT_ID = 'demo-chat';
 const ME = 'me';
@@ -139,8 +141,9 @@ function buildHistory(): Message[] {
   return out;
 }
 
-export function createMockTransport(): MockController {
-  const history = buildHistory();              // ascending by seq
+/** `history` replaces the seeded demo history; `autoInbound: false` stops the periodic incoming message. */
+export function createMockTransport(opts: { history?: Message[]; autoInbound?: boolean } = {}): MockController {
+  const history = opts.history ?? buildHistory(); // ascending by seq
   let maxSeq = history.length;
   let emit: (e: LiveEvent) => void = () => {};
   let inboundTimer: ReturnType<typeof setInterval> | null = null;
@@ -161,7 +164,7 @@ export function createMockTransport(): MockController {
       },
       subscribeLive(_chatId, onEvent) {
         emit = onEvent;
-        inboundTimer = setInterval(() => ctl.injectInbound(), 9_000);
+        if (opts.autoInbound !== false) inboundTimer = setInterval(() => ctl.injectInbound(), 9_000);
         return () => { if (inboundTimer) clearInterval(inboundTimer); inboundTimer = null; emit = () => {}; };
       },
       async sendMessage(draft: OutgoingDraft) {

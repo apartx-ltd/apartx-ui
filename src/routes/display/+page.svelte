@@ -1,7 +1,7 @@
 <script lang="ts">
   import { base } from '$app/paths';
   import {
-    Button, Icon, Badge, Card, Callout, Chip, Avatar, Tabs, Separator,
+    Button, SplitButton, Icon, Badge, Card, Callout, Chip, Avatar, Tabs, Separator,
     Progress, Skeleton, Loading, Fab, Link, Accordion, AccordionItem, PopoverJson,
     Popover, BottomNav, ScrollArea,
   } from '$lib/ui/display';
@@ -11,6 +11,8 @@
   import { Carousel } from '$lib/carousel';
 
   let tab = $state('one');
+  let splitValue = $state('save');
+  let splitLog = $state('');
   let navTab = $state('home');
 
   const chartData = {
@@ -54,6 +56,34 @@
     <Button variant="filled" loading>Loading</Button>
     <Button variant="filled" disabled>Disabled</Button>
   </div>
+  <h3 class="text-title-sm mt-4 mb-2">SplitButton</h3>
+  <div class="flex flex-wrap items-center gap-3">
+    <SplitButton
+      bind:value={splitValue}
+      options={[
+        { value: 'save', label: 'Save' },
+        { value: 'save_and_close', label: 'Save and close' },
+      ]}
+      menuLabel="More actions"
+      onclick={(_, v) => (splitLog = v)}
+    />
+    <SplitButton
+      variant="outlined"
+      options={[
+        { value: 'save', label: 'Save' },
+        { value: 'save_and_close', label: 'Save and close' },
+      ]}
+      menuLabel="More actions"
+    />
+    <SplitButton
+      disabled
+      options={[
+        { value: 'save', label: 'Save' },
+        { value: 'save_and_close', label: 'Save and close' },
+      ]}
+    />
+  </div>
+  <p class="text-body-md mt-2 text-on-surface-variant">Chosen: {splitValue}, last click: {splitLog || '—'}</p>
 </section>
 
 <section class="mb-8">

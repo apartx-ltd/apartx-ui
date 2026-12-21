@@ -8,6 +8,7 @@
   import { countryPhoneData } from 'phone';
 
   let text = $state('');
+  let notes = $state('');
   let select = $state('');
   let checked = $state(false);
   let on = $state(true);
@@ -16,6 +17,7 @@
   let fchecked = $state(false);
   let fdate = $state('');
   let radio = $state('email');
+  let radioDesc = $state('ask');
   let combo = $state('');
   let comboFree = $state('');
   let phone = $state('');
@@ -34,6 +36,18 @@
 
 <div class="flex max-w-md flex-col gap-6">
   <TextField bind:value={text} label="Text field" placeholder="Type something…" />
+
+  <!-- multiline: растёт с текстом от rows строк до maxRows, дальше прокрутка внутри. -->
+  <TextField
+    bind:value={notes}
+    multiline
+    rows={4}
+    maxRows={8}
+    maxlength={2000}
+    label="Multiline text field"
+    placeholder="Several lines of text…"
+  />
+  <p class="text-body-sm text-on-surface-variant">{notes.length} / 2000</p>
 
   <Select
     bind:value={select}
@@ -100,6 +114,16 @@
       { value: 'email', label: 'Email' },
       { value: 'sms', label: 'SMS' },
       { value: 'push', label: 'Push' },
+    ]}
+  />
+
+  <RadioGroup
+    bind:value={radioDesc}
+    label="RadioGroup (with descriptions)"
+    options={[
+      { value: 'ask', label: 'Ask every time', description: 'You confirm each action before it runs.' },
+      { value: 'auto', label: 'Run automatically', description: 'Actions run without asking.' },
+      { value: 'off', label: 'Off' },
     ]}
   />
 
