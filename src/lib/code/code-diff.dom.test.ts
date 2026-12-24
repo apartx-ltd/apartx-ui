@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { getChunks } from '@codemirror/merge';
@@ -161,6 +162,39 @@ describe('CodeDiff: разница', () => {
     mountDiff({ original: 'a\r\nb\r\nc', value: 'a\nb\nd', layout });
     expect(texts('.cm-merge-b .cm-changedLine')).toEqual(['d']);
     expect(texts(layout === 'split' ? '.cm-merge-a .cm-changedLine' : '.cm-deletedLine')).toEqual(['c']);
+  });
+
+  // Как у пустого текста: одна пустая строка в документе, но в прежнем тексте её никто не писал.
+  it.each([
+    ['пустой прежний текст: удалённой строки нет', '', 'none'],
+    ['прежний текст из одного перевода строки: удалённая строка есть', '\n', 'block'],
+  ])('unified, %s', (_name, original, display) => {
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = readFileSync('src/lib/styles/code.css', 'utf8');
+    try {
+      mountDiff({ original, value: 'a\nb', layout: 'unified' });
+      expect(texts('.cm-changedLine')).toEqual(['a', 'b']);
+      expect(all('.cm-deletedChunk').map((el) => getComputedStyle(el).display)).toEqual([display]);
+      host.set({ original: 'x' });
+      flushSync();
+      expect(getComputedStyle(all('.cm-deletedChunk')[0]).display).toBe('block');
+    } finally {
+      style.remove();
+    }
+  });
+
+  it.each(['split', 'unified'] as const)('%s: последний перевод строки добавлен или убран — это изменение', (layout) => {
+    const removed = layout === 'split' ? '.cm-merge-a .cm-changedLine' : '.cm-deletedLine';
+    mountDiff({ original: 'a\nb', value: 'a\nb\n', layout });
+    expect(root.textContent).not.toContain('No changes');
+    expect(texts(removed)).toEqual(['b']);
+    expect(texts('.cm-merge-b .cm-changedLine')).toEqual(['b', '']);
+
+    host.set({ original: 'a\nb\n', value: 'a\nb' });
+    flushSync();
+    expect(root.textContent).not.toContain('No changes');
+    expect(texts(removed)).toEqual(['b', '']);
+    expect(texts('.cm-merge-b .cm-changedLine')).toEqual(['b']);
   });
 
   // При малом scanLimit далёкие друг от друга правки сливаются в один кусок на весь текст.

@@ -218,6 +218,11 @@
   padding-left: 0;
 }
 
+/* Прежнего текста не было — не было и удалённой строки. */
+.k-code-diff-created .cm-editor .cm-deletedChunk {
+  display: none;
+}
+
 .k-code-diff .cm-editor .cm-changedLine::before,
 .k-code-diff .cm-editor .cm-deletedChunk .cm-deletedLine::before {
   position: absolute;

@@ -139,6 +139,11 @@
       {@render label('−', 'text-error', originalLabel)}
       {@render label('+', 'text-on-surface', valueLabel)}
     </div>
-    <div bind:this={host} class="k-code min-h-0 flex-1"></div>
+    <!-- У пустого документа CodeMirror всё равно одна строка: в один столбец она рисуется удалённой,
+         хотя её никогда не было. -->
+    <div
+      bind:this={host}
+      class={cn('k-code min-h-0 flex-1', originalDoc.length === 0 && 'k-code-diff-created')}
+    ></div>
   {/if}
 </div>
