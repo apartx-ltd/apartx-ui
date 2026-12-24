@@ -51,6 +51,7 @@
     { path: '/code', label: 'Code' },
     { path: '/tree', label: 'Tree' },
     { path: '/panes', label: 'Panes' },
+    { path: '/work-tabs', label: 'Work tabs' },
   ];
 
   // Strip the base prefix so active-state matching works under any base path.
