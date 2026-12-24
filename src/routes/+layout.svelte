@@ -49,6 +49,7 @@
     { path: '/chat/widgets', label: 'Chat widgets' },
     { path: '/editor', label: 'Editor' },
     { path: '/code', label: 'Code' },
+    { path: '/terminal', label: 'Terminal' },
     { path: '/tree', label: 'Tree' },
     { path: '/panes', label: 'Panes' },
     { path: '/work-tabs', label: 'Work tabs' },

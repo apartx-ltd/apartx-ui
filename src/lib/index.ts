@@ -39,7 +39,8 @@ export * from './theme';
 // `virtua` dependency stays out of bundles that don't need it.
 
 // NOTE: the code editor (`CodeEditor`, CodeMirror) is intentionally NOT re-exported
-// here either — import it from the `apartx-ui/code` subpath.
+// here either — import it from the `apartx-ui/code` subpath. The same goes for the
+// terminal (`Terminal`, xterm.js) — `apartx-ui/terminal`.
 
 // Chat (message engine + components)
 export * from './chat';

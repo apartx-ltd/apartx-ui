@@ -111,6 +111,10 @@
       "svelte": "./src/lib/code/index.ts",
       "types": "./src/lib/code/index.ts"
     },
+    "./terminal": {
+      "svelte": "./src/lib/terminal/index.ts",
+      "types": "./src/lib/terminal/index.ts"
+    },
     "./sync": {
       "svelte": "./src/lib/sync/index.ts",
       "types": "./src/lib/sync/index.ts"
@@ -165,6 +169,8 @@
     "@internationalized/date": "^3.12.1",
     "@lezer/highlight": "^1.2.5",
     "@material/material-color-utilities": "^0.4.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
     "core-js": "^3.50.0",
