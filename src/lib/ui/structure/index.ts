@@ -8,6 +8,8 @@ export { default as BackButton } from './BackButton.svelte';
 export { default as Searchbar } from './Searchbar.svelte';
 export { default as Segment } from './Segment.svelte';
 export { default as SplitPane } from './SplitPane.svelte';
+export { default as ResizablePanes } from './ResizablePanes.svelte';
+export type { PaneSizes, PaneSpec } from './panes';
 export { default as Menu } from './Menu.svelte';
 export { default as DrawerButton } from './DrawerButton.svelte';
 export { default as Buttons } from './Buttons.svelte';
