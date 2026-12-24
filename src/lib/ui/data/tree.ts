@@ -98,7 +98,8 @@ export function createLoadTracker() {
   return (nodes: TreeNode[], expanded: ReadonlySet<string>): TreeNode[] => {
     const now = new Map<string, boolean>();
     const visit = (node: TreeNode) => {
-      const open = isExpandable(node) && expanded.has(node.id);
+      // Без `isExpandable`: на время загрузки хост может его убрать, а узел при этом не закрывали.
+      const open = expanded.has(node.id);
       now.set(node.id, open);
       if (!open || node.children) asked.delete(node.id);
       else if (node.state === 'error' && before.get(node.id) !== false) asked.add(node.id);

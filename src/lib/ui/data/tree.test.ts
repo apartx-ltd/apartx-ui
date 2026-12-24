@@ -128,6 +128,15 @@ describe('createLoadTracker', () => {
     expect(due(lazy('error'), open)).toEqual([]);
   });
 
+  it('на время загрузки хост убирает expandable — запрос не повторяется', () => {
+    const due = createLoadTracker();
+    expect(ids(due(lazy(), open))).toEqual(['a']);
+    for (let round = 0; round < 5; round++) {
+      expect(due([{ id: 'a', label: 'A', state: 'loading' }], open)).toEqual([]);
+      expect(due(lazy('error'), open)).toEqual([]);
+    }
+  });
+
   it('узел под закрытым предком ждёт, пока его станет видно', () => {
     const nodes: TreeNode[] = [{ id: 'p', label: '', children: lazy() }];
     const due = createLoadTracker();

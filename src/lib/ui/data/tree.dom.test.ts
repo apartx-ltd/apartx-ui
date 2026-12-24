@@ -98,6 +98,15 @@ describe('Tree: выбор и открытие', () => {
     expect(log).toEqual(['select:a1', 'activate:a1']);
   });
 
+  it('четыре быстрых нажатия: один onSelect и один onActivate', () => {
+    mountTree();
+    dblclick(row('b'));
+    click(row('b'), 3);
+    click(row('b'), 4);
+    mouse(row('b'), 'dblclick', 4);
+    expect(log).toEqual(['select:b', 'activate:b']);
+  });
+
   it('стрелка только раскрывает, двойное нажатие на неё не открывает узел', () => {
     const changes: string[][] = [];
     mountTree({ nodes: fullA(), onExpandedChange: (ids: string[]) => changes.push(ids) });
@@ -171,20 +180,60 @@ describe('Tree: загрузка', () => {
     expect(log).toEqual(['load:a', 'load:a']);
   });
 
-  it('хост меняет узел прямо в onLoad — запрос один', () => {
-    let calls = 0;
-    mountTree({
-      expanded: ['a'],
-      onLoad: () => {
-        calls++;
-        host?.setNodes(lazyA({ state: 'loading' }));
-      },
-    });
-    setExpanded([]);
-    setNodes(lazyA());
-    calls = 0;
+  it.each<[string, boolean, Partial<TreeNode>, string[]]>([
+    ['новые объекты, loading', false, { state: 'loading' }, ['a', 'b']],
+    ['новые объекты, сразу дети', false, { children: [leaf('a1')] }, ['a', 'a1', 'b']],
+    ['глубокий $state, loading', true, { state: 'loading' }, ['a', 'b']],
+    ['глубокий $state, сразу дети', true, { children: [leaf('a1')] }, ['a', 'a1', 'b']],
+  ])('хост меняет узел прямо в onLoad при монтировании (%s) — запрос один', (_name, deep, patch, visible) => {
+    mountTree({ expanded: ['a'] }, { sync: { deep, patch } });
+    expect(log).toEqual(['load:a']);
+    expect(rowIds()).toEqual(visible);
+    flushSync();
+    expect(log).toEqual(['load:a']);
+  });
+
+  it('строка состояния — внутри своего узла, нажатие на неё узел не выбирает', () => {
+    mountTree({ expanded: ['a'] });
+    setNodes(lazyA({ state: 'error' }));
+    expect(row('a').contains(retry())).toBe(true);
+    expect(retry().getAttribute('aria-label')).toBe('Retry: A');
+    expect([...root.querySelector('[role=tree]')!.children].map((el) => el.getAttribute('role'))).toEqual([
+      'treeitem',
+      'treeitem',
+    ]);
+    dblclick(root.querySelector('[data-tree-status]')!);
+    dblclick(retry());
+    expect(log).toEqual(['load:a', 'load:a']);
+    expect(host.selected).toBeUndefined();
+  });
+
+  it('состояние объявляется вместе с подписью узла, при монтировании — тишина', () => {
+    mountTree({ expanded: ['a'] });
+    const live = root.querySelector('[role=status]')!;
+    expect(live.closest('[role=tree]')).toBeNull();
+    expect(live.textContent).toBe('');
+    setNodes(lazyA({ state: 'error' }));
+    expect(live.textContent).toBe('A: Failed to load');
+    setNodes(lazyA({ state: 'loading' }));
+    expect(live.textContent).toBe('A: Loading…');
+    setNodes(lazyA({ state: 'loading' }));
+    expect(live.textContent).toBe('A: Loading…');
+    setNodes(lazyA({ children: [] }));
+    expect(live.textContent).toBe('A: Empty');
+    setNodes(fullA());
+    expect(live.textContent).toBe('');
+  });
+
+  it('объявление снимается с закрытием узла и звучит снова при открытии', () => {
+    mountTree({ nodes: lazyA({ children: [] }) });
+    const live = root.querySelector('[role=status]')!;
     click(chevron('a'));
-    expect(calls).toBe(1);
+    expect(live.textContent).toBe('A: Empty');
+    click(chevron('a'));
+    expect(live.textContent).toBe('');
+    click(chevron('a'));
+    expect(live.textContent).toBe('A: Empty');
   });
 
   it('ошибка: сам не повторяет, Retry повторяет', () => {

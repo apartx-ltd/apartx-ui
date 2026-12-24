@@ -25,21 +25,36 @@
     ready,
     onAction,
     removable = false,
+    sync,
   }: {
     initial: Partial<TreeProps> & { nodes: TreeNode[] };
     ready: (api: HarnessApi) => void;
     onAction?: (node: TreeNode) => void;
     /** Кнопка узла удаляет сам узел (верхний уровень). */
     removable?: boolean;
+    /**
+     * Хост меняет узел верхнего уровня прямо в `onLoad`, начиная с монтирования: `deep` — правкой
+     * узла в глубоком `$state`, иначе новыми объектами.
+     */
+    sync?: { deep: boolean; patch: Partial<TreeNode> };
   } = $props();
 
-  let nodes = $state.raw<TreeNode[]>(untrack(() => initial.nodes));
+  const deepNodes = $state<TreeNode[]>(untrack(() => initial.nodes));
+  let nodes = $state.raw<TreeNode[]>(untrack(() => (sync?.deep ? deepNodes : initial.nodes)));
   let expanded = $state(untrack(() => initial.expanded));
   let selected = $state(untrack(() => initial.selected));
   const rest = untrack(() => {
-    const { nodes: _n, expanded: _e, selected: _s, ...others } = initial;
+    const { nodes: _n, expanded: _e, selected: _s, onLoad: _l, ...others } = initial;
     return others;
   });
+
+  function load(node: TreeNode) {
+    initial.onLoad?.(node);
+    if (!sync) return;
+    const { deep, patch } = sync;
+    if (deep) Object.assign(nodes.find((n) => n.id === node.id)!, patch);
+    else nodes = nodes.map((n) => (n.id === node.id ? { ...n, ...patch } : { ...n }));
+  }
 
   onMount(() =>
     ready({
@@ -70,7 +85,7 @@
   }
 </script>
 
-<Tree label="Files" {...rest} {nodes} bind:expanded bind:selected>
+<Tree label="Files" {...rest} {nodes} onLoad={load} bind:expanded bind:selected>
   {#snippet actions(node)}
     <button type="button" data-testid="action-{node.id}" onclick={() => act(node)}>act</button>
   {/snippet}

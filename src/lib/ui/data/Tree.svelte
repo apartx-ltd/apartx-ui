@@ -81,6 +81,29 @@
     untrack(() => due.forEach((node) => onLoad?.(node)));
   });
 
+  // --- Объявление состояния: только смена у строки, которая уже была видна ---
+
+  const statusText = $derived({ loading: loadingText, error: errorText, empty: emptyText });
+
+  let announcement = $state('');
+  /** Состояния строк прошлого прохода и узлы текущего объявления. */
+  let lastStatus: Map<string, Status> | null = null;
+  let announced: string[] = [];
+  $effect(() => {
+    const before = lastStatus;
+    lastStatus = new Map(rows.map((r) => [r.node.id, r.status]));
+    if (!before) return;
+    const isChanged = (id: string) => before.get(id) !== lastStatus!.get(id);
+    const changed = rows.filter((r) => r.status && before.has(r.node.id) && isChanged(r.node.id));
+    if (changed.length) {
+      announced = changed.map((r) => r.node.id);
+      announcement = changed.map((r) => `${r.node.label}: ${statusText[r.status!]}`).join(', ');
+    } else if (announced.some(isChanged)) {
+      announced = [];
+      announcement = '';
+    }
+  });
+
   // --- Фокус: одна остановка Tab на дерево ---
 
   /** Путь от корня до строки с фокусом: по нему ищется предок, когда строка исчезла. */
@@ -152,6 +175,9 @@
   const inside = (event: Event, mark: string) =>
     event.composedPath().some((el) => el instanceof Element && el.hasAttribute(mark));
 
+  /** Части узла, двойное нажатие на которые его не открывает. */
+  const PARTS = ['data-tree-actions', 'data-tree-toggle', 'data-tree-status'];
+
   /** Узел, на подпись которого пришлось первое нажатие: двойное считается только на нём же. */
   let pressed: string | null = null;
 
@@ -159,7 +185,7 @@
     // Второе нажатие двойного: выбор уже был, а под указателем могла оказаться другая строка.
     if (event.detail > 1) return;
     pressed = null;
-    if (inside(event, 'data-tree-actions')) return;
+    if (inside(event, 'data-tree-actions') || inside(event, 'data-tree-status')) return;
     if (inside(event, 'data-tree-toggle')) {
       toggle(row);
       return;
@@ -169,9 +195,10 @@
   }
 
   function handleDblclick(event: MouseEvent, row: TreeRow) {
-    if (pressed !== row.node.id) return;
-    if (inside(event, 'data-tree-actions') || inside(event, 'data-tree-toggle')) return;
-    activate(row);
+    const own = pressed === row.node.id;
+    // Четыре быстрых нажатия дают второй dblclick — открытие всё равно одно.
+    pressed = null;
+    if (own && !PARTS.some((mark) => inside(event, mark))) activate(row);
   }
 
   const NAVIGATION = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
@@ -203,97 +230,101 @@
   const ROW = 'flex h-8 items-center gap-2 pe-2 pointer-coarse:h-11';
 </script>
 
-<div
-  bind:this={root}
-  role="tree"
-  aria-label={label}
-  class={cn('w-full min-w-0 text-body-md text-on-surface', className)}
->
-  {#each rows as row, index (row.node.id)}
-    {@const { node, status } = row}
-    {@const active = selected === node.id}
-    {@const hasBadge = node.badge !== undefined && node.badge !== ''}
-    <div
-      role="treeitem"
-      data-node-id={node.id}
-      tabindex={tabStop === node.id ? 0 : -1}
-      aria-label={hasBadge ? `${node.label} ${node.badge}` : node.label}
-      aria-level={row.level}
-      aria-setsize={row.setSize}
-      aria-posinset={row.posInSet}
-      aria-expanded={row.expandable ? row.expanded : undefined}
-      aria-selected={node.selectable === false ? undefined : active}
-      aria-busy={node.state === 'loading' || undefined}
-      aria-describedby={status ? `${uid}-${index}` : undefined}
-      class={cn(
-        ROW,
-        'group/tree-row cursor-pointer touch-manipulation rounded-xs select-none hover:bg-on-surface/8',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
-        active && 'bg-secondary-container text-on-secondary-container hover:bg-secondary-container'
-      )}
-      style={indent(row.level)}
-      onclick={(event) => handleClick(event, row)}
-      ondblclick={(event) => handleDblclick(event, row)}
-      onkeydown={(event) => handleKeydown(event, row)}
-      onfocusin={() => (focusPath = pathOf(node.id))}
-    >
-      <!-- Стрелка — для мыши; с клавиатуры раскрывают → и ←, состояние несёт aria-expanded. -->
-      <span
-        class="-me-2 flex h-full w-7 shrink-0 items-center justify-center pointer-coarse:w-11"
-        data-tree-toggle={row.expandable ? '' : undefined}
-        aria-hidden="true"
+<!-- relative: скрытое объявление — absolute, без опоры оно растянуло бы прокрутку страницы. -->
+<div class={cn('relative w-full min-w-0 text-body-md text-on-surface', className)}>
+  <div bind:this={root} role="tree" aria-label={label}>
+    {#each rows as row, index (row.node.id)}
+      {@const { node, status } = row}
+      {@const active = selected === node.id}
+      {@const hasBadge = node.badge !== undefined && node.badge !== ''}
+      <div
+        role="treeitem"
+        data-node-id={node.id}
+        tabindex={tabStop === node.id ? 0 : -1}
+        aria-label={hasBadge ? `${node.label} ${node.badge}` : node.label}
+        aria-level={row.level}
+        aria-setsize={row.setSize}
+        aria-posinset={row.posInSet}
+        aria-expanded={row.expandable ? row.expanded : undefined}
+        aria-selected={node.selectable === false ? undefined : active}
+        aria-busy={node.state === 'loading' || undefined}
+        aria-describedby={status ? `${uid}-${index}` : undefined}
+        class="group/tree-node touch-manipulation outline-none select-none"
+        onclick={(event) => handleClick(event, row)}
+        ondblclick={(event) => handleDblclick(event, row)}
+        onkeydown={(event) => handleKeydown(event, row)}
+        onfocusin={() => (focusPath = pathOf(node.id))}
       >
-        {#if row.expandable}
-          <Icon
-            icon={faChevronRight}
-            size="xs"
-            class={cn('transition-transform', !active && 'text-on-surface-variant', row.expanded && 'rotate-90')}
-          />
-        {/if}
-      </span>
-      {#if node.icon}
-        <Icon
-          icon={node.icon}
-          size={undefined}
-          class={cn('w-5 shrink-0', !active && 'text-on-surface-variant')}
-          aria-hidden="true"
-        />
-      {/if}
-      <span class="min-w-0 flex-1 truncate" title={node.label}>{node.label}</span>
-      {#if hasBadge}
-        <span class={cn('shrink-0 text-label-sm', !active && 'text-on-surface-variant')}>{node.badge}</span>
-      {/if}
-      {#if actions}
-        <span
-          data-tree-actions
-          class="invisible flex shrink-0 cursor-auto items-center group-focus-within/tree-row:visible group-hover/tree-row:visible pointer-coarse:visible"
-          use:tabReach={tabStop === node.id}
+        <div
+          class={cn(
+            ROW,
+            'group/tree-row cursor-pointer rounded-xs hover:bg-on-surface/8',
+            'group-focus-visible/tree-node:outline-2 group-focus-visible/tree-node:-outline-offset-2 group-focus-visible/tree-node:outline-primary',
+            active && 'bg-secondary-container text-on-secondary-container hover:bg-secondary-container'
+          )}
+          style={indent(row.level)}
         >
-          {@render actions(node)}
-        </span>
-      {/if}
-    </div>
-    {#if status}
-      <div role="none" class={cn(ROW, 'text-on-surface-variant')} style={indent(row.level + 1)}>
-        <span class="w-5 shrink-0 pointer-coarse:w-9"></span>
-        {#if status === 'loading'}<Loading size="sm" class="shrink-0" aria-hidden="true" />{/if}
-        <span id="{uid}-{index}" class={cn('min-w-0 truncate', status === 'error' && 'text-error')}>
-          {status === 'loading' ? loadingText : status === 'error' ? errorText : emptyText}
-        </span>
-        {#if status === 'error'}
-          <button
-            type="button"
-            tabindex={tabStop === node.id ? 0 : -1}
-            class="h-7 shrink-0 cursor-pointer rounded-xs px-2 text-label-md text-primary hover:bg-primary/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
-            onclick={(event) => retry(event, node)}
-            onfocus={() => (focusPath = pathOf(node.id))}
+          <!-- Стрелка — для мыши; с клавиатуры раскрывают → и ←, состояние несёт aria-expanded. -->
+          <span
+            class="-me-2 flex h-full w-7 shrink-0 items-center justify-center pointer-coarse:w-11"
+            data-tree-toggle={row.expandable ? '' : undefined}
+            aria-hidden="true"
           >
-            {retryLabel}
-          </button>
+            {#if row.expandable}
+              <Icon
+                icon={faChevronRight}
+                size="xs"
+                class={cn('transition-transform', !active && 'text-on-surface-variant', row.expanded && 'rotate-90')}
+              />
+            {/if}
+          </span>
+          {#if node.icon}
+            <Icon
+              icon={node.icon}
+              size={undefined}
+              class={cn('w-5 shrink-0', !active && 'text-on-surface-variant')}
+              aria-hidden="true"
+            />
+          {/if}
+          <span class="min-w-0 flex-1 truncate" title={node.label}>{node.label}</span>
+          {#if hasBadge}
+            <span class={cn('shrink-0 text-label-sm', !active && 'text-on-surface-variant')}>{node.badge}</span>
+          {/if}
+          {#if actions}
+            <span
+              data-tree-actions
+              class="invisible flex shrink-0 cursor-auto items-center group-focus-within/tree-node:visible group-hover/tree-row:visible pointer-coarse:visible"
+              use:tabReach={tabStop === node.id}
+            >
+              {@render actions(node)}
+            </span>
+          {/if}
+        </div>
+        {#if status}
+          <!-- Внутри узла, но не часть строки: нажатие узел не выбирает, наведение не подсвечивает. -->
+          <div data-tree-status class={cn(ROW, 'text-on-surface-variant')} style={indent(row.level + 1)}>
+            <span class="w-5 shrink-0 pointer-coarse:w-9"></span>
+            {#if status === 'loading'}<Loading size="sm" class="shrink-0" aria-hidden="true" />{/if}
+            <span id="{uid}-{index}" class={cn('min-w-0 truncate', status === 'error' && 'text-error')}>
+              {statusText[status]}
+            </span>
+            {#if status === 'error'}
+              <button
+                type="button"
+                aria-label="{retryLabel}: {node.label}"
+                tabindex={tabStop === node.id ? 0 : -1}
+                class="h-7 shrink-0 cursor-pointer rounded-xs px-2 text-label-md text-primary hover:bg-primary/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
+                onclick={(event) => retry(event, node)}
+              >
+                {retryLabel}
+              </button>
+            {/if}
+          </div>
         {/if}
       </div>
-    {/if}
-  {:else}
-    <div role="none" class={cn(ROW, 'px-2 text-on-surface-variant')}>{emptyText}</div>
-  {/each}
+    {:else}
+      <div role="none" class={cn(ROW, 'px-2 text-on-surface-variant')}>{emptyText}</div>
+    {/each}
+  </div>
+  <span class="sr-only" role="status">{announcement}</span>
 </div>
