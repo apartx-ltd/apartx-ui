@@ -1,0 +1,112 @@
+<script lang="ts">
+  import { CodeEditor, type CodeLanguage } from '$lib/code';
+  import { Button } from '$lib/ui/display';
+  import { Switch } from '$lib/ui/forms';
+  import { Segment } from '$lib/ui/structure';
+
+  const JSON_SAMPLE = JSON.stringify(
+    {
+      title: 'Sample document',
+      count: 3,
+      published: true,
+      author: null,
+      tags: ['alpha', 'beta'],
+      size: { width: 640, height: 480 },
+    },
+    null,
+    2,
+  );
+  const YAML_SAMPLE = [
+    '# Sample settings',
+    'title: "Sample document"',
+    'count: 3',
+    'published: true',
+    'author: null',
+    'tags:',
+    '  - alpha',
+    '  - beta',
+    'size:',
+    '  width: 640',
+    '  height: 480',
+    '',
+  ].join('\n');
+
+  // Поле формы: ошибка — от разбора текущего текста.
+  let field = $state('{\n  "name": "demo",\n  "limit": 10,\n}');
+  let disabled = $state(false);
+  const fieldError = $derived.by(() => {
+    if (!field.trim()) return '';
+    try {
+      JSON.parse(field);
+      return '';
+    } catch {
+      return 'This is not valid JSON';
+    }
+  });
+
+  // На всю область: у каждого языка свой текст, переключение подставляет другой документ.
+  let language = $state<CodeLanguage>('json');
+  let readonly = $state(false);
+  let documents = $state<Record<CodeLanguage, string>>({ json: JSON_SAMPLE, yaml: YAML_SAMPLE, text: '' });
+
+  let big = $state('');
+  function loadBig() {
+    const items: string[] = [];
+    for (let i = 0, length = 0; length < 1024 * 1024; i++) {
+      const item = JSON.stringify({ id: i, name: `item ${i}`, active: i % 2 === 0 });
+      items.push(item);
+      length += item.length + 1;
+    }
+    big = `[${items.join(',')}]`;
+  }
+</script>
+
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-headline-sm">Code</h1>
+    <p class="text-body-md text-on-surface-variant">
+      Code editor on CodeMirror 6: a form field or a whole pane, JSON and YAML.
+    </p>
+  </header>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-md">Form field</h2>
+    <Switch bind:checked={disabled} label="Disabled" class="" onchange={undefined} />
+    <div data-testid="code-field">
+      <CodeEditor
+        bind:value={field}
+        language="json"
+        label="Settings"
+        placeholder="Paste JSON"
+        error={fieldError}
+        {disabled}
+        required
+      />
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-md">Whole pane</h2>
+    <div class="flex flex-wrap items-center gap-4">
+      <Segment
+        bind:value={language}
+        items={[
+          { value: 'json', label: 'JSON' },
+          { value: 'yaml', label: 'YAML' },
+        ]}
+      />
+      <Switch bind:checked={readonly} label="Read only" class="" onchange={undefined} />
+    </div>
+    <div class="h-80 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-fill">
+      <CodeEditor bind:value={documents[language]} {language} {readonly} size="fill" label="Document" />
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-md">Large document</h2>
+    <div><Button variant="tonal" class="" onclick={loadBig}>Load 1 MiB</Button></div>
+    <div class="h-80 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-big">
+      <CodeEditor value={big} language="json" readonly size="fill" label="Large document" />
+    </div>
+  </section>
+</div>
