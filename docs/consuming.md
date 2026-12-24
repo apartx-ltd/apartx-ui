@@ -60,8 +60,8 @@ Required only when you import the matching kit module:
 
 ### Code editor and terminal
 
-Both are heavy and stay out of the main barrel. The code editor adds about 110 KB gzip, so load it where it is
-needed:
+Both are heavy and stay out of the main barrel. The code editor with the diff adds about 130 KB gzip, so load it
+where it is needed:
 
 ```svelte
 {#await import('apartx-ui/code') then { CodeEditor }}
@@ -69,12 +69,17 @@ needed:
 {/await}
 ```
 
+Their styles are in the kit's CSS barrel (§4). A host that imports the kit's CSS file by file needs `code.css` for
+`apartx-ui/code` and `terminal.css` for `apartx-ui/terminal`.
+
 There must be exactly **one** `@codemirror/state` in the module graph. With two copies the editor fails with
 `Unrecognized extension value in extension set`; check with `npm ls @codemirror/state` after every install.
 
-Format minified JSON before you show it (`JSON.stringify(JSON.parse(text), null, 2)`). A document with a line over
-10 000 characters is shown without soft wrap, and in lines over about 200 000 characters jumping with the scrollbar
-can show a blank area.
+Format minified JSON before you show it: a document with a line over 10 000 characters is shown without soft wrap,
+and in lines over about 200 000 characters jumping with the scrollbar can show a blank area.
+`JSON.stringify(JSON.parse(text), null, 2)` is safe **only for display**. It changes the data: integers above 2^53
+are rounded, `1.0` becomes `1`, and of duplicate keys only the last one stays. A document that will be saved needs a
+formatter that works on the text and keeps the numbers and all keys as they are written.
 
 The terminal loads xterm.js itself, in the browser on mount (about 90 KB gzip), so SSR is safe. Always wait for
 `write()` before you read the next part of the stream — this is what keeps fast output from piling up in memory:
