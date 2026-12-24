@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CodeEditor, type CodeLanguage } from '$lib/code';
+  import { CodeDiff, CodeEditor, type CodeLanguage } from '$lib/code';
   import { Button } from '$lib/ui/display';
   import { Switch } from '$lib/ui/forms';
   import { Segment } from '$lib/ui/structure';
@@ -48,6 +48,28 @@
   let language = $state<CodeLanguage>('json');
   let readonly = $state(false);
   let documents = $state<Record<CodeLanguage, string>>({ json: JSON_SAMPLE, yaml: YAML_SAMPLE, text: '' });
+
+  // Разница: правка, удаление, вставка и длинный неизменный кусок между ними.
+  const chapters = Array.from({ length: 12 }, (_, i) => `  - name: "Chapter ${i + 1}"\n    pages: ${10 + i}`);
+  const DIFF_BEFORE = [
+    '# Sample settings',
+    'title: "Sample document"',
+    'count: 3',
+    'published: false',
+    'author: null',
+    'chapters:',
+    ...chapters,
+    'size:',
+    '  width: 640',
+    '  height: 480',
+    '',
+  ].join('\n');
+  const DIFF_AFTER = DIFF_BEFORE.replace('"Sample document"', '"Sample document, second edition"')
+    .replace('author: null\n', '')
+    .replace('published: false', 'published: true # reviewed')
+    .replace('  height: 480', '  height: 480\n  depth: 24\n  unit: "px"');
+  let layout = $state<'auto' | 'split' | 'unified'>('auto');
+  let unchanged = $state(false);
 
   let big = $state('');
   function loadBig(formatted: boolean) {
@@ -100,6 +122,24 @@
     </div>
     <div class="h-80 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-fill">
       <CodeEditor bind:value={documents[language]} {language} {readonly} size="fill" label="Document" />
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-md">Difference</h2>
+    <div class="flex flex-wrap items-center gap-4">
+      <Segment
+        bind:value={layout}
+        items={[
+          { value: 'auto', label: 'Auto' },
+          { value: 'split', label: 'Split' },
+          { value: 'unified', label: 'Unified' },
+        ]}
+      />
+      <Switch bind:checked={unchanged} label="Same text" class="" onchange={undefined} />
+    </div>
+    <div class="h-96 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-diff">
+      <CodeDiff original={DIFF_BEFORE} value={unchanged ? DIFF_BEFORE : DIFF_AFTER} language="yaml" {layout} />
     </div>
   </section>
 

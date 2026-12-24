@@ -71,7 +71,8 @@
 
 /* Слои редактора (колонка номеров — 200, кольцо фокуса — 301) остаются внутри него и не ложатся на
    модалки и меню кита. */
-.k-code-fill {
+.k-code-fill,
+.k-code-diff {
   isolation: isolate;
 }
 
@@ -81,7 +82,8 @@
 
 /* Рамки у «на всю область» нет, а у редактора только для чтения нет и каретки — фокус виден
    кольцом. Оно лежит поверх (иначе его закрыла бы колонка номеров) и места не занимает. */
-.k-code-fill .cm-editor.cm-focused::after {
+.k-code-fill .cm-editor.cm-focused::after,
+.k-code-diff .cm-editor.cm-focused::after {
   content: '';
   position: absolute;
   top: 0;
@@ -186,4 +188,105 @@
 .k-code .cm-editor .cm-searchMatch.cm-searchMatch-selected * {
   background: var(--color-primary-container);
   color: var(--color-on-primary-container);
+}
+
+/* --- Разница (CodeDiff) ------------------------------------------------------------ */
+
+/* Прокручивается вся разница разом: у двух столбцов — общий блок, у одного — сам редактор. */
+.k-code-diff .cm-mergeView,
+.k-code-diff .cm-editor {
+  height: 100%;
+}
+
+.k-code-diff .cm-mergeView {
+  overflow: auto;
+}
+
+.k-code-diff .cm-mergeViewEditor + .cm-mergeViewEditor {
+  border-left: 1px solid var(--color-outline-variant);
+}
+
+/* Слева у каждой строки — место под знак. Он стоит в самой строке, а не в колонке полоски: удалённый
+   кусок в одном столбце — один элемент колонки на много строк. */
+.k-code-diff .cm-editor .cm-line,
+.k-code-diff .cm-editor .cm-deletedChunk .cm-deletedLine {
+  position: relative;
+  padding: 0 0.75rem 0 1.5rem;
+}
+
+.k-code-diff .cm-editor .cm-deletedChunk {
+  padding-left: 0;
+}
+
+.k-code-diff .cm-editor .cm-changedLine::before,
+.k-code-diff .cm-editor .cm-deletedChunk .cm-deletedLine::before {
+  position: absolute;
+  top: 0;
+  left: 0.5rem;
+}
+
+.k-code-diff .cm-editor.cm-merge-a .cm-changedLine::before,
+.k-code-diff .cm-editor .cm-deletedChunk .cm-deletedLine::before {
+  content: '−';
+  color: var(--color-error);
+}
+
+.k-code-diff .cm-editor.cm-merge-b .cm-changedLine::before {
+  content: '+';
+  color: var(--color-on-surface);
+}
+
+/* Полоска. */
+.k-code-diff .cm-editor .cm-changeGutter {
+  width: 4px;
+  padding-left: 0;
+}
+
+.k-code-diff .cm-editor.cm-merge-a .cm-changedLineGutter,
+.k-code-diff .cm-editor .cm-deletedLineGutter {
+  background: var(--color-error);
+}
+
+.k-code-diff .cm-editor.cm-merge-b .cm-changedLineGutter {
+  background: var(--color-success);
+}
+
+/* Движок без color-mix (Chrome 80) получает фон от компат-слоя, а без него — только полоску, знак и
+   подчёркнутый изменённый текст. */
+.k-code-diff .cm-editor.cm-merge-a .cm-changedLine,
+.k-code-diff .cm-editor.cm-merge-b .cm-changedLine,
+.k-code-diff .cm-editor .cm-deletedChunk {
+  background: none;
+}
+
+.k-code-diff .cm-editor.cm-merge-a .cm-changedText,
+.k-code-diff .cm-editor .cm-deletedChunk .cm-deletedText {
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--color-error);
+}
+
+.k-code-diff .cm-editor.cm-merge-b .cm-changedText {
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--color-success);
+}
+
+@supports (color: color-mix(in oklab, red, red)) {
+  .k-code-diff .cm-editor.cm-merge-a .cm-changedLine,
+  .k-code-diff .cm-editor .cm-deletedChunk {
+    background: color-mix(in oklab, var(--color-error) 8%, transparent);
+  }
+
+  .k-code-diff .cm-editor.cm-merge-b .cm-changedLine {
+    background: color-mix(in oklab, var(--color-success) 8%, transparent);
+  }
+}
+
+/* Свёрнутый неизменный кусок. */
+.k-code-diff .cm-editor .cm-collapsedLines {
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+}
+
+.k-code-diff .cm-editor .cm-collapsedLines:hover {
+  color: var(--color-on-surface);
 }
