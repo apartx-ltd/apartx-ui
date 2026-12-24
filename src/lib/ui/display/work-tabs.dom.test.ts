@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import Harness, { type HarnessApi } from './work-tabs.harness.svelte';
 import type { WorkTab } from './work-tabs';
@@ -105,6 +105,13 @@ describe('WorkTabs: вид', () => {
     expect(close('a').getAttribute('aria-label')).toBe('Close Alpha');
     expect(close('a').tabIndex).toBe(-1);
     expect(tab('a').contains(close('a'))).toBe(false);
+  });
+
+  it('Delete объявлен на вкладках, которые можно закрыть, и только на них', () => {
+    const shortcuts = () => tabs().map((t) => t.getAttribute('aria-keyshortcuts'));
+    expect(shortcuts()).toEqual(['Delete', 'Delete', 'Delete']);
+    mountTabs({}, { closable: false });
+    expect(shortcuts()).toEqual([null, null, null]);
   });
 
   it('полная подпись — в title', () => {
@@ -273,6 +280,20 @@ describe('WorkTabs: фокус', () => {
     expect(document.activeElement).toBe(tab('a'));
   });
 
+  it('возврат фокуса не прокручивает страницу, стрелки — как обычно', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'focus');
+    try {
+      key(tab('a'), 'ArrowRight');
+      expect(spy).toHaveBeenLastCalledWith(undefined);
+      host.remove('b');
+      flushSync();
+      expect(document.activeElement).toBe(tab('a'));
+      expect(spy).toHaveBeenLastCalledWith({ preventScroll: true });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('то же, когда хост правит список на месте', () => {
     mountTabs({}, { closing: true });
     key(tab('b'), 'Delete');
@@ -370,6 +391,103 @@ describe('WorkTabs: прокрутка', () => {
     } finally {
       globalThis.ResizeObserver = original;
     }
+  });
+
+  describe('отложенная после нажатия', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    it('нажатие по активной, видной частично, тоже её показывает', () => {
+      mountTabs({ value: 'b' });
+      const strip = layout();
+      click(tab('b'));
+      expect(strip.scrollLeft).toBe(0);
+      vi.advanceTimersByTime(600);
+      expect(strip.scrollLeft).toBe(50);
+      expect(log).toEqual([]);
+    });
+
+    it('хост не принял смену — полоса не едет', () => {
+      mountTabs({}, { follow: false });
+      const strip = layout();
+      click(tab('b'));
+      vi.advanceTimersByTime(600);
+      expect(strip.scrollLeft).toBe(0);
+    });
+
+    it('человек прокрутил полосу сам — прокрутка не отменяется', () => {
+      const scrolls = {
+        wheel: () => new WheelEvent('wheel', { deltaY: 30, bubbles: true, cancelable: true }),
+        trackpad: () => new WheelEvent('wheel', { deltaX: 30, bubbles: true, cancelable: true }),
+        touch: () => new Event('touchmove', { bubbles: true }),
+      };
+      for (const [name, event] of Object.entries(scrolls)) {
+        mountTabs();
+        const strip = layout();
+        click(tab('b'));
+        strip.dispatchEvent(event());
+        strip.scrollLeft = 30;
+        vi.advanceTimersByTime(600);
+        expect(strip.scrollLeft, name).toBe(30);
+      }
+    });
+
+    it('колесо, которое полосу не сдвинуло, показ не отменяет', () => {
+      const strip = layout();
+      click(tab('b'));
+      strip.dispatchEvent(new WheelEvent('wheel', { deltaY: -30, bubbles: true }));
+      vi.advanceTimersByTime(600);
+      expect(strip.scrollLeft).toBe(50);
+    });
+
+    it('второе нажатие удержали — полоса под ним стоит, закрепление срабатывает', () => {
+      const strip = layout();
+      click(tab('b'));
+      vi.advanceTimersByTime(450);
+      mouse(tab('b'), 'mousedown', { detail: 2 });
+      vi.advanceTimersByTime(200);
+      expect(strip.scrollLeft).toBe(0);
+      click(tab('b'), 2);
+      mouse(tab('b'), 'dblclick', { detail: 2 });
+      expect(log).toEqual(['value:b', 'pin:b']);
+      vi.advanceTimersByTime(600);
+      expect(strip.scrollLeft).toBe(50);
+    });
+
+    it('давнее нажатие забыто: двойное, начатое вне вкладок, не закрепляет', () => {
+      click(tab('b'));
+      vi.advanceTimersByTime(600);
+      click(tab('b'), 2);
+      mouse(tab('b'), 'dblclick', { detail: 2 });
+      expect(log).toEqual(['value:b']);
+    });
+
+    it('снята с таймером в ожидании: наблюдатель отключён, потом ничего не происходит', () => {
+      const disconnect = vi.fn();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          unobserve() {}
+          disconnect = disconnect;
+        }
+      );
+      try {
+        mountTabs();
+        const strip = layout();
+        click(tab('b'));
+        expect(vi.getTimerCount()).toBe(1);
+        const measured = vi.spyOn(strip, 'getBoundingClientRect');
+        unmountTabs();
+        expect(disconnect).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
+        vi.advanceTimersByTime(1000);
+        expect(measured).not.toHaveBeenCalled();
+        expect(strip.scrollLeft).toBe(0);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 
   it('от нажатия полоса не едет, пока возможно второе', async () => {

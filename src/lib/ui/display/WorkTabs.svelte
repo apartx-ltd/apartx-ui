@@ -13,8 +13,14 @@
    * поэтому `aria-controls` здесь нет.
    */
   interface WorkTabsProps {
+    /** Закрывая активную вкладку, хост меняет `items` и `value` вместе — см. `value`. */
     items: WorkTab[];
-    /** Активная вкладка; `null` или вкладка не из списка — ни одна не выбрана. */
+    /**
+     * Активная вкладка; `null` или вкладка не из списка — ни одна не выбрана.
+     *
+     * Закрывая активную вкладку, хост меняет `items` и `value` вместе, в одном обновлении: фокус с
+     * закрытой уходит на активную, а если новой активной ещё нет — на первую, и там остаётся.
+     */
     value: string | null;
     /** Имя полосы для вспомогательных технологий. */
     label: string;
@@ -64,20 +70,36 @@
     else if (item.right > box.right) strip.scrollLeft += item.right - box.right;
   }
 
-  /** Дольше системного промежутка между нажатиями двойного. */
+  $effect(() => {
+    // Нажатую показывает `awaitSecondClick`, когда второго нажатия уже не ждут.
+    if (shown !== null && shown !== pressed) reveal(shown);
+  });
+
+  // --- Окно двойного нажатия ---
+
+  /** Обычный системный промежуток между нажатиями двойного. */
   const DOUBLE_CLICK_MS = 500;
 
-  $effect(() => {
-    if (shown === null) return;
-    const id = shown;
-    if (pressed !== id) {
-      reveal(id);
-      return;
-    }
-    // Нажали на вкладку, видную частично: сдвинь её сразу — второе нажатие попадёт в соседнюю.
-    const timer = setTimeout(() => reveal(id), DOUBLE_CLICK_MS);
-    return () => clearTimeout(timer);
-  });
+  /** Вкладка, на которую пришлось первое нажатие: двойное считается только на ней же. */
+  let pressed: string | null = null;
+  /** Нажатая вкладка, которую ещё предстоит показать. */
+  let toReveal: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * До конца окна полоса стоит: сдвинь её сразу — второе нажатие по вкладке, видной частично,
+   * попадёт в соседнюю. После него нажатие забывается: следующее двойное могло начаться вне вкладок.
+   */
+  function awaitSecondClick() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = undefined;
+      pressed = null;
+      if (toReveal !== null && toReveal === shown) reveal(toReveal);
+      toReveal = null;
+    }, DOUBLE_CLICK_MS);
+  }
+  $effect(() => () => clearTimeout(timer));
 
   // Полоса сузилась: активная, которая была видна, остаётся видимой. Если её уже увели
   // прокруткой, полоса не прыгает. Без ResizeObserver (старые тестовые среды) — молча.
@@ -95,12 +117,24 @@
     return () => observer.disconnect();
   });
 
+  /**
+   * Человек листает полосу сам: отложенный показ нажатой вкладки это отменил бы. Узнаём по вводу
+   * (колесо, тачпад, палец), а не по `scroll`: его даёт и собственная прокрутка.
+   */
+  const keepScroll = () => (toReveal = null);
+
   /** Полосы прокрутки нет, а у обычной мыши — одно вертикальное колесо. */
   function handleWheel(event: WheelEvent) {
-    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    if (event.ctrlKey) return;
+    if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+      keepScroll();
+      return;
+    }
     const before = strip.scrollLeft;
     strip.scrollLeft += event.deltaY;
-    if (strip.scrollLeft !== before) event.preventDefault();
+    if (strip.scrollLeft === before) return;
+    event.preventDefault();
+    keepScroll();
   }
 
   // --- Фокус: одна остановка Tab на полосу ---
@@ -111,8 +145,10 @@
     focused !== null && values.includes(focused) ? focused : (shown ?? values[0] ?? null)
   );
 
-  function focusTab(id: string) {
-    itemElement(id)?.querySelector<HTMLElement>('[role=tab]')?.focus();
+  function focusTab(id: string, options?: FocusOptions) {
+    // Фокус ушёл дальше — показывать нажатую вкладку незачем.
+    toReveal = null;
+    itemElement(id)?.querySelector<HTMLElement>('[role=tab]')?.focus(options);
     reveal(id);
   }
 
@@ -133,13 +169,10 @@
     hadFocus = false;
     if (!lost) return;
     focused = null;
-    if (tabStop !== null) focusTab(tabStop);
+    if (tabStop !== null) focusTab(tabStop, { preventScroll: true });
   });
 
   // --- Действия ---
-
-  /** Вкладка, на которую пришлось первое нажатие: двойное считается только на ней же. */
-  let pressed: string | null = null;
 
   function activate(tab: WorkTab) {
     if (tab.value !== value) onValueChange?.(tab.value);
@@ -148,7 +181,8 @@
   function handleClick(event: MouseEvent, tab: WorkTab) {
     // Второе нажатие двойного: активация уже была, а под указателем могла оказаться другая вкладка.
     if (event.detail > 1) return;
-    pressed = tab.value;
+    pressed = toReveal = tab.value;
+    awaitSecondClick();
     activate(tab);
   }
 
@@ -169,6 +203,8 @@
   function handleMousedown(event: MouseEvent) {
     // Иначе средняя кнопка включит автопрокрутку.
     if (event.button === 1) event.preventDefault();
+    // Второе нажатие началось в срок, но кнопку могут отпустить и позже.
+    if (event.detail > 1 && timer !== undefined) awaitSecondClick();
   }
 
   function handleAuxclick(event: MouseEvent, tab: WorkTab) {
@@ -217,6 +253,7 @@
     tabindex="-1"
     class="flex min-w-0 flex-1 scrollbar-none overflow-x-auto overflow-y-hidden outline-none"
     onwheel={handleWheel}
+    ontouchmove={keepScroll}
     onfocusout={handleFocusout}
   >
     {#each items as tab (tab.value)}
@@ -237,6 +274,7 @@
           data-tab-value={tab.value}
           tabindex={tabStop === tab.value ? 0 : -1}
           aria-selected={active}
+          aria-keyshortcuts={onClose ? 'Delete' : undefined}
           class={cn(
             'flex min-w-0 flex-1 cursor-pointer touch-manipulation items-center gap-2 ps-3 select-none',
             FOCUS,

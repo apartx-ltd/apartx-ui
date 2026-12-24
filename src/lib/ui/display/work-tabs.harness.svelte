@@ -20,6 +20,7 @@
     follow = true,
     closing = false,
     withEnd = false,
+    closable = true,
   }: {
     initial: Partial<ComponentProps<typeof WorkTabs>> & { items: WorkTab[]; value: string | null };
     ready: (api: HarnessApi) => void;
@@ -28,6 +29,8 @@
     /** Хост сразу убирает закрытую вкладку. */
     closing?: boolean;
     withEnd?: boolean;
+    /** `false` — хост не передаёт `onClose`. */
+    closable?: boolean;
   } = $props();
 
   let items = $state(untrack(() => initial.items));
@@ -64,8 +67,10 @@
     initial.onValueChange?.(next);
     if (follow) value = next;
   }}
-  onClose={(gone) => {
-    initial.onClose?.(gone);
-    if (closing) remove(gone);
-  }}
+  onClose={closable
+    ? (gone) => {
+        initial.onClose?.(gone);
+        if (closing) remove(gone);
+      }
+    : undefined}
 />
