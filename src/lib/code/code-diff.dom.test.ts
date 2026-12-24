@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
+import { getChunks } from '@codemirror/merge';
 import { EditorView } from '@codemirror/view';
 import CodeDiff from './CodeDiff.svelte';
 import { MAX_WRAPPED_LINE } from './setup';
@@ -160,6 +161,23 @@ describe('CodeDiff: разница', () => {
     mountDiff({ original: 'a\r\nb\r\nc', value: 'a\nb\nd', layout });
     expect(texts('.cm-merge-b .cm-changedLine')).toEqual(['d']);
     expect(texts(layout === 'split' ? '.cm-merge-a .cm-changedLine' : '.cm-deletedLine')).toEqual(['c']);
+  });
+
+  // При малом scanLimit далёкие друг от друга правки сливаются в один кусок на весь текст.
+  it.each(['split', 'unified'] as const)('%s: редкие правки в длинном тексте — изменены только их строки', (layout) => {
+    const before = Array.from({ length: 3000 }, (_, i) => `line ${i} ${'word '.repeat(1 + ((i * 7) % 30))}`);
+    const edited = [3, 753, 1503, 2253];
+    const after = before.map((line, i) => (edited.includes(i) ? line.replace('word', 'other') : line));
+    mountDiff({ original: before.join('\n'), value: after.join('\n'), layout });
+    // Куски, а не строки в DOM: редактор рисует только видимую часть текста.
+    const { state } = views().at(-1)!;
+    const changed = getChunks(state)!.chunks.flatMap((chunk) => {
+      const first = state.doc.lineAt(chunk.fromB).number;
+      const last = state.doc.lineAt(chunk.endB).number;
+      return Array.from({ length: last - first + 1 }, (_, i) => first + i - 1);
+    });
+    expect(changed).toHaveLength(edited.length);
+    expect(changed).toEqual(edited);
   });
 
   it('длинный неизменный кусок свёрнут, подпись переводится', () => {
