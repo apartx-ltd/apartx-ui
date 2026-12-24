@@ -55,3 +55,42 @@ test('средняя кнопка закрывает вкладку и не ак
   await expect(tab(page, 'Draft 16')).toHaveAttribute('aria-selected', 'true');
   await expect(events(page)).toHaveText(['close report']);
 });
+
+test('несохранённая правка: точку сменяет крестик — под указателем и при фокусе с клавиатуры', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Text of Draft 16' }).fill('text');
+  const item = strip(page).locator('[data-work-tab="draft-16"]');
+  const dot = item.locator('[data-work-tab-dirty]');
+  const cross = item.getByRole('button', { name: 'Close Draft 16' }).locator('> span').first();
+  const expectShown = async (shown: 'dot' | 'cross') => {
+    await expect(dot).toHaveCSS('opacity', shown === 'dot' ? '1' : '0');
+    await expect(cross).toHaveCSS('opacity', shown === 'cross' ? '1' : '0');
+  };
+  await page.mouse.move(0, 0);
+  await expectShown('dot');
+
+  await item.hover();
+  await expectShown('cross');
+
+  // Нажатие мышью оставляет фокус на вкладке, но видимым он не становится: точка возвращается.
+  await item.getByRole('tab').click();
+  await page.mouse.move(0, 0);
+  await expect(item.getByRole('tab')).toBeFocused();
+  await expectShown('dot');
+
+  await page.keyboard.press('ArrowLeft');
+  await expectShown('dot');
+  await page.keyboard.press('ArrowRight');
+  await expect(item.getByRole('tab')).toBeFocused();
+  await expectShown('cross');
+});
+
+test.describe('сенсорный экран', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('у вкладки с несохранённой правкой видны и крестик, и точка', async ({ page }) => {
+    await page.getByRole('textbox', { name: 'Text of Draft 16' }).fill('text');
+    const item = strip(page).locator('[data-work-tab="draft-16"]');
+    await expect(item.locator('[data-work-tab-dirty]')).toHaveCSS('opacity', '1');
+    await expect(item.getByRole('button').locator('> span').first()).toHaveCSS('opacity', '1');
+  });
+});

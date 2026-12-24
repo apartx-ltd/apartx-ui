@@ -14,6 +14,16 @@ const lines = (page: Page) =>
     .evaluateAll((rows) => rows.map((row) => (row.textContent ?? '').replace(/\u00a0/g, ' ').trimEnd()).filter(Boolean));
 const lastLine = async (page: Page) => (await lines(page)).at(-1);
 
+/** Внутри терминала лишнюю ширину обрезает его собственный блок: снаружи её не видно. */
+async function expectScreenFits(page: Page) {
+  const extra = () =>
+    screen(page).evaluate((el) => {
+      const box = el.closest('.xterm')!.parentElement!.getBoundingClientRect();
+      return Math.ceil(el.getBoundingClientRect().right - box.right);
+    });
+  await expect.poll(extra).toBeLessThanOrEqual(0);
+}
+
 async function run(page: Page, command: string) {
   await page.keyboard.type(command);
   await page.keyboard.press('Enter');
@@ -95,9 +105,12 @@ test.describe('сенсорный экран', () => {
     await expect(input(page)).toBeFocused();
 
     await expectNoSidewaysScroll(page, 'terminal');
+    await expectScreenFits(page);
   });
 
-  test('движение пальцем прокручивает прежний вывод', async ({ page }) => {
+  test('движение пальцем прокручивает прежний вывод, а не страницу', async ({ page }) => {
+    // Низкое окно: страница длиннее него и могла бы уехать в обе стороны.
+    await page.setViewportSize({ width: 390, height: 560 });
     await open(page);
     await screen(page).tap();
     await expect(input(page)).toBeFocused();
@@ -106,6 +119,19 @@ test.describe('сенсорный экран', () => {
       await expect.poll(() => lastLine(page)).toBe('demo $');
     }
     const bottom = await lines(page);
+
+    // Прокручивается блок страницы, а не документ. Ставим его на середину.
+    const pageScroll = (to?: 'middle') =>
+      page.getByTestId('terminal').evaluate((el, place) => {
+        let at = el.parentElement!;
+        while (at.parentElement && !/auto|scroll/.test(getComputedStyle(at).overflowY)) at = at.parentElement;
+        const max = at.scrollHeight - at.clientHeight;
+        if (place) at.scrollTop = Math.round(max / 2);
+        return { top: at.scrollTop, max };
+      }, to);
+    const { top, max } = await pageScroll('middle');
+    expect(top).toBeGreaterThan(20);
+    expect(max - top).toBeGreaterThan(20);
 
     const box = (await screen(page).boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
@@ -123,10 +149,14 @@ test.describe('сенсорный экран', () => {
     await swipe(100);
     await expect.poll(() => lines(page)).not.toEqual(bottom);
     expect((await lines(page)).at(-1)).not.toBe('demo $');
-    // Прокрутился терминал, а не страница под ним.
-    expect((await screen(page).boundingBox())!.y).toBe(box.y);
+    expect((await pageScroll()).top).toBe(top);
 
     await swipe(-140);
     await expect.poll(() => lines(page)).toEqual(bottom);
+    expect((await pageScroll()).top).toBe(top);
+
+    // Та же страница под пальцем едет, когда терминалу прокручивать нечего.
+    await swipe(-60);
+    await expect.poll(async () => (await pageScroll()).top).toBeGreaterThan(top);
   });
 });

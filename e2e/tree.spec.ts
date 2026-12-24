@@ -15,12 +15,19 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('раскрытие загружает детей: загрузка, дети, пустой узел', async ({ page }) => {
+  // Часы страницы стоят: «Loading…» живёт столько, сколько таймер демо (700 мс), и под нагрузкой
+  // проверка могла бы её не застать.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
   const reports = node(page, 'Reports 3');
   await reports.locator('[data-tree-toggle]').click();
   await expect(reports).toHaveAttribute('aria-expanded', 'true');
   await expect(reports.getByText('Loading…')).toBeVisible();
+  await expect(label(page, 'January.csv')).toBeHidden();
+  await page.clock.runFor(700);
   await expect(label(page, 'January.csv')).toBeVisible();
   await expect(reports.getByText('Loading…')).toBeHidden();
+  await page.clock.resume();
 
   const drafts = node(page, 'Drafts 0');
   await drafts.locator('[data-tree-toggle]').click();
