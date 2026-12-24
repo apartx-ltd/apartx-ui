@@ -85,7 +85,16 @@ const value = (i: number) => Number(sep(i).getAttribute('aria-valuenow'));
 
 function pointer(el: Element, type: string, at: number, init: PointerEventInit = {}) {
   el.dispatchEvent(
-    new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: at, clientY: at, ...init }),
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      isPrimary: true,
+      buttons: type === 'pointerdown' || type === 'pointermove' ? 1 : 0,
+      clientX: at,
+      clientY: at,
+      ...init,
+    }),
   );
   flushSync();
 }
@@ -198,6 +207,89 @@ describe('ResizablePanes: перетаскивание', () => {
     flushSync();
     pointer(sep(1), 'pointermove', 100);
     expect(basis('object')).toBe('450px');
+  });
+
+  const [tree, work, object] = P;
+  const noFlex = { ...work, flex: false };
+  it.each<[string, PaneSpec[], PaneSizes[]]>([
+    ['область перешла через flex', [work, tree, object], [{ tree: 290 }]],
+    ['отметка flex ушла на соседнюю область слева', [{ id: 'first', flex: true }, tree, noFlex, object], [{ tree: 290 }]],
+    ['область сама стала flex', [{ ...tree, flex: true }, noFlex, object], []],
+  ])('%s посреди перетаскивания — оно закончено, разделители живы', (_name, next, committed) => {
+    mountPanes({ shown: ['first', 'tree', 'work', 'object'] });
+    const box = sep(0).parentElement!;
+    pointer(sep(0), 'pointerdown', 0);
+    pointer(sep(0), 'pointermove', 50);
+    host.setPanes(next);
+    flushSync();
+    resizeContainer(2000);
+    expect(calls).toEqual(committed);
+    expect(box.className).not.toContain('select-none');
+
+    press(sep(0), 'ArrowLeft');
+    expect(calls).toHaveLength(committed.length + 1);
+    drag(sep(0), [-20]);
+    expect(calls).toHaveLength(committed.length + 2);
+    expect(box.className).not.toContain('select-none');
+  });
+
+  it('захват потерян без события разделителю — сообщает документ', () => {
+    mountPanes();
+    pointer(sep(0), 'pointerdown', 0);
+    pointer(sep(0), 'pointermove', 50);
+    pointer(document.documentElement, 'lostpointercapture', 50);
+    expect(calls).toEqual([{ tree: 290 }]);
+  });
+
+  it('движение без нажатой кнопки заканчивает перетаскивание', () => {
+    mountPanes();
+    pointer(sep(0), 'pointerdown', 0);
+    pointer(sep(0), 'pointermove', 50);
+    pointer(sep(0), 'pointermove', 90, { buttons: 0 });
+    expect(calls).toEqual([{ tree: 290 }]);
+    expect(basis('tree')).toBe('290px');
+  });
+
+  it('размеры, изменённые хостом во время перетаскивания, не теряются', () => {
+    mountPanes({ sizes: { work: 10, object: 400 } });
+    pointer(sep(0), 'pointerdown', 0);
+    pointer(sep(0), 'pointermove', 50);
+    host.setSizes({ work: 10, object: 450, hidden: 200 });
+    flushSync();
+    expect(basis('object')).toBe('450px');
+    expect(basis('tree')).toBe('290px');
+    pointer(sep(0), 'pointerup', 50);
+    expect(calls).toEqual([{ object: 450, hidden: 200, tree: 290 }]);
+    expect(host.sizes).toEqual({ object: 450, hidden: 200, tree: 290 });
+  });
+
+  it('aria-valuemax во время перетаскивания не плывёт', () => {
+    mountPanes({}, 800);
+    expect(sep(0).getAttribute('aria-valuemax')).toBe('240');
+    pointer(sep(0), 'pointerdown', 0);
+    pointer(sep(0), 'pointermove', -50);
+    expect(value(0)).toBe(190);
+    expect(sep(0).getAttribute('aria-valuemax')).toBe('240');
+  });
+
+  it('размонтирование посреди перетаскивания: наблюдатель отключён, хост не уведомлён', () => {
+    mountPanes();
+    const el = sep(0);
+    pointer(el, 'pointerdown', 0);
+    pointer(el, 'pointermove', 50);
+    unmount(comp!);
+    comp = null;
+    flushSync();
+    expect(observers.map((o) => o.target)).toEqual([null]);
+    pointer(el, 'pointerup', 50);
+    pointer(document.documentElement, 'lostpointercapture', 50);
+    expect(calls).toEqual([]);
+  });
+
+  it('двойное нажатие не возвращает в размеры запись для flex', () => {
+    mountPanes({ sizes: { tree: 300, work: 10 } });
+    dblclick(sep(0));
+    expect(calls).toEqual([{}]);
   });
 
   it('двойное нажатие возвращает size', () => {

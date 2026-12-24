@@ -8,6 +8,8 @@
   export interface HarnessApi {
     readonly sizes: PaneSizes | undefined;
     setSizes(next: PaneSizes | undefined): void;
+    /** Другой порядок или другие свойства областей. */
+    setPanes(next: PaneSpec[]): void;
     addPane(id: string): void;
     removePane(id: string): void;
   }
@@ -33,7 +35,8 @@
 
   let shown = $state(untrack(() => initialShown));
   let sizes = $state(untrack(() => initialSizes));
-  const panes = $derived(all.filter((p) => shown.includes(p.id)));
+  let specs = $state.raw(untrack(() => all));
+  const panes = $derived(specs.filter((p) => shown.includes(p.id)));
 
   onMount(() =>
     ready({
@@ -42,6 +45,9 @@
       },
       setSizes: (next) => {
         sizes = next;
+      },
+      setPanes: (next) => {
+        specs = next;
       },
       addPane: (id) => {
         shown = [...shown, id];

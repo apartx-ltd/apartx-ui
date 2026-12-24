@@ -95,9 +95,9 @@
 {/snippet}
 
 {#snippet details()}
-  <div class="flex h-full flex-col items-start gap-3 overflow-y-auto p-4">
+  <div class="flex h-full flex-col gap-3 overflow-y-auto p-4">
     <h2 class="text-title-md">{selected}</h2>
     <p class="text-body-sm text-on-surface-variant">This pane is shown while a file is selected.</p>
-    <Button variant="outlined"class="" onclick={() => (selected = null)}>Close</Button>
+    <Button variant="outlined" class="self-start" onclick={() => (selected = null)}>Close</Button>
   </div>
 {/snippet}

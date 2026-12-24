@@ -34,10 +34,12 @@
   interface Drag {
     /** Область, которую меняет разделитель. */
     id: string;
+    /** Область стоит перед `flex`: с какой стороны от неё разделитель. */
+    before: boolean;
     pointerId: number;
     start: number;
-    base: PaneSizes;
-    next: PaneSizes;
+    /** Новый размер области; пока не сдвинулась — прежняя запись. */
+    size: number | undefined;
   }
 
   let root: HTMLDivElement;
@@ -50,7 +52,9 @@
   const container = $derived(
     box ? Math.max(0, (horizontal ? box.width : box.height) - SEPARATOR * (panes.length - 1)) : Infinity,
   );
-  const wanted = $derived(drag?.next ?? sizes ?? {});
+  const saved = $derived(sizes ?? {});
+  // Во время перетаскивания `sizes` не меняется: новый размер одной области накладывается сверху.
+  const wanted = $derived(drag?.size === undefined ? saved : { ...saved, [drag.id]: drag.size });
   const shown = $derived(fitPanes(panes, wanted, container));
 
   $effect(() => {
@@ -63,14 +67,20 @@
     return () => observer.disconnect();
   });
 
-  // Область убрали посреди перетаскивания: её разделителя больше нет, pointerup не придёт.
+  // Область убрали, она стала `flex` или перешла на другую сторону от неё: захвативший указатель
+  // разделитель уничтожен, pointerup не придёт.
   $effect(() => {
-    if (drag && !panes.some((p) => p.id === drag?.id)) untrack(finish);
+    if (!drag) return;
+    const index = panes.findIndex((p) => p.id === drag?.id);
+    if (index < 0 || index === flex || index < flex !== drag.before) untrack(finish);
   });
 
+  /** Записи для `flex` в размерах не бывает; из старого хранилища она могла прийти. */
   function commit(next: PaneSizes) {
-    sizes = next;
-    onSizesChange?.(next);
+    const clean = { ...next };
+    delete clean[panes[flex]?.id];
+    sizes = clean;
+    onSizesChange?.(clean);
   }
 
   /** Номер разделителя, который меняет область: слева от `flex` он после неё, справа — перед ней. */
@@ -84,14 +94,16 @@
   function start(event: PointerEvent, id: string) {
     if (drag || event.button !== 0 || !event.isPrimary) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    const base = sizes ?? {};
-    drag = { id, pointerId: event.pointerId, start: position(event), base, next: base };
+    const before = panes.findIndex((p) => p.id === id) < flex;
+    drag = { id, before, pointerId: event.pointerId, start: position(event), size: saved[id] };
   }
 
   function move(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    // Кнопку отпустили там, откуда событие не дошло.
+    if (event.buttons === 0) return finish();
     const delta = position(event) - drag.start;
-    drag = { ...drag, next: resizePane(panes, drag.base, separatorOf(drag.id), delta, container) };
+    drag = { ...drag, size: resizePane(panes, saved, separatorOf(drag.id), delta, container)[drag.id] };
   }
 
   function end(event: PointerEvent) {
@@ -100,9 +112,10 @@
 
   function finish() {
     if (!drag) return;
-    const { id, base, next } = drag;
+    const { id, size } = drag;
     drag = null;
-    if (!Object.is(next[id], base[id])) commit(next);
+    if (size === undefined || Object.is(size, saved[id]) || panes[flex]?.id === id) return;
+    commit({ ...saved, [id]: size });
   }
 
   function onkeydown(event: KeyboardEvent, id: string) {
@@ -117,20 +130,22 @@
     else if (event.key === 'End') delta = Infinity * towardsEnd;
     else return;
     event.preventDefault();
-    const base = sizes ?? {};
-    const next = resizePane(panes, base, separator, delta, container);
-    if (!Object.is(next[id], base[id])) commit(next);
+    const next = resizePane(panes, saved, separator, delta, container);
+    if (!Object.is(next[id], saved[id])) commit(next);
   }
 
   function reset(id: string) {
-    if (!sizes || !(id in sizes)) return;
-    const { [id]: _removed, ...rest } = sizes;
+    if (!(id in saved)) return;
+    const { [id]: _removed, ...rest } = saved;
     commit(rest);
   }
 </script>
 
+<!-- Захват теряет и переставленный в DOM разделитель; тогда событие получает документ. -->
+<svelte:document onlostpointercapture={end} />
+
 {#snippet separator(spec: PaneSpec)}
-  {@const bounds = paneBounds(panes, wanted, spec.id, container)}
+  {@const bounds = paneBounds(panes, saved, spec.id, container)}
   {@const now = shown[spec.id]}
   <!-- Линия 1px; ::before — зона захвата 9px поверх соседних областей, ::after — подсветка. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -156,7 +171,6 @@
     onpointermove={move}
     onpointerup={end}
     onpointercancel={end}
-    onlostpointercapture={end}
     ondblclick={() => reset(spec.id)}
     onkeydown={(e) => onkeydown(e, spec.id)}
   ></div>
@@ -165,7 +179,7 @@
 <div
   bind:this={root}
   class={cn(
-    'flex h-full min-h-0 w-full min-w-0 overflow-hidden',
+    'isolate flex h-full min-h-0 w-full min-w-0 overflow-hidden',
     horizontal ? 'flex-row' : 'flex-col',
     drag && 'select-none',
     className,
