@@ -10,18 +10,19 @@
    * CodeMirror хранит переводы строк как `\n`: `\r\n` хоста остаётся нетронутым до первой правки.
    */
   import { untrack } from 'svelte';
-  import { Compartment, EditorState, Text, type Extension } from '@codemirror/state';
+  import { Compartment, EditorState, type Extension } from '@codemirror/state';
   import { EditorView, placeholder as placeholderExtension } from '@codemirror/view';
   import { cn } from '../ui/utils/cn';
-  import { baseExtensions, fillExtensions, languageExtension, softWrap, type CodeLanguage } from './setup';
+  import { baseExtensions, fillExtensions, languageExtension, softWrap, toDoc, type CodeLanguage } from './setup';
 
   interface CodeEditorProps {
     /**
      * Текст, `bindable`. Пока правок не было, остаётся ровно таким, каким его дал хост. Первая же
      * правка превращает **все** `\r\n` и `\r` в `\n`: хост, который сравнивает текст со своим
-     * исходным («есть ли изменения»), сначала приводит исходный к `\n`.
+     * исходным («есть ли изменения»), сначала приводит исходный к `\n`. `null` и `undefined` —
+     * пустой текст.
      */
-    value?: string;
+    value?: string | null;
     language?: CodeLanguage;
     readonly?: boolean;
     disabled?: boolean;
@@ -45,7 +46,8 @@
   }
 
   let {
-    value = $bindable(''),
+    // Без значения по умолчанию: с ним Svelte бросает ошибку на `bind:value={undefined}`.
+    value = $bindable(),
     language = 'text',
     readonly = false,
     disabled = false,
@@ -68,7 +70,7 @@
 
   // Последнее значение, известное обеим сторонам: данное хостом или отданное ему. Сырое, до
   // нормализации переводов строк, — иначе открытие текста с \r\n выглядело бы подменой документа.
-  let known = untrack(() => value);
+  let known = untrack(() => value ?? '');
 
   const fallbackId = $props.id();
   const inputId = $derived(id ?? fallbackId);
@@ -114,7 +116,7 @@
   ];
 
   function createState(text: string) {
-    const doc = Text.of(text.split(/\r\n?|\n/));
+    const doc = toDoc(text);
     return EditorState.create({
       doc,
       extensions: [
@@ -141,7 +143,7 @@
   // Эти эффекты стоят до создания редактора: на первом прогоне view ещё нет, они только подписываются, а
   // начальные значения попадают в редактор через createState.
   $effect(() => {
-    const next = value;
+    const next = value ?? '';
     if (!view || next === known) return;
     known = next;
     untrack(() => view?.setState(createState(next)));
@@ -160,8 +162,8 @@
     const parent = host;
     if (!parent) return;
     untrack(() => {
-      known = value;
-      view = new EditorView({ parent, state: createState(value) });
+      known = value ?? '';
+      view = new EditorView({ parent, state: createState(known) });
     });
     return () => {
       view?.destroy();

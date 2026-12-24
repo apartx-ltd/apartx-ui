@@ -4,11 +4,16 @@ import { json } from '@codemirror/lang-json';
 import { yaml } from '@codemirror/lang-yaml';
 import { bracketMatching, codeFolding, foldGutter, foldKeymap, syntaxHighlighting } from '@codemirror/language';
 import { search, searchKeymap } from '@codemirror/search';
-import { Compartment, EditorState, StateField, type ChangeDesc, type Extension, type Text } from '@codemirror/state';
+import { Compartment, EditorState, StateField, Text, type ChangeDesc, type Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { tagHighlighter, tags } from '@lezer/highlight';
 
 export type CodeLanguage = 'json' | 'yaml' | 'text';
+
+/** Документ CodeMirror: `\r\n` и `\r` становятся `\n`, отсутствующий текст — пустым. */
+export function toDoc(text: string | null | undefined): Text {
+  return Text.of((text ?? '').split(/\r\n?|\n/));
+}
 
 export function languageExtension(language: CodeLanguage): Extension {
   if (language === 'json') return json();

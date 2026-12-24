@@ -5,8 +5,8 @@
   type EditorProps = ComponentProps<typeof CodeEditorComponent>;
 
   export interface HarnessApi {
-    readonly value: string;
-    setValue(v: string): void;
+    readonly value: EditorProps['value'];
+    setValue(v: EditorProps['value']): void;
     /** Меняет любые пропы, кроме value. */
     set(next: Partial<EditorProps>): void;
     setReadonly(v: boolean): void;
@@ -23,7 +23,8 @@
 
   let { initial, ready }: { initial: EditorProps; ready: (api: HarnessApi) => void } = $props();
 
-  let value = $state(untrack(() => initial.value ?? ''));
+  // Пустое значение хоста не подменяется: `value: undefined` в initial — это связанный undefined.
+  let value = $state(untrack(() => ('value' in initial ? initial.value : '')));
   let rest = $state.raw<Partial<EditorProps>>(
     untrack(() => {
       const { value: _value, ...others } = initial;

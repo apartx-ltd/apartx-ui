@@ -105,6 +105,27 @@ describe('CodeEditor: значение', () => {
     expect(view.state.readOnly).toBe(true);
   });
 
+  it.each([null, undefined])('%s — пустой текст: и сразу, и подставленный позже', (empty) => {
+    mountEditor({ value: empty });
+    expect(view.state.doc.toString()).toBe('');
+    expect(calls).toEqual([]);
+    type(view, 'a');
+    expect(host.value).toBe('a');
+    host.setValue(empty);
+    flushSync();
+    expect(view.state.doc.toString()).toBe('');
+    expect(calls).toEqual(['a']);
+  });
+
+  it('хост хранит пустой текст как null — стёртый текст можно вернуть отменой', () => {
+    mountEditor({ value: 'a' });
+    view.dispatch({ changes: { from: 0, to: 1 } });
+    host.setValue(null);
+    flushSync();
+    undo(view);
+    expect(view.state.doc.toString()).toBe('a');
+  });
+
   it('\\r\\n: открытие не считается правкой', () => {
     mountEditor({ value: 'a\r\nb' });
     expect(calls).toEqual([]);
