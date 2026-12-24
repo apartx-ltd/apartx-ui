@@ -65,6 +65,15 @@
   <h2 class="text-title-md mb-3">Pagination</h2>
   <Pagination bind:page total={42} perPage={10} />
   <p class="text-body-sm text-on-surface-variant mt-2">page=<code>{page}</code></p>
+  <h3 class="text-title-sm mt-4 mb-2">Link mode</h3>
+  <Pagination
+    {page}
+    total={95}
+    perPage={30}
+    href={(p: number) => `?page=${p + 1}`}
+    onNavigate={(p: number, e: MouseEvent) => { e.preventDefault(); page = p; }}
+    labels={{ previous: 'Назад', next: 'Вперёд', page: (n: number) => `Страница ${n}` }}
+  />
 </section>
 
 <section class="mb-8 max-w-md">
