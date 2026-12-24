@@ -38,7 +38,7 @@
     before: boolean;
     pointerId: number;
     start: number;
-    /** Новый размер области; пока не сдвинулась — прежняя запись. */
+    /** Новый размер области; пока указатель не сдвинулся, его нет, и размер остаётся за хостом. */
     size: number | undefined;
   }
 
@@ -95,7 +95,7 @@
     if (drag || event.button !== 0 || !event.isPrimary) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     const before = panes.findIndex((p) => p.id === id) < flex;
-    drag = { id, before, pointerId: event.pointerId, start: position(event), size: saved[id] };
+    drag = { id, before, pointerId: event.pointerId, start: position(event), size: undefined };
   }
 
   function move(event: PointerEvent) {
@@ -103,6 +103,8 @@
     // Кнопку отпустили там, откуда событие не дошло.
     if (event.buttons === 0) return finish();
     const delta = position(event) - drag.start;
+    // Браузер присылает движение и без сдвига.
+    if (delta === 0 && drag.size === undefined) return;
     drag = { ...drag, size: resizePane(panes, saved, separatorOf(drag.id), delta, container)[drag.id] };
   }
 
@@ -147,7 +149,9 @@
 {#snippet separator(spec: PaneSpec)}
   {@const bounds = paneBounds(panes, saved, spec.id, container)}
   {@const now = shown[spec.id]}
-  <!-- Линия 1px; ::before — зона захвата 9px поверх соседних областей, ::after — подсветка. -->
+  <!-- Линия 1px; ::before — зона захвата 9px поверх соседних областей, ::after — подсветка.
+       Под палец зона шире: 33px поперёк ряда и 25px поперёк столбца. До 44px не доходит нарочно:
+       16px — боковой отступ строк и панелей кита, дальше она закрыла бы их кнопки. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     role="separator"
@@ -163,8 +167,8 @@
       "after:absolute after:bg-primary after:opacity-0 after:transition-opacity after:content-['']",
       'hover:after:opacity-100 focus-visible:after:opacity-100',
       horizontal
-        ? 'w-px cursor-col-resize before:inset-y-0 before:-inset-x-1 after:inset-y-0 after:-inset-x-px'
-        : 'h-px cursor-row-resize before:inset-x-0 before:-inset-y-1 after:inset-x-0 after:-inset-y-px',
+        ? 'w-px cursor-col-resize before:inset-y-0 before:-inset-x-1 pointer-coarse:before:-inset-x-4 after:inset-y-0 after:-inset-x-px'
+        : 'h-px cursor-row-resize before:inset-x-0 before:-inset-y-1 pointer-coarse:before:-inset-y-3 after:inset-x-0 after:-inset-y-px',
       drag?.id === spec.id && 'after:opacity-100',
     )}
     onpointerdown={(e) => start(e, spec.id)}

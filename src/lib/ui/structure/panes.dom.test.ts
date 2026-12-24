@@ -263,6 +263,21 @@ describe('ResizablePanes: перетаскивание', () => {
     expect(host.sizes).toEqual({ object: 450, hidden: 200, tree: 290 });
   });
 
+  it.each([
+    ['нажатие без движения', []],
+    ['нажатие с движением на месте', [0]],
+  ])('%s не затирает размер, который за это время сменил хост', (_name, moves) => {
+    mountPanes({ sizes: { tree: 300 } });
+    pointer(sep(0), 'pointerdown', 0);
+    for (const at of moves) pointer(sep(0), 'pointermove', at);
+    host.setSizes({ tree: 200 });
+    flushSync();
+    expect(basis('tree')).toBe('200px');
+    pointer(sep(0), 'pointerup', 0);
+    expect(calls).toEqual([]);
+    expect(host.sizes).toEqual({ tree: 200 });
+  });
+
   it('aria-valuemax во время перетаскивания не плывёт', () => {
     mountPanes({}, 800);
     expect(sep(0).getAttribute('aria-valuemax')).toBe('240');
