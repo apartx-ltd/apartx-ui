@@ -10,12 +10,17 @@
    * CodeMirror хранит переводы строк как `\n`: `\r\n` хоста остаётся нетронутым до первой правки.
    */
   import { untrack } from 'svelte';
-  import { Compartment, EditorState, type Extension } from '@codemirror/state';
+  import { Compartment, EditorState, Text, type Extension } from '@codemirror/state';
   import { EditorView, placeholder as placeholderExtension } from '@codemirror/view';
   import { cn } from '../ui/utils/cn';
-  import { baseExtensions, fillExtensions, languageExtension, type CodeLanguage } from './setup';
+  import { baseExtensions, fillExtensions, languageExtension, softWrap, type CodeLanguage } from './setup';
 
   interface CodeEditorProps {
+    /**
+     * Текст, `bindable`. Пока правок не было, остаётся ровно таким, каким его дал хост. Первая же
+     * правка превращает **все** `\r\n` и `\r` в `\n`: хост, который сравнивает текст со своим
+     * исходным («есть ли изменения»), сначала приводит исходный к `\n`.
+     */
     value?: string;
     language?: CodeLanguage;
     readonly?: boolean;
@@ -108,7 +113,8 @@
     { compartment: new Compartment(), current: () => attributesExt },
   ];
 
-  function createState(doc: string) {
+  function createState(text: string) {
+    const doc = Text.of(text.split(/\r\n?|\n/));
     return EditorState.create({
       doc,
       extensions: [
@@ -116,6 +122,7 @@
         field ? [] : fillExtensions,
         ...slots.map(({ compartment, current }) => compartment.of(current())),
         baseExtensions,
+        softWrap(doc),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) return;
           const next = update.state.doc.toString();

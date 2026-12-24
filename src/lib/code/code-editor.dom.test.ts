@@ -4,6 +4,7 @@ import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { undo } from '@codemirror/commands';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import type CodeEditor from './CodeEditor.svelte';
+import { MAX_WRAPPED_LINE } from './setup';
 import Harness, { type HarnessApi } from './code-editor.harness.svelte';
 
 let comp: Record<string, unknown> | null = null;
@@ -180,6 +181,69 @@ describe('CodeEditor: режимы', () => {
     host.set({ placeholder: 'Paste YAML' });
     flushSync();
     expect(texts('.cm-placeholder')).toEqual(['Paste YAML']);
+  });
+});
+
+// С переносом и номерами строк CodeMirror теряет место прокрутки на гигантской строке и рисует её
+// почти целиком — такой документ показывается без переноса.
+describe('CodeEditor: перенос длинных строк', () => {
+  const giant = 'x'.repeat(MAX_WRAPPED_LINE + 1);
+  const wraps = () => content.classList.contains('cm-lineWrapping');
+
+  it('порог: ровно MAX_WRAPPED_LINE переносится, на символ больше — нет', () => {
+    mountEditor({ value: `a\n${'x'.repeat(MAX_WRAPPED_LINE)}` });
+    expect(wraps()).toBe(true);
+    host.setValue(`a\n${giant}`);
+    flushSync();
+    expect(wraps()).toBe(false);
+    host.setValue('a');
+    flushSync();
+    expect(wraps()).toBe(true);
+  });
+
+  it('длина считается построчно, в том числе с \\r\\n', () => {
+    mountEditor({ value: Array(5).fill('x'.repeat(MAX_WRAPPED_LINE)).join('\r\n') });
+    expect(wraps()).toBe(true);
+  });
+
+  it('вставленная гигантская строка выключает перенос, её удаление и отмена — возвращают', () => {
+    mountEditor({ value: 'a\nb\nc' });
+    view.dispatch({ changes: { from: 2, insert: giant } });
+    expect(wraps()).toBe(false);
+    undo(view);
+    expect(wraps()).toBe(true);
+    view.dispatch({ changes: { from: 2, insert: giant } });
+    // Правка другой строки ничего не меняет.
+    view.dispatch({ changes: { from: 0, insert: 'z' } });
+    expect(wraps()).toBe(false);
+    view.dispatch({ changes: { from: 3, to: 3 + giant.length } });
+    expect(view.state.doc.toString()).toBe('za\nb\nc');
+    expect(wraps()).toBe(true);
+  });
+
+  it('перенос возвращается, только когда гигантских строк не осталось', () => {
+    mountEditor({ value: `${giant}\n${giant}` });
+    view.dispatch({ changes: { from: 10 + 1, insert: '\n' } });
+    expect(wraps()).toBe(false);
+    view.dispatch({ changes: { from: view.state.doc.length - 5, to: view.state.doc.length } });
+    expect(wraps()).toBe(true);
+  });
+
+  it('несколько правок одной строки в одной транзакции считают её один раз', () => {
+    mountEditor({ value: `${giant}\n${giant}` });
+    // Первая строка остаётся гигантской, вторая разбита на две короткие.
+    const second = giant.length + 1;
+    view.dispatch({
+      changes: [
+        { from: 1, insert: 'a' },
+        { from: 5, insert: 'b' },
+        { from: second + 1, insert: 'c' },
+        { from: second + 5000, insert: '\n' },
+      ],
+    });
+    expect(wraps()).toBe(false);
+    view.dispatch({ changes: { from: 0, to: 100 } });
+    expect(wraps()).toBe(true);
   });
 });
 

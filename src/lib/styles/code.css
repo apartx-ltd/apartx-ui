@@ -73,6 +73,21 @@
   height: 100%;
 }
 
+/* Рамки у «на всю область» нет, а у редактора только для чтения нет и каретки — фокус виден
+   кольцом. Оно лежит поверх (иначе его закрыла бы колонка номеров) и места не занимает. */
+.k-code-fill .cm-editor.cm-focused::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 301;
+  border: 2px solid var(--color-primary);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* --- Скобки ----------------------------------------------------------------------- */
 
 .k-code .cm-editor.cm-focused .cm-matchingBracket {
@@ -88,9 +103,11 @@
 /* --- Номера строк и сворачивание -------------------------------------------------- */
 
 .k-code .cm-editor .cm-gutters.cm-gutters-before {
+  /* CodeMirror прижимает колонку через inset-inline-start, а его нет в Chrome 80. */
+  left: 0;
   background: var(--color-surface);
   color: var(--color-on-surface-variant);
-  border-right: 1px solid var(--color-outline-variant);
+  border-right:1px solid var(--color-outline-variant);
 }
 
 .k-code .cm-editor .cm-foldPlaceholder {

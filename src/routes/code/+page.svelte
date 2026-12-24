@@ -50,14 +50,15 @@
   let documents = $state<Record<CodeLanguage, string>>({ json: JSON_SAMPLE, yaml: YAML_SAMPLE, text: '' });
 
   let big = $state('');
-  function loadBig() {
+  function loadBig(formatted: boolean) {
     const items: string[] = [];
     for (let i = 0, length = 0; length < 1024 * 1024; i++) {
       const item = JSON.stringify({ id: i, name: `item ${i}`, active: i % 2 === 0 });
       items.push(item);
       length += item.length + 1;
     }
-    big = `[${items.join(',')}]`;
+    const minified = `[${items.join(',')}]`;
+    big = formatted ? JSON.stringify(JSON.parse(minified), null, 2) : minified;
   }
 </script>
 
@@ -104,7 +105,16 @@
 
   <section class="flex flex-col gap-3">
     <h2 class="text-title-md">Large document</h2>
-    <div><Button variant="tonal" class="" onclick={loadBig}>Load 1 MiB</Button></div>
+    <p class="text-body-md text-on-surface-variant">
+      One giant line is shown without wrapping, and jumps along it are imprecise. Format minified
+      JSON before showing it.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <Button variant="tonal" class="" onclick={() => loadBig(false)}>Load 1 MiB</Button>
+      <Button variant="tonal" class="" onclick={() => loadBig(true)} data-testid="code-big-formatted">
+        Load formatted
+      </Button>
+    </div>
     <div class="h-80 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-big">
       <CodeEditor value={big} language="json" readonly size="fill" label="Large document" />
     </div>
