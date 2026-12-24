@@ -1,6 +1,6 @@
 {
   "name": "apartx-ui",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -107,6 +107,14 @@
       "svelte": "./src/lib/editor/index.ts",
       "types": "./src/lib/editor/index.ts"
     },
+    "./code": {
+      "svelte": "./src/lib/code/index.ts",
+      "types": "./src/lib/code/index.ts"
+    },
+    "./terminal": {
+      "svelte": "./src/lib/terminal/index.ts",
+      "types": "./src/lib/terminal/index.ts"
+    },
     "./sync": {
       "svelte": "./src/lib/sync/index.ts",
       "types": "./src/lib/sync/index.ts"
@@ -145,13 +153,24 @@
     }
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/merge": "^6.13.0",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
     "@floating-ui/dom": "^1.8.0",
     "@fortawesome/fontawesome-svg-core": "^7.1.0",
     "@fortawesome/free-brands-svg-icons": "^7.2.0",
     "@fortawesome/free-regular-svg-icons": "^7.2.0",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@internationalized/date": "^3.12.1",
+    "@lezer/highlight": "^1.2.5",
     "@material/material-color-utilities": "^0.4.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
     "core-js": "^3.50.0",

@@ -1,0 +1,339 @@
+/*
+ * Стили терминала (apartx-ui/terminal): свои правила кита и правила xterm.js.
+ */
+
+/* --- Терминал кита ---------------------------------------------------------------- */
+
+.k-terminal {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  background: var(--color-surface);
+  /* Слои xterm (полоса прокрутки — 11) не ложатся на модалки и меню кита. */
+  isolation: isolate;
+
+  /* 16 цветов ANSI — одни на обе темы: на светлой и тёмной поверхности xterm сам доводит контраст
+     текста до 4.5 (minimumContrastRatio). */
+  --k-terminal-black: #2e3438;
+  --k-terminal-red: #cc3b3b;
+  --k-terminal-green: #3d9a45;
+  --k-terminal-yellow: #b58a14;
+  --k-terminal-blue: #3b78c9;
+  --k-terminal-magenta: #a45bad;
+  --k-terminal-cyan: #1c98a0;
+  --k-terminal-white: #c8ccd0;
+  --k-terminal-bright-black: #6b7278;
+  --k-terminal-bright-red: #ef5b5b;
+  --k-terminal-bright-green: #5cc065;
+  --k-terminal-bright-yellow: #e0b83d;
+  --k-terminal-bright-blue: #64a0f0;
+  --k-terminal-bright-magenta: #cf85d6;
+  --k-terminal-bright-cyan: #45c5cb;
+  --k-terminal-bright-white: #f2f4f6;
+}
+
+/* Отступ стоит на .xterm: его учитывает подбор размера. */
+.k-terminal .xterm {
+  height: 100%;
+  padding: 0.5rem 0 0.5rem 0.5rem;
+}
+
+/* Тот же цвет выделения xterm ставит из темы. Правило держит ссылку на токен: без неё Tailwind
+   выбросил бы его из таблицы, и theme.ts прочитал бы пустоту. */
+.k-terminal .xterm .xterm-selection div {
+  background-color: var(--color-primary-container);
+}
+
+/* iOS увеличивает страницу при фокусе на поле с текстом мельче 16px. Поле скрытое: видимый текст
+   остаётся 14px. */
+@media (max-width: 768px) {
+  .k-terminal .xterm .xterm-helper-textarea {
+    font-size: 16px;
+  }
+}
+
+/* --- xterm.js --------------------------------------------------------------------- */
+
+/*
+ * Правила css/xterm.css пакета @xterm/xterm 6.0.0; чёрный фон и тени заменены токенами кита, перед
+ * каждым селектором — .k-terminal: xterm.js, который хост поставил сам, они не трогают.
+ * При обновлении пакета сверить с его файлом.
+ *
+ * Copyright (c) 2014 The xterm.js authors. All rights reserved.
+ * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)
+ * https://github.com/chjj/term.js
+ * @license MIT
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ * Originally forked from (with the author's permission):
+ *   Fabrice Bellard's javascript vt100 for jslinux:
+ *   http://bellard.org/jslinux/
+ *   Copyright (c) 2011 Fabrice Bellard
+ *   The original design remains. The terminal itself
+ *   has been extended to include xterm CSI codes, among
+ *   other features.
+ */
+
+.k-terminal .xterm {
+  cursor: text;
+  position: relative;
+  user-select: none;
+  -ms-user-select: none;
+  -webkit-user-select: none;
+}
+
+.k-terminal .xterm.focus,
+.k-terminal .xterm:focus {
+  outline: none;
+}
+
+.k-terminal .xterm .xterm-helpers {
+  position: absolute;
+  top: 0;
+  /* The z-index of the helpers must be higher than the canvases in order for IMEs to appear on top. */
+  z-index: 5;
+}
+
+.k-terminal .xterm .xterm-helper-textarea {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  /* Move textarea out of the screen to the far left, so that the cursor is not visible */
+  position: absolute;
+  opacity: 0;
+  left: -9999em;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: -5;
+  /* Prevent wrapping so the IME appears against the textarea at the correct position */
+  white-space: nowrap;
+  overflow: hidden;
+  resize: none;
+}
+
+.k-terminal .xterm .composition-view {
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface);
+  display: none;
+  position: absolute;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.k-terminal .xterm .composition-view.active {
+  display: block;
+}
+
+.k-terminal .xterm .xterm-viewport {
+  /* On OS X this is required in order for the scroll bar to appear fully opaque */
+  background-color: var(--color-surface);
+  overflow-y: scroll;
+  cursor: default;
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+.k-terminal .xterm .xterm-screen {
+  position: relative;
+}
+
+.k-terminal .xterm .xterm-screen canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.k-terminal .xterm-char-measure-element {
+  display: inline-block;
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: -9999em;
+  line-height: normal;
+}
+
+.k-terminal .xterm.enable-mouse-events {
+  /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */
+  cursor: default;
+}
+
+.k-terminal .xterm.xterm-cursor-pointer,
+.k-terminal .xterm .xterm-cursor-pointer {
+  cursor: pointer;
+}
+
+.k-terminal .xterm.column-select.focus {
+  /* Column selection mode */
+  cursor: crosshair;
+}
+
+.k-terminal .xterm .xterm-accessibility:not(.debug),
+.k-terminal .xterm .xterm-message {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 10;
+  color: transparent;
+  pointer-events: none;
+}
+
+.k-terminal .xterm .xterm-accessibility-tree:not(.debug) *::selection {
+  color: transparent;
+}
+
+.k-terminal .xterm .xterm-accessibility-tree {
+  font-family: monospace;
+  user-select: text;
+  white-space: pre;
+}
+
+.k-terminal .xterm .xterm-accessibility-tree > div {
+  transform-origin: left;
+  width: fit-content;
+}
+
+.k-terminal .xterm .live-region {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.k-terminal .xterm-dim {
+  /* Dim should not apply to background, so the opacity of the foreground color is applied
+   * explicitly in the generated class and reset to 1 here */
+  opacity: 1 !important;
+}
+
+.k-terminal .xterm-underline-1 { text-decoration: underline; }
+.k-terminal .xterm-underline-2 { text-decoration: double underline; }
+.k-terminal .xterm-underline-3 { text-decoration: wavy underline; }
+.k-terminal .xterm-underline-4 { text-decoration: dotted underline; }
+.k-terminal .xterm-underline-5 { text-decoration: dashed underline; }
+
+.k-terminal .xterm-overline {
+  text-decoration: overline;
+}
+
+.k-terminal .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }
+.k-terminal .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }
+.k-terminal .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }
+.k-terminal .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }
+.k-terminal .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }
+
+.k-terminal .xterm-strikethrough {
+  text-decoration: line-through;
+}
+
+.k-terminal .xterm-screen .xterm-decoration-container .xterm-decoration {
+  z-index: 6;
+  position: absolute;
+}
+
+.k-terminal .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {
+  z-index: 7;
+}
+
+.k-terminal .xterm-decoration-overview-ruler {
+  z-index: 8;
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.k-terminal .xterm-decoration-top {
+  z-index: 2;
+  position: relative;
+}
+
+/* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */
+
+/* xterm.js customization: Override xterm's cursor style */
+.k-terminal .xterm .xterm-scrollable-element > .scrollbar {
+  cursor: default;
+}
+
+/* Arrows */
+.k-terminal .xterm .xterm-scrollable-element > .scrollbar > .scra {
+  cursor: pointer;
+  font-size: 11px !important;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .visible {
+  opacity: 1;
+
+  /* Background rule added for IE9 - to allow clicks on dom node */
+  background: transparent;
+
+  transition: opacity 100ms linear;
+  /* In front of peek view */
+  z-index: 11;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .invisible {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .invisible.fade {
+  transition: opacity 800ms linear;
+}
+
+/* Scrollable Content Inset Shadow */
+.k-terminal .xterm .xterm-scrollable-element > .shadow {
+  position: absolute;
+  display: none;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top {
+  display: block;
+  top: 0;
+  left: 3px;
+  height: 3px;
+  width: 100%;
+  box-shadow: var(--color-shadow) 0 6px 6px -6px inset;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .shadow.left {
+  display: block;
+  top: 3px;
+  left: 0;
+  height: 100%;
+  width: 3px;
+  box-shadow: var(--color-shadow) 6px 0 6px -6px inset;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top-left-corner {
+  display: block;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 3px;
+}
+
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top.left {
+  box-shadow: var(--color-shadow) 6px 0 6px -6px inset;
+}

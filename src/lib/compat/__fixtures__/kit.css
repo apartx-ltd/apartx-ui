@@ -1,0 +1,5 @@
+/* Таблица хоста, который сканирует весь кит, — для kit-css.test.ts. */
+@import 'tailwindcss' source(none);
+@import '../../styles/index.css';
+
+@source '../../**/*.{svelte,ts}';

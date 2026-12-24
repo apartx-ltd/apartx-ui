@@ -22,11 +22,11 @@ src/
 │   ├── ui/
 │   │   ├── structure/        # Page, Header, Content, Footer, Toolbar, Title,
 │   │   │                     #   BackButton, Searchbar, Segment, SplitPane,
-│   │   │                     #   Menu, DrawerButton
+│   │   │                     #   ResizablePanes, Menu, DrawerButton
 │   │   ├── display/          # Button, Icon, Badge, Card, Callout, Chip, Avatar, Tabs,
-│   │   │                     #   Separator, Progress, Skeleton, Loading, Fab,
+│   │   │                     #   WorkTabs, Separator, Progress, Skeleton, Loading, Fab,
 │   │   │                     #   Link, Accordion, AccordionItem, PopoverJson, Text
-│   │   ├── data/             # List, Item, ListHeader, DataTable, Pagination
+│   │   ├── data/             # List, Item, ListHeader, DataTable, Pagination, Tree
 │   │   ├── forms/            # TextField, Select, Checkbox, Switch, FormField,
 │   │   │                     #   DatePicker, createForm
 │   │   ├── overlays/         # Dialog, ConfirmDialog (+ confirm service),
@@ -36,6 +36,10 @@ src/
 │   │                         #   useDisclosure, useSearchQuery
 │   ├── scanner/              # QrScanner — камера + видоискатель, onScan(text), paused;
 │   │                         #   subpath apartx-ui/scanner, jsqr — optional peer
+│   ├── code/                 # CodeEditor, CodeDiff (CodeMirror 6);
+│   │                         #   subpath apartx-ui/code, not in the main barrel
+│   ├── terminal/             # Terminal (xterm.js 6);
+│   │                         #   subpath apartx-ui/terminal, not in the main barrel
 │   ├── theme/                # applyTheme, generateTokens (runtime palette)
 │   └── styles/               # tokens.css (@theme), typescale.css
 └── routes/                   # === demo playground (not published) ===
@@ -148,6 +152,146 @@ paragraph and a button:
 The title renders as `<Text role="group-title" as="h3">`, the body as
 `<Text role="hint">`, both with `tone="inherit"`. `title` accepts a string or a
 snippet; extra attributes (`data-testid`, `role`) land on the root.
+
+### Code — `CodeEditor` and `CodeDiff`
+
+Import them from `apartx-ui/code`: CodeMirror stays out of the main barrel. The packages the host installs
+are listed in `docs/consuming.md` §2.
+
+```svelte
+<script>
+  import { CodeDiff, CodeEditor } from 'apartx-ui/code';
+</script>
+
+<CodeEditor bind:value={text} language="json" label="Settings" error={problem} />
+
+<div class="h-96">
+  {#key file.id}
+    <CodeEditor bind:value={file.text} language="yaml" size="fill" label={file.name} />
+  {/key}
+</div>
+
+<div class="h-96"><CodeDiff original={saved} value={text} language="yaml" /></div>
+```
+
+- `size="field"` (default) is a form field that grows from `minLines` to `maxLines`; `size="fill"` takes the whole
+  parent, with line numbers, folding and search. In `fill` the label is only the accessible name and **`error` is
+  ignored**: show the message next to the editor. `Tab` leaves a field, and indents in `fill` (`Esc`, then `Tab` leaves).
+- A different `value` from the host is a new document and starts a new undo history. Two documents with the same
+  text cannot be told apart by value, so switching documents needs `{#key id}` — otherwise they share the history.
+- The first edit turns every CRLF into LF. To answer "has it changed?", compare with the original text brought to LF.
+- Inside a dialog a `fill` editor keeps `Tab` and the first `Esc` to itself, and so does an `Esc` that closes the
+  search panel; a second `Esc` within two seconds reaches the host and closes the dialog.
+- A document with a line over 10 000 characters is shown without soft wrap. Format minified JSON before showing it:
+  in lines over about 200 000 characters a scrollbar jump can show a blank area. `JSON.parse` with `JSON.stringify`
+  changes the data, so it will not do for a document that is saved (`docs/consuming.md` §2).
+- `CodeDiff` is read-only: two columns, or one on a narrow screen (`layout="auto"`). Line endings are not compared.
+  Collapsed unchanged lines open with a click only, not from the keyboard.
+
+### Tree — `Tree`
+
+```svelte
+<Tree {nodes} label="Files" bind:expanded bind:selected onLoad={load} onActivate={(node) => open(node.id)} />
+```
+
+```js
+let nodes = $state([{ id: 'docs', label: 'Documents', expandable: true }]); // $state: load() changes nodes in place
+
+async function load({ id }) {
+  const node = find(id);          // the host's own lookup in `nodes`
+  node.state = 'loading';
+  try {
+    node.children = await fetchChildren(id); // [] — loaded and empty
+    node.state = undefined;
+  } catch {
+    node.state = 'error';         // the tree shows Retry
+  }
+}
+```
+
+The host owns the data and sets the node's `state`; the tree only asks. `onLoad` is called once per opening of a
+node that has `expandable: true` and no `children`, also when it is open from the start; Retry asks again. A click
+selects (`onSelect`), a double click or Enter activates (`onActivate`). A node with `selectable: false` is only a
+heading: a click, Enter and Space open and close it, and `onActivate` never fires. There is no virtualization: the
+tree is meant for about a thousand visible rows.
+
+### Resizable panes — `ResizablePanes`
+
+```svelte
+<script>
+  import { ResizablePanes } from 'apartx-ui/structure';
+  import { useLocalStorage } from 'apartx-ui/hooks';
+
+  const sizes = useLocalStorage('main-panes', {});
+  const panes = [
+    { id: 'list', label: 'List', size: 240, min: 160 },
+    { id: 'main', flex: true, min: 320 },
+  ];
+</script>
+
+<ResizablePanes {panes} bind:sizes={sizes.current}>
+  {#snippet pane(id)}
+    {#if id === 'list'}<Files />{:else}<Document />{/if}
+  {/snippet}
+</ResizablePanes>
+```
+
+Exactly one pane has `flex` and takes the rest; the parent must have a height. **The host saves `sizes` itself** —
+they are what the user chose, in pixels; when the window is too small the panes are shown narrower and `sizes` stay
+as they were. **A pane clips its content**; scrolling belongs to the content, so wrap a tree or a list in
+`<div class="h-full overflow-auto">`. The component is a stacking context: a `fixed` overlay inside a pane that is not
+portaled stacks within it, below whatever the page puts above the component.
+
+### Work tabs — `WorkTabs`
+
+```svelte
+<WorkTabs
+  items={tabs}
+  value={active}
+  label="Open files"
+  onValueChange={(value) => (active = value)}
+  onPin={pin}
+  onClose={close}
+/>
+```
+
+The strip draws the tabs and reports clicks; **the host decides everything** — whether there is one preview tab, how
+many tabs are allowed, whether to ask before closing a `dirty` one. A tab without `pinned` is a preview, in italics.
+`onPin` fires only for a preview tab: on a double click, and on Enter when the tab is already active; the host then
+sets `pinned`. Without `onClose` there are no close buttons. When the host closes the active tab, it changes `items`
+and `value` together, in one update: otherwise focus goes to the first tab and stays there.
+
+The close button sits inside the `tablist`, next to its tab; strict ARIA checkers may report it. From the keyboard
+`Delete` closes the tab. Right-to-left is not supported.
+
+### Terminal — `Terminal`
+
+Import it from `apartx-ui/terminal`; xterm.js is loaded in the browser on mount. The parent must have a height.
+
+```svelte
+<script>
+  import { Terminal } from 'apartx-ui/terminal';
+  let term;
+
+  async function show(stream) {
+    for await (const part of stream) await term.write(part); // Uint8Array or string
+  }
+</script>
+
+<div class="h-96">
+  <Terminal bind:this={term} label="Shell" onData={send} onResize={({ cols, rows }) => resize(cols, rows)} />
+</div>
+```
+
+- **Always await `write()`.** It resolves when the part has been processed, so fast output does not pile up; it
+  rejects when more than 50 MB is waiting.
+- `disabled` is a finished session or a read-only view: the output keeps coming and scrolls, but `onData` is silent.
+  That includes the terminal's automatic replies, so a program that queries the terminal gets no answer.
+- `Tab` goes to the program and does not leave the terminal (unless it is `disabled`), so the host must give keyboard
+  users its own way out: a shortcut, for example. The output is not available to screen readers.
+- On a touch screen a one-finger swipe acts as the mouse wheel: it scrolls the scrollback, and a full-screen program
+  gets what the wheel would send it. A row of keys (Esc, Tab, Ctrl, arrows) appears under the terminal (`keyRow`).
+- Methods: `write`, `clear`, `focus`, `getSize`. Links in the output do not open: the output is not trusted.
 
 ### Navigation — router-agnostic
 

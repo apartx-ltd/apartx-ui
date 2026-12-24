@@ -11,3 +11,18 @@ export async function openOverlay(page: Page, triggerTestId: string, bodyTestId:
   }).toPass({ timeout: 10_000 });
   return body;
 }
+
+// Лишней ширины нет ни у самого блока, ни у страницы, ни у её прокручиваемых блоков. Свой блок важен:
+// он бывает `overflow-hidden`, и выше содержимое, вылезшее из него, уже не видно. В демо прокручивается
+// не документ, а блок внутри `main`.
+export async function expectNoSidewaysScroll(page: Page, testId: string) {
+  const overflow = () =>
+    page.getByTestId(testId).evaluate((el) => {
+      const wide: string[] = [];
+      for (let at: Element | null = el; at; at = at.parentElement) {
+        if (at.scrollWidth > at.clientWidth) wide.push(`${at.tagName} ${at.scrollWidth} > ${at.clientWidth}`);
+      }
+      return wide;
+    });
+  await expect.poll(overflow).toEqual([]);
+}

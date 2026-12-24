@@ -55,6 +55,40 @@ Required only when you import the matching kit module:
 | `apartx-ui/sync`, `apartx-ui/chat` (offline) | `dexie` |
 | `CupertinoPane` overlay | `cupertino-pane` |
 | `apartx-ui/maps` (types) | `@yandex/ymaps3-types` (dev) |
+| `apartx-ui/code` | `@codemirror/state`, `@codemirror/view`, `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/merge`, `@codemirror/lang-json`, `@codemirror/lang-yaml`, `@lezer/highlight` |
+| `apartx-ui/terminal` | `@xterm/xterm`, `@xterm/addon-fit` |
+
+### Code editor and terminal
+
+Both are heavy and stay out of the main barrel. The code editor with the diff adds about 130 KB gzip, so load it
+where it is needed:
+
+```svelte
+{#await import('apartx-ui/code') then { CodeEditor }}
+  <CodeEditor bind:value={text} language="json" label="Settings" />
+{/await}
+```
+
+Their styles are in the kit's CSS barrel (§4). A host that imports the kit's CSS file by file needs `code.css` for
+`apartx-ui/code` and `terminal.css` for `apartx-ui/terminal`.
+
+There must be exactly **one** `@codemirror/state` in the module graph. With two copies the editor fails with
+`Unrecognized extension value in extension set`; check with `npm ls @codemirror/state` after every install.
+
+Format minified JSON before you show it: a document with a line over 10 000 characters is shown without soft wrap,
+and in lines over about 200 000 characters jumping with the scrollbar can show a blank area.
+`JSON.stringify(JSON.parse(text), null, 2)` is safe **only for display**. It changes the data: integers above 2^53
+are rounded, `1.0` becomes `1`, and of duplicate keys only the last one stays. A document that will be saved needs a
+formatter that works on the text and keeps the numbers and all keys as they are written.
+
+The terminal loads xterm.js itself, in the browser on mount (about 90 KB gzip), so SSR is safe. Always wait for
+`write()` before you read the next part of the stream — this is what keeps fast output from piling up in memory:
+
+```js
+for await (const part of stream) await term.write(part);
+```
+
+`write()` rejects when more than 50 MB is waiting, which only happens to a host that does not await it.
 
 ## 3. Vite config — subpath aliases instead of npm resolution
 
@@ -79,7 +113,8 @@ const apartxUiAliases = [
   })),
   // top-level modules
   ...['modals', 'navigation', 'hooks', 'theme', 'virtual', 'chart',
-      'carousel', 'lightbox', 'maps', 'chat', 'sync', 'styles'].map((m) => ({
+      'carousel', 'lightbox', 'maps', 'chat', 'sync', 'code', 'terminal',
+      'styles'].map((m) => ({
     find: `apartx-ui/${m}`, replacement: ui(m),
   })),
   // helpers without components (cn, copyText, detectMobileOS) live under src/lib/ui/utils
