@@ -135,15 +135,18 @@ test.describe('сенсорный экран', () => {
 
     const box = (await screen(page).boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
-    const swipe = (yDistance: number) =>
-      cdp.send('Input.synthesizeScrollGesture', {
-        x: Math.round(box.x + box.width / 2),
-        y: Math.round(box.y + box.height / 2),
-        yDistance,
-        gestureSourceType: 'touch',
-        speed: 400,
-        preventFling: true,
-      });
+    // Касания подаём сами: готовый жест (`Input.synthesizeScrollGesture`) в Chromium зависит от системы.
+    const swipe = async (yDistance: number) => {
+      const x = Math.round(box.x + box.width / 2);
+      const y = Math.round(box.y + box.height / 2);
+      const steps = Math.ceil(Math.abs(yDistance) / 4);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= steps; i++) {
+        const to = y + Math.round((yDistance * i) / steps);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: to }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
 
     // Палец вниз — к прежним строкам: приглашение внизу уходит с экрана.
     await swipe(100);
