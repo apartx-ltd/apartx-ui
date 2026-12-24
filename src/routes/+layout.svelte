@@ -49,6 +49,7 @@
     { path: '/chat/widgets', label: 'Chat widgets' },
     { path: '/editor', label: 'Editor' },
     { path: '/code', label: 'Code' },
+    { path: '/tree', label: 'Tree' },
   ];
 
   // Strip the base prefix so active-state matching works under any base path.
