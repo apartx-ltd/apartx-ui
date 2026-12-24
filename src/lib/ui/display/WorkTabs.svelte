@@ -33,7 +33,7 @@
     onValueChange?: (value: string) => void;
     /** Двойное нажатие по временной (после одного `onValueChange`), Enter на активной временной. */
     onPin?: (value: string) => void;
-    /** Крестик, средняя кнопка мыши, Delete. */
+    /** Крестик, средняя кнопка мыши, Delete. Не передан — крестика нет. */
     onClose?: (value: string) => void;
   }
 
@@ -242,6 +242,12 @@
   const FOCUS = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 </script>
 
+{#snippet dot(place: string)}
+  <span class={cn('grid place-items-center text-[8px]', place)} aria-hidden="true" data-work-tab-dirty>
+    <Icon icon={faCircle} size={undefined} class="" />
+  </span>
+{/snippet}
+
 <div
   class={cn('flex h-9 w-full min-w-0 border-b border-outline-variant text-body-md pointer-coarse:h-11', className)}
 >
@@ -278,6 +284,7 @@
           class={cn(
             'flex min-w-0 flex-1 cursor-pointer touch-manipulation items-center gap-2 ps-3 select-none',
             FOCUS,
+            !onClose && !tab.dirty && 'pe-3',
             !tab.pinned && 'italic'
           )}
           onclick={(event) => handleClick(event, tab)}
@@ -290,43 +297,44 @@
           <span class="min-w-0 truncate" title={tab.label}>{tab.label}</span>
           {#if tab.dirty}<span class="sr-only">{` ${unsavedLabel}`}</span>{/if}
         </div>
-        <!-- С клавиатуры закрывает Delete. Нажатие мышью фокус не забирает: он остаётся в работе. -->
-        <button
-          type="button"
-          tabindex="-1"
-          aria-label={closeLabel(tab)}
-          class={cn(
-            'relative grid w-8 shrink-0 cursor-pointer touch-manipulation place-items-center pointer-coarse:w-11',
-            FOCUS
-          )}
-          onmousedown={(event) => event.preventDefault()}
-          onclick={(event) => close(event, tab)}
-        >
-          <!-- focus-visible: после нажатия мышью фокус остаётся на вкладке, а точка должна вернуться. -->
-          <span
+        {#if onClose}
+          <!-- С клавиатуры закрывает Delete. Нажатие мышью фокус не забирает: он остаётся в работе. -->
+          <button
+            type="button"
+            tabindex="-1"
+            aria-label={closeLabel(tab)}
             class={cn(
-              'grid h-5 w-5 place-items-center rounded-xs hover:bg-on-surface/8',
-              tab.dirty &&
-                'opacity-0 group-hover/work-tab:opacity-100 group-has-focus-visible/work-tab:opacity-100 pointer-coarse:opacity-100'
+              'relative grid w-8 shrink-0 cursor-pointer touch-manipulation place-items-center pointer-coarse:w-11',
+              FOCUS
             )}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={(event) => close(event, tab)}
           >
-            <Icon icon={faXmark} size="sm" class="" />
-          </span>
-          {#if tab.dirty}
-            <!-- На сенсорном экране крестик виден всегда, точка — у его угла. -->
+            <!-- focus-visible: после нажатия мышью фокус остаётся на вкладке, а точка должна вернуться.
+                 Соседство вкладки и кнопки, а не :has(): его нет в старых WebView. -->
             <span
               class={cn(
-                'pointer-events-none absolute inset-0 grid place-items-center text-[8px]',
-                'not-pointer-coarse:group-hover/work-tab:opacity-0 not-pointer-coarse:group-has-focus-visible/work-tab:opacity-0',
-                'pointer-coarse:translate-x-2.5 pointer-coarse:-translate-y-2.5'
+                'grid h-5 w-5 place-items-center rounded-xs hover:bg-on-surface/8',
+                tab.dirty &&
+                  'opacity-0 group-hover/work-tab:opacity-100 [[role=tab]:focus-visible+button_&]:opacity-100 pointer-coarse:opacity-100'
               )}
-              aria-hidden="true"
-              data-work-tab-dirty
             >
-              <Icon icon={faCircle} size={undefined} class="" />
+              <Icon icon={faXmark} size="sm" class="" />
             </span>
-          {/if}
-        </button>
+            {#if tab.dirty}
+              <!-- На сенсорном экране крестик виден всегда, точка — у его угла. -->
+              {@render dot(
+                cn(
+                  'pointer-events-none absolute inset-0',
+                  'not-pointer-coarse:group-hover/work-tab:opacity-0 not-pointer-coarse:[[role=tab]:focus-visible+button_&]:opacity-0',
+                  'pointer-coarse:translate-x-2.5 pointer-coarse:-translate-y-2.5'
+                )
+              )}
+            {/if}
+          </button>
+        {:else if tab.dirty}
+          {@render dot('w-8 shrink-0')}
+        {/if}
         {#if active}
           <span class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-primary"></span>
         {/if}

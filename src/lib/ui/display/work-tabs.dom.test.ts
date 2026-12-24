@@ -114,6 +114,14 @@ describe('WorkTabs: вид', () => {
     expect(shortcuts()).toEqual([null, null, null]);
   });
 
+  it('без onClose крестика нет, а точка несохранённой правки остаётся', () => {
+    const buttons = () => list().querySelectorAll('button').length;
+    const dots = () => list().querySelectorAll('[data-work-tab-dirty]').length;
+    expect([buttons(), dots()]).toEqual([3, 1]);
+    mountTabs({}, { closable: false });
+    expect([buttons(), dots()]).toEqual([0, 1]);
+  });
+
   it('полная подпись — в title', () => {
     expect(tab('a').querySelector('[title="Alpha"]')).not.toBeNull();
   });
