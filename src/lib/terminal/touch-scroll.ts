@@ -9,7 +9,7 @@ export interface TouchScrollTarget {
   /** Прокрутить на строку; палец сейчас в `point`. */
   scrollLine(direction: -1 | 1, point: { clientX: number; clientY: number }): void;
   lineHeight(): number;
-  /** Нажатие с дрожанием пальца. */
+  /** Нажатие с дрожанием пальца: ни одной строки не прокручено. */
   tap(): void;
 }
 
@@ -20,7 +20,8 @@ export interface TouchScrollTarget {
  */
 export function touchScroll(element: HTMLElement, target: TouchScrollTarget): () => void {
   // `y` сдвигается на каждую прокрученную строку; остаток пути ждёт следующего движения.
-  let gesture: { x: number; y: number; taken: boolean; held: boolean } | null = null;
+  // `held` — движение отменено хоть раз, `taken` — жест наш, `scrolled` — прокручена хоть строка.
+  let gesture: { x: number; y: number; held: boolean; taken: boolean; scrolled: boolean } | null = null;
 
   function start(event: TouchEvent) {
     const [touch] = event.touches;
@@ -28,11 +29,13 @@ export function touchScroll(element: HTMLElement, target: TouchScrollTarget): ()
     const onScrollbar = (event.target as Element).closest('.scrollbar');
     gesture =
       event.touches.length === 1 && !onScrollbar
-        ? { x: touch.clientX, y: touch.clientY, taken: false, held: false }
+        ? { x: touch.clientX, y: touch.clientY, held: false, taken: false, scrolled: false }
         : null;
   }
 
   function move(event: TouchEvent) {
+    // Второй палец мог лечь вне терминала: его touchstart сюда не приходит.
+    if (event.touches.length !== 1) gesture = null;
     if (!gesture) return;
     const touch = event.touches[0];
     const dx = touch.clientX - gesture.x;
@@ -57,19 +60,21 @@ export function touchScroll(element: HTMLElement, target: TouchScrollTarget): ()
     }
 
     event.preventDefault();
+    gesture.held = true;
     const height = target.lineHeight();
     if (!(height > 0)) return;
     // Палец вниз тянет к себе прежние строки.
     const direction = dy > 0 ? -1 : 1;
     for (let left = Math.abs(dy); left >= height; left -= height) {
       gesture.y -= direction * height;
+      gesture.scrolled = true;
       target.scrollLine(direction, touch);
     }
   }
 
   function end(event: TouchEvent) {
-    // Дрожание отменено — браузер может не прислать нажатие, которое ставит фокус.
-    if (event.type === 'touchend' && gesture?.held && !gesture.taken) target.tap();
+    // Движение отменено — браузер может не прислать нажатие, которое ставит фокус.
+    if (event.type === 'touchend' && gesture?.held && !gesture.scrolled) target.tap();
     gesture = null;
   }
 

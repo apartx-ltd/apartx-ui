@@ -593,6 +593,31 @@ describe('Terminal: прокрутка пальцем', () => {
     expect(lines()).toBe(0);
   });
 
+  it('второй палец лёг вне терминала — жест брошен, даже когда его убрали', async () => {
+    await mountLong();
+    touch('touchstart', [50, 100]);
+    // Свой touchstart второй палец присылает другому элементу, а в touches виден и здесь.
+    expect(touch('touchmove', [50, 150], [300, 700])).toBe(false);
+    expect(touch('touchmove', [50, 200])).toBe(false);
+    touch('touchend');
+    expect(lines()).toBe(0);
+    expect(document.activeElement).not.toBe(xterm.textarea);
+  });
+
+  it('движение короче строки — нажатие: фокус ставится', async () => {
+    await mountLong();
+    expect(swipe([50, 100], [50, 110])).toEqual([true]);
+    expect(lines()).toBe(0);
+    expect(document.activeElement).toBe(xterm.textarea);
+  });
+
+  it('прокрутил и вернулся — не нажатие', async () => {
+    await mountLong();
+    swipe([50, 100], [50, 120], [50, 100]);
+    expect(scrolled).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).not.toBe(xterm.textarea);
+  });
+
   it('полноэкранной программе уходят стрелки её режима', async () => {
     await mountLong();
     await term.write('\x1b[?1049h');

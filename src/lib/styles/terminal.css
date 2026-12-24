@@ -53,7 +53,8 @@
 /* --- xterm.js --------------------------------------------------------------------- */
 
 /*
- * Правила css/xterm.css пакета @xterm/xterm 6.0.0; чёрный фон и тени заменены токенами кита.
+ * Правила css/xterm.css пакета @xterm/xterm 6.0.0; чёрный фон и тени заменены токенами кита, перед
+ * каждым селектором — .k-terminal: xterm.js, который хост поставил сам, они не трогают.
  * При обновлении пакета сверить с его файлом.
  *
  * Copyright (c) 2014 The xterm.js authors. All rights reserved.
@@ -88,7 +89,7 @@
  *   other features.
  */
 
-.xterm {
+.k-terminal .xterm {
   cursor: text;
   position: relative;
   user-select: none;
@@ -96,19 +97,19 @@
   -webkit-user-select: none;
 }
 
-.xterm.focus,
-.xterm:focus {
+.k-terminal .xterm.focus,
+.k-terminal .xterm:focus {
   outline: none;
 }
 
-.xterm .xterm-helpers {
+.k-terminal .xterm .xterm-helpers {
   position: absolute;
   top: 0;
   /* The z-index of the helpers must be higher than the canvases in order for IMEs to appear on top. */
   z-index: 5;
 }
 
-.xterm .xterm-helper-textarea {
+.k-terminal .xterm .xterm-helper-textarea {
   padding: 0;
   border: 0;
   margin: 0;
@@ -126,7 +127,7 @@
   resize: none;
 }
 
-.xterm .composition-view {
+.k-terminal .xterm .composition-view {
   background: var(--color-surface-container-highest);
   color: var(--color-on-surface);
   display: none;
@@ -135,11 +136,11 @@
   z-index: 1;
 }
 
-.xterm .composition-view.active {
+.k-terminal .xterm .composition-view.active {
   display: block;
 }
 
-.xterm .xterm-viewport {
+.k-terminal .xterm .xterm-viewport {
   /* On OS X this is required in order for the scroll bar to appear fully opaque */
   background-color: var(--color-surface);
   overflow-y: scroll;
@@ -151,17 +152,17 @@
   bottom: 0;
 }
 
-.xterm .xterm-screen {
+.k-terminal .xterm .xterm-screen {
   position: relative;
 }
 
-.xterm .xterm-screen canvas {
+.k-terminal .xterm .xterm-screen canvas {
   position: absolute;
   left: 0;
   top: 0;
 }
 
-.xterm-char-measure-element {
+.k-terminal .xterm-char-measure-element {
   display: inline-block;
   visibility: hidden;
   position: absolute;
@@ -170,23 +171,23 @@
   line-height: normal;
 }
 
-.xterm.enable-mouse-events {
+.k-terminal .xterm.enable-mouse-events {
   /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */
   cursor: default;
 }
 
-.xterm.xterm-cursor-pointer,
-.xterm .xterm-cursor-pointer {
+.k-terminal .xterm.xterm-cursor-pointer,
+.k-terminal .xterm .xterm-cursor-pointer {
   cursor: pointer;
 }
 
-.xterm.column-select.focus {
+.k-terminal .xterm.column-select.focus {
   /* Column selection mode */
   cursor: crosshair;
 }
 
-.xterm .xterm-accessibility:not(.debug),
-.xterm .xterm-message {
+.k-terminal .xterm .xterm-accessibility:not(.debug),
+.k-terminal .xterm .xterm-message {
   position: absolute;
   left: 0;
   top: 0;
@@ -197,22 +198,22 @@
   pointer-events: none;
 }
 
-.xterm .xterm-accessibility-tree:not(.debug) *::selection {
+.k-terminal .xterm .xterm-accessibility-tree:not(.debug) *::selection {
   color: transparent;
 }
 
-.xterm .xterm-accessibility-tree {
+.k-terminal .xterm .xterm-accessibility-tree {
   font-family: monospace;
   user-select: text;
   white-space: pre;
 }
 
-.xterm .xterm-accessibility-tree > div {
+.k-terminal .xterm .xterm-accessibility-tree > div {
   transform-origin: left;
   width: fit-content;
 }
 
-.xterm .live-region {
+.k-terminal .xterm .live-region {
   position: absolute;
   left: -9999px;
   width: 1px;
@@ -220,42 +221,42 @@
   overflow: hidden;
 }
 
-.xterm-dim {
+.k-terminal .xterm-dim {
   /* Dim should not apply to background, so the opacity of the foreground color is applied
    * explicitly in the generated class and reset to 1 here */
   opacity: 1 !important;
 }
 
-.xterm-underline-1 { text-decoration: underline; }
-.xterm-underline-2 { text-decoration: double underline; }
-.xterm-underline-3 { text-decoration: wavy underline; }
-.xterm-underline-4 { text-decoration: dotted underline; }
-.xterm-underline-5 { text-decoration: dashed underline; }
+.k-terminal .xterm-underline-1 { text-decoration: underline; }
+.k-terminal .xterm-underline-2 { text-decoration: double underline; }
+.k-terminal .xterm-underline-3 { text-decoration: wavy underline; }
+.k-terminal .xterm-underline-4 { text-decoration: dotted underline; }
+.k-terminal .xterm-underline-5 { text-decoration: dashed underline; }
 
-.xterm-overline {
+.k-terminal .xterm-overline {
   text-decoration: overline;
 }
 
-.xterm-overline.xterm-underline-1 { text-decoration: overline underline; }
-.xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }
-.xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }
-.xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }
-.xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }
+.k-terminal .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }
+.k-terminal .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }
+.k-terminal .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }
+.k-terminal .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }
+.k-terminal .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }
 
-.xterm-strikethrough {
+.k-terminal .xterm-strikethrough {
   text-decoration: line-through;
 }
 
-.xterm-screen .xterm-decoration-container .xterm-decoration {
+.k-terminal .xterm-screen .xterm-decoration-container .xterm-decoration {
   z-index: 6;
   position: absolute;
 }
 
-.xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {
+.k-terminal .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {
   z-index: 7;
 }
 
-.xterm-decoration-overview-ruler {
+.k-terminal .xterm-decoration-overview-ruler {
   z-index: 8;
   position: absolute;
   top: 0;
@@ -263,7 +264,7 @@
   pointer-events: none;
 }
 
-.xterm-decoration-top {
+.k-terminal .xterm-decoration-top {
   z-index: 2;
   position: relative;
 }
@@ -271,17 +272,17 @@
 /* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */
 
 /* xterm.js customization: Override xterm's cursor style */
-.xterm .xterm-scrollable-element > .scrollbar {
+.k-terminal .xterm .xterm-scrollable-element > .scrollbar {
   cursor: default;
 }
 
 /* Arrows */
-.xterm .xterm-scrollable-element > .scrollbar > .scra {
+.k-terminal .xterm .xterm-scrollable-element > .scrollbar > .scra {
   cursor: pointer;
   font-size: 11px !important;
 }
 
-.xterm .xterm-scrollable-element > .visible {
+.k-terminal .xterm .xterm-scrollable-element > .visible {
   opacity: 1;
 
   /* Background rule added for IE9 - to allow clicks on dom node */
@@ -292,22 +293,22 @@
   z-index: 11;
 }
 
-.xterm .xterm-scrollable-element > .invisible {
+.k-terminal .xterm .xterm-scrollable-element > .invisible {
   opacity: 0;
   pointer-events: none;
 }
 
-.xterm .xterm-scrollable-element > .invisible.fade {
+.k-terminal .xterm .xterm-scrollable-element > .invisible.fade {
   transition: opacity 800ms linear;
 }
 
 /* Scrollable Content Inset Shadow */
-.xterm .xterm-scrollable-element > .shadow {
+.k-terminal .xterm .xterm-scrollable-element > .shadow {
   position: absolute;
   display: none;
 }
 
-.xterm .xterm-scrollable-element > .shadow.top {
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top {
   display: block;
   top: 0;
   left: 3px;
@@ -316,7 +317,7 @@
   box-shadow: var(--color-shadow) 0 6px 6px -6px inset;
 }
 
-.xterm .xterm-scrollable-element > .shadow.left {
+.k-terminal .xterm .xterm-scrollable-element > .shadow.left {
   display: block;
   top: 3px;
   left: 0;
@@ -325,7 +326,7 @@
   box-shadow: var(--color-shadow) 6px 0 6px -6px inset;
 }
 
-.xterm .xterm-scrollable-element > .shadow.top-left-corner {
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top-left-corner {
   display: block;
   top: 0;
   left: 0;
@@ -333,6 +334,6 @@
   width: 3px;
 }
 
-.xterm .xterm-scrollable-element > .shadow.top.left {
+.k-terminal .xterm .xterm-scrollable-element > .shadow.top.left {
   box-shadow: var(--color-shadow) 6px 0 6px -6px inset;
 }
