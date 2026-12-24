@@ -30,7 +30,10 @@ it('ошибка загрузки: write завершается, в консол
   await expect(host.term.write('after')).resolves.toBeUndefined();
   host.term.clear();
   host.term.focus();
-  document.querySelector<HTMLButtonElement>('[data-terminal-key="esc"]')!.click();
+  flushSync();
+  const keys = [...document.querySelectorAll<HTMLButtonElement>('[data-terminal-key]')];
+  expect(keys).toHaveLength(7);
+  expect(keys.every((key) => key.disabled)).toBe(true);
 
   expect(host.term.getSize()).toBeNull();
   expect(logged).toHaveBeenCalledTimes(1);

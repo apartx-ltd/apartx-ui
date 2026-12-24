@@ -1,11 +1,18 @@
-// На сервере терминал — пустая область: библиотеку он грузит только в браузере.
-import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
-import { compile } from 'svelte/compiler';
+// На сервере терминал — пустая область: xterm.js грузится только в браузере, и сам импорт компонента
+// в Node не должен его тянуть (именованный импорт из пакета CommonJS там падает).
+import { expect, it, vi } from 'vitest';
+import { render } from 'svelte/server';
+import { Terminal } from './index';
 
-it('серверная сборка компонента не импортирует xterm статически', () => {
-  const source = readFileSync('src/lib/terminal/Terminal.svelte', 'utf8');
-  const { js } = compile(source, { generate: 'server', filename: 'Terminal.svelte' });
-  expect(js.code).not.toMatch(/^import .*@xterm/m);
-  expect(js.code).toMatch(/import\('@xterm\/xterm'\)/);
+const loaded = vi.hoisted(() => ({ xterm: false }));
+vi.mock('@xterm/xterm', () => {
+  loaded.xterm = true;
+  return {};
+});
+
+it('рендерит пустую область и не трогает xterm', () => {
+  const { body } = render(Terminal, { props: { label: 'Shell' } });
+  const html = body.replace(/<!--.*?-->/g, '');
+  expect(html).toMatch(/^<div class="k-terminal [^"]*"><div class="[^"]*"><div class="[^"]*"><\/div><\/div>\s*<\/div>$/);
+  expect(loaded.xterm).toBe(false);
 });

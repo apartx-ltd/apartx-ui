@@ -17,6 +17,8 @@ const HELP = [
   'size    size of the terminal in characters',
   'flood   5 MiB of output in parts of 32 KiB (Ctrl+C stops it)',
   'link    a link sent by the program: it does not open',
+  'pager   full-screen program: arrows, wheel or a finger scroll, q quits',
+  'mouse   the same, but it asks for mouse reports',
   'clear   clear the screen',
   'exit    end the session: output stays, input is off',
 ];
@@ -37,6 +39,32 @@ export function createFakeShell(terminal: ShellTerminal, onExit: () => void) {
   let ahead = '';
   let running = false;
   let stopped = false;
+  // Полноэкранная программа забирает весь ввод себе.
+  let program: ((data: string) => void) | null = null;
+
+  /** Второй экран, как у less: прежний вывод возвращается после выхода. */
+  async function pager(mouse: boolean) {
+    const last = 200;
+    let top = 1;
+    const draw = (received: string) => {
+      const rows = terminal.getSize()?.rows ?? 24;
+      const body = Array.from({ length: rows - 1 }, (_, i) => `line ${top + i}\x1b[K`).join('\r\n');
+      return terminal.write(`\x1b[H${body}\r\n\x1b[7m${received} q quits\x1b[0m\x1b[K`);
+    };
+    await terminal.write(`\x1b[?1049h\x1b[?25l${mouse ? '\x1b[?1000h\x1b[?1006h' : ''}`);
+    await draw('');
+    await new Promise<void>((quit) => {
+      program = (data) => {
+        if (data === 'q' || data === '\x03') return quit();
+        // Стрелки и отчёты колеса: 64 — вверх, 65 — вниз.
+        if (/^\x1b(\[A|\[<64;)/.test(data)) top = Math.max(1, top - 1);
+        else if (/^\x1b(\[B|\[<65;)/.test(data)) top = Math.min(last, top + 1);
+        void draw(data.replace(/\x1b/g, '^['));
+      };
+    });
+    program = null;
+    await terminal.write('\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[?1049l');
+  }
 
   async function flood() {
     const row = `${'0123456789abcdef'.repeat(4)}\r\n`;
@@ -72,6 +100,10 @@ export function createFakeShell(terminal: ShellTerminal, onExit: () => void) {
       case 'link':
         await terminal.write('\x1b]8;;https://example.com\x1b\\example.com\x1b]8;;\x1b\\\r\n');
         break;
+      case 'pager':
+      case 'mouse':
+        await pager(command === 'mouse');
+        break;
       case 'clear':
         terminal.clear();
         break;
@@ -92,6 +124,10 @@ export function createFakeShell(terminal: ShellTerminal, onExit: () => void) {
 
   function input(data: string | Uint8Array) {
     if (typeof data !== 'string') return;
+    if (program) {
+      program(data);
+      return;
+    }
     if (running) {
       if (data === '\x03') stopped = true;
       else ahead += data;

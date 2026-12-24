@@ -17,12 +17,16 @@
   import { cn } from '../ui/utils/cn';
   import { applyCtrl, keySequence, type TerminalKey } from './keys';
   import { readTerminalTheme } from './theme';
+  import { touchScroll } from './touch-scroll';
   import TerminalKeys from './TerminalKeys.svelte';
 
   interface TerminalProps {
     /** Имя терминала для скринридера. */
     label: string;
-    /** Ввод не принимается, вывод остаётся. */
+    /**
+     * Ввод не принимается, вывод остаётся, и его можно прокручивать. Ответы терминала на запросы
+     * программы тоже не уходят: `onData` молчит совсем.
+     */
     disabled?: boolean;
     /** Ряд клавиш Esc, Tab, Ctrl и стрелок; `auto` — когда указатель грубый (палец). */
     keyRow?: 'auto' | boolean;
@@ -59,6 +63,7 @@
   let fitAddon: FitAddon | null = null;
   // Снят или не загрузился: писать больше некуда.
   let closed = false;
+  let failed = $state(false);
 
   let coarse = $state(false);
   let narrow = $state(false);
@@ -74,8 +79,10 @@
     fail: (error: unknown) => void;
   }
 
-  // Части, пришедшие до загрузки библиотеки.
+  // Части, пришедшие раньше, чем накопленное отдано xterm. Не раньше, чем он создан: между этим
+  // первый замер зовёт onResize, и запись хоста оттуда обогнала бы накопленное.
   let queue: Part[] = [];
+  let flushed = false;
   // Незавершённые обещания: xterm после снятия может и не позвать обратно.
   const pending = new Set<() => void>();
 
@@ -83,7 +90,6 @@
     try {
       target.write(data, done);
     } catch (error) {
-      // Хост писал, не дожидаясь, и накопил больше 50 МБ: xterm часть отбросил.
       fail(error);
     }
   }
@@ -107,7 +113,7 @@
           reject(error);
         },
       };
-      if (xterm) send(xterm, part);
+      if (xterm && flushed) send(xterm, part);
       else queue.push(part);
     });
   }
@@ -121,6 +127,9 @@
   /**
    * Пишет часть вывода и завершается, когда она обработана. Байты отдаются как есть: символ,
    * разрезанный между частями, терминал склеит сам.
+   *
+   * Отказ — только у хоста, который пишет, не дожидаясь: когда необработанного накопилось больше
+   * 50 МБ, xterm отбрасывает новую часть.
    */
   export function write(data: string | Uint8Array): Promise<void> {
     return enqueue(data);
@@ -172,10 +181,19 @@
 
   // --- Ввод ---
 
+  // Идёт событие paste: xterm отдаёт вставленное тем же onData, и один символ не отличить от нажатия.
+  let pasting = false;
+
+  function handlePaste() {
+    pasting = true;
+    // Не микрозадача: она успела бы раньше обработчика xterm. Набрать за это время нечего.
+    setTimeout(() => (pasting = false));
+  }
+
   function handleData(data: string) {
-    // Залипший Ctrl достаётся одному символу. Вставка длиннее, а ответы терминала на запросы
-    // программы (они приходят сюда же, и xterm их не помечает) начинаются с ESC.
-    if (ctrl && !data.startsWith('\x1b') && [...data].length === 1) {
+    // Залипший Ctrl достаётся одному символу. Ответы терминала на запросы программы приходят сюда
+    // же, xterm их не помечает, но все они начинаются с ESC.
+    if (ctrl && !pasting && !data.startsWith('\x1b') && [...data].length === 1) {
       ctrl = false;
       data = applyCtrl(data);
     }
@@ -187,6 +205,47 @@
     const sequence = keySequence(key, { ctrl, appCursor: xterm.modes.applicationCursorKeysMode });
     ctrl = false;
     xterm.input(sequence);
+  }
+
+  // --- Прокрутка пальцем ---
+
+  /** Колесо в xterm сейчас достаётся программе (стрелки или отчёты мыши), а не истории. */
+  function wheelGoesToProgram(term: XTerm): boolean {
+    // Ввода нет — программе ничего не уйдёт, остаётся читать историю.
+    if (disabled) return false;
+    const mouse = term.modes.mouseTrackingMode;
+    return term.buffer.active.type === 'alternate' || scrollback === 0 || (mouse !== 'none' && mouse !== 'x10');
+  }
+
+  /** Терминал на один палец отвечает так же, как на колесо мыши. */
+  function listenTouch(term: XTerm): () => void {
+    const screen = host.querySelector<HTMLElement>('.xterm-screen')!;
+    return touchScroll(host, {
+      lineHeight: () => screen.clientHeight / term.rows,
+      tap: () => term.focus(),
+      canScroll: (direction) => {
+        if (wheelGoesToProgram(term)) return true;
+        const { viewportY, baseY } = term.buffer.active;
+        return direction < 0 ? viewportY > 0 : viewportY < baseY;
+      },
+      scrollLine: (direction, { clientX, clientY }) => {
+        if (!wheelGoesToProgram(term)) {
+          term.scrollLines(direction);
+          return;
+        }
+        // Что именно послать, решает сам xterm: ему достаётся колесо на одну строку.
+        screen.dispatchEvent(
+          new WheelEvent('wheel', {
+            deltaY: direction,
+            deltaMode: WheelEvent.DOM_DELTA_LINE,
+            clientX,
+            clientY,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      },
+    });
   }
 
   // --- Жизнь компонента ---
@@ -206,7 +265,7 @@
   });
 
   $effect(() => {
-    if (disabled || !showKeys) ctrl = false;
+    if (disabled || failed || !showKeys) ctrl = false;
   });
 
   $effect(() => {
@@ -262,9 +321,16 @@
     const resizeObserver = new ResizeObserver(scheduleMeasure);
     resizeObserver.observe(host);
 
+    // На погружении: дальше xterm событие не пускает.
+    host.addEventListener('paste', handlePaste, true);
+    const stopTouch = listenTouch(term);
+    const box = host;
+
     fitAddon = fit;
     xterm = term;
     return () => {
+      box.removeEventListener('paste', handlePaste, true);
+      stopTouch();
       resizeObserver.disconnect();
       themeObserver.disconnect();
       cancelAnimationFrame(frame);
@@ -285,6 +351,7 @@
       .catch((error) => {
         if (closed) return;
         console.error('[apartx-ui] Terminal: xterm.js failed to start', error);
+        failed = true;
         close();
       })
       .then(() => {
@@ -295,9 +362,11 @@
         try {
           measure();
         } finally {
+          // Хост мог снять компонент из onResize: тогда очередь уже пуста.
           for (const part of queue) send(term, part);
           queue = [];
-          if (focusOnReady) term.focus();
+          flushed = true;
+          if (focusOnReady && !closed) term.focus();
         }
       });
 
@@ -318,7 +387,7 @@
       {label}
       labels={keyLabels}
       {ctrl}
-      {disabled}
+      disabled={disabled || failed}
       onCtrlChange={(next) => (ctrl = next)}
       onKey={handleKey}
     />

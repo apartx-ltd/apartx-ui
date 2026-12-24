@@ -230,6 +230,35 @@ describe('Terminal: вывод', () => {
     expect(mediaOf(COARSE).listeners.size + mediaOf(NARROW).listeners.size).toBe(0);
   });
 
+  it('снятие отключает наблюдателя темы', async () => {
+    // Ошибка из чужого колбэка тест не роняет, поэтому считаются сами наблюдатели за <html>.
+    const watching = new Set<MutationObserver>();
+    const { observe, disconnect } = MutationObserver.prototype;
+    vi.spyOn(MutationObserver.prototype, 'observe').mockImplementation(function (this: MutationObserver, node, init) {
+      if (node === document.documentElement) watching.add(this);
+      observe.call(this, node, init);
+    });
+    vi.spyOn(MutationObserver.prototype, 'disconnect').mockImplementation(function (this: MutationObserver) {
+      watching.delete(this);
+      disconnect.call(this);
+    });
+    await mountTerminal();
+    expect(watching.size).toBe(1);
+    unmount(comp!);
+    comp = null;
+    expect(watching.size).toBe(0);
+  });
+
+  it('отброшенная xterm часть (больше 50 МБ без ожидания) — отказ write', async () => {
+    await mountTerminal();
+    const discarded = new Error('write data discarded');
+    vi.spyOn(xterm, 'write').mockImplementation(() => {
+      throw discarded;
+    });
+    await expect(term.write('x')).rejects.toBe(discarded);
+    expect(() => term.clear()).not.toThrow();
+  });
+
   it('clear убирает то, что записано до него, и не трогает записанное после', async () => {
     await mountTerminal();
     void term.write('one\r\ntwo\r\n');
@@ -299,6 +328,25 @@ describe('Terminal: размер', () => {
     expect(line(1)).toBe('ab');
   });
 
+  it('write из первого onResize идёт после накопленного', async () => {
+    created.proposed = { cols: 40, rows: 5 };
+    let inside!: Promise<void>;
+    mountCold({ onResize: () => (inside = term.write('c')) });
+    void term.write('a');
+    await term.write('b');
+    await inside;
+    expect(line(0)).toBe('abc');
+  });
+
+  it('clear из первого onResize стирает накопленное', async () => {
+    created.proposed = { cols: 40, rows: 5 };
+    mountCold({ onResize: () => term.clear() });
+    await term.write('one\r\ntwo\r\n');
+    await term.write('three');
+    expect(line(0)).toBe('three');
+    expect(line(1)).toBe('');
+  });
+
   it('шрифт 13px, на узком экране 14px', async () => {
     await mountTerminal();
     expect(xterm.options.fontSize).toBe(13);
@@ -352,6 +400,20 @@ describe('Terminal: ввод', () => {
     expect(data).toEqual(['ls', '\x1b[200~c\x1b[201~']);
     flushSync();
     expect(isPressed()).toBe('true');
+  });
+
+  it('вставка одного символа — не нажатие: Ctrl не снимает', async () => {
+    await mountTerminal();
+    press('ctrl');
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: { getData: () => 'c' } });
+    xterm.textarea!.dispatchEvent(event);
+    flushSync();
+    expect(data).toEqual(['c']);
+    expect(isPressed()).toBe('true');
+    await new Promise((resolve) => setTimeout(resolve));
+    type('c');
+    expect(data).toEqual(['c', '\x03']);
   });
 
   it('ответ xterm на запрос программы проходит и Ctrl не снимает', async () => {
@@ -459,6 +521,119 @@ describe('Terminal: ряд клавиш', () => {
     flushSync();
     type('c');
     expect(data).toEqual(['c']);
+  });
+});
+
+describe('Terminal: прокрутка пальцем', () => {
+  type Point = [x: number, y: number];
+
+  function touch(name: string, ...points: Point[]) {
+    const event = new Event(name, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: points.map(([clientX, clientY]) => ({ clientX, clientY })) });
+    root.querySelector('.xterm-screen')!.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+  /** Ведёт палец по точкам; ответ — забрал ли терминал каждое движение у страницы. */
+  function swipe(...points: Point[]) {
+    touch('touchstart', points[0]);
+    const taken = points.slice(1).map((point) => touch('touchmove', point));
+    touch('touchend');
+    return taken;
+  }
+
+  // Область 400px на 24 строки: строка — 400 / 24 ≈ 16.7px.
+  let scrolled: ReturnType<typeof vi.spyOn>;
+  async function mountLong(props: Partial<TerminalProps> = {}) {
+    await mountTerminal(props);
+    await term.write('row\r\n'.repeat(60));
+    data.length = 0;
+    // Ячейка в jsdom нулевая, и сам xterm с места не сдвинется.
+    scrolled = vi.spyOn(xterm, 'scrollLines').mockImplementation(() => {});
+  }
+  const lines = () => scrolled.mock.calls.reduce((sum: number, [n]: any) => sum + n, 0);
+
+  it('палец вниз показывает прежние строки, страница стоит', async () => {
+    await mountLong();
+    expect(swipe([50, 100], [50, 110], [50, 135])).toEqual([true, true]);
+    expect(lines()).toBe(-2);
+    expect(data).toEqual([]);
+  });
+
+  it('внизу палец вверх остаётся странице', async () => {
+    await mountLong();
+    expect(swipe([50, 200], [50, 180], [50, 100])).toEqual([false, false]);
+    expect(lines()).toBe(0);
+  });
+
+  it('первое же мелкое движение не отдаёт жест странице', async () => {
+    await mountLong();
+    expect(swipe([50, 100], [50, 102], [50, 120])).toEqual([true, true]);
+    expect(lines()).toBe(-1);
+    // Прокручивать некуда — страница получает жест сразу.
+    expect(swipe([50, 100], [50, 98], [50, 80])).toEqual([false, false]);
+  });
+
+  it('нажатие с дрожанием ставит фокус и ничего не прокручивает, прокрутка фокуса не ставит', async () => {
+    await mountLong();
+    swipe([50, 100], [50, 150]);
+    expect(document.activeElement).not.toBe(xterm.textarea);
+    scrolled.mockClear();
+    swipe([50, 100], [51, 102]);
+    expect(document.activeElement).toBe(xterm.textarea);
+    expect(lines()).toBe(0);
+  });
+
+  it('горизонтальное движение и два пальца — браузеру', async () => {
+    await mountLong();
+    expect(swipe([50, 100], [80, 110], [80, 200])).toEqual([false, false]);
+    touch('touchstart', [50, 100]);
+    touch('touchstart', [50, 100], [90, 100]);
+    expect(touch('touchmove', [50, 150], [90, 150])).toBe(false);
+    expect(touch('touchmove', [50, 200])).toBe(false);
+    expect(lines()).toBe(0);
+  });
+
+  it('полноэкранной программе уходят стрелки её режима', async () => {
+    await mountLong();
+    await term.write('\x1b[?1049h');
+    expect(swipe([50, 200], [50, 180], [50, 165])).toEqual([true, true]);
+    await term.write('\x1b[?1h');
+    swipe([50, 100], [50, 120]);
+    expect(data).toEqual(['\x1b[B', '\x1b[B', '\x1bOA']);
+  });
+
+  it('программа просила мышь — уходит отчёт колеса, а не прокрутка', async () => {
+    await mountLong();
+    await term.write('\x1b[?1000h\x1b[?1006h');
+    const wheel = vi.fn();
+    root.addEventListener('wheel', wheel);
+    xterm.element!.addEventListener('wheel', wheel);
+    expect(swipe([50, 100], [50, 120])).toEqual([true]);
+    expect(wheel.mock.calls[0][0]).toMatchObject({ deltaY: -1, deltaMode: 1, clientX: 50, clientY: 120 });
+    expect(lines()).toBe(0);
+  });
+
+  it('disabled: история читается, даже если программа не вернула мышь; полный экран — странице', async () => {
+    await mountLong();
+    await term.write('\x1b[?1000h');
+    host.set({ disabled: true });
+    flushSync();
+    expect(swipe([50, 100], [50, 120])).toEqual([true]);
+    expect(lines()).toBe(-1);
+    await term.write('\x1b[?1049h');
+    expect(swipe([50, 100], [50, 120])).toEqual([false]);
+    expect(data).toEqual([]);
+  });
+
+  it('после снятия касания не слушаются', async () => {
+    await mountLong();
+    const box = xterm.element!.parentElement!;
+    const removed = vi.spyOn(box, 'removeEventListener');
+    unmount(comp!);
+    comp = null;
+    expect(removed.mock.calls.map(([name]) => name)).toEqual(
+      expect.arrayContaining(['touchstart', 'touchmove', 'touchend', 'touchcancel', 'paste']),
+    );
   });
 });
 
