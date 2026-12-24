@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { undo } from '@codemirror/commands';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
@@ -316,6 +316,85 @@ describe('CodeEditor: подпись и ошибка', () => {
     expect(content.getAttribute('aria-label')).toBe('Config');
     expect(content.hasAttribute('aria-labelledby')).toBe(false);
     expect(root.textContent).not.toContain('Config');
+  });
+});
+
+// Диалог слушает Tab и Escape выше редактора и на preventDefault не смотрит.
+describe('CodeEditor: Tab и Escape внутри диалога', () => {
+  const CODES: Record<string, number> = { Tab: 9, Escape: 27, f: 70, x: 88, Shift: 16 };
+
+  afterEach(() => vi.useRealTimers());
+
+  /** Дошла ли клавиша до блока, в котором стоит редактор. */
+  function reaches(key: string, init: KeyboardEventInit = {}, target: Element = content) {
+    const outer = vi.fn();
+    root.addEventListener('keydown', outer);
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key, keyCode: CODES[key], bubbles: true, cancelable: true, ...init }),
+    );
+    root.removeEventListener('keydown', outer);
+    return outer.mock.calls.length > 0;
+  }
+
+  it('fill: Tab с отступом остаётся в редакторе, после Escape — уходит наружу', () => {
+    mountEditor({ value: 'a', size: 'fill' });
+    expect(reaches('Tab')).toBe(false);
+    expect(host.value).toBe('  a');
+    expect(reaches('Escape')).toBe(false);
+    expect(reaches('Tab')).toBe(true);
+    expect(host.value).toBe('  a');
+  });
+
+  it('fill: Escape закрывает поиск и наружу не выходит', () => {
+    mountEditor({ value: 'a', size: 'fill' });
+    reaches('f', { ctrlKey: true });
+    const search = root.querySelector('.cm-search [name=search]')!;
+    expect(reaches('Escape', {}, search)).toBe(false);
+    expect(root.querySelector('.cm-search')).toBeNull();
+  });
+
+  it('fill: первый Escape остаётся, второй подряд выходит', () => {
+    mountEditor({ value: 'a', size: 'fill' });
+    expect(reaches('Escape')).toBe(false);
+    reaches('Shift');
+    expect(reaches('Escape')).toBe(true);
+  });
+
+  it('fill: другая клавиша и две секунды начинают счёт заново', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    mountEditor({ value: 'a', size: 'fill' });
+    expect(reaches('Escape')).toBe(false);
+    reaches('x');
+    expect(reaches('Escape')).toBe(false);
+    vi.setSystemTime(Date.now() + 2001);
+    expect(reaches('Escape')).toBe(false);
+    // Режим «Tab уводит» у CodeMirror живёт столько же.
+    vi.setSystemTime(Date.now() + 2001);
+    expect(reaches('Tab')).toBe(false);
+  });
+
+  it('field: Escape и Tab — хосту, а Escape, снявший выделение, — редактору', () => {
+    mountEditor({ value: 'abc' });
+    expect(reaches('Escape')).toBe(true);
+    expect(reaches('Tab')).toBe(true);
+    view.dispatch({ selection: { anchor: 0, head: 2 } });
+    expect(reaches('Escape')).toBe(false);
+    expect(view.state.selection.main.empty).toBe(true);
+  });
+
+  it('остальные клавиши проходят, даже обработанные', () => {
+    mountEditor({ value: 'a', size: 'fill' });
+    expect(reaches('f', { ctrlKey: true })).toBe(true);
+    expect(reaches('x')).toBe(true);
+  });
+
+  it('снимается вместе с редактором', () => {
+    mountEditor({ value: 'a', size: 'fill' });
+    const box = root.querySelector('.k-code')!;
+    const removed = vi.spyOn(box, 'removeEventListener');
+    unmount(comp!);
+    comp = null;
+    expect(removed.mock.calls.map(([name]) => name)).toContain('keydown');
   });
 });
 

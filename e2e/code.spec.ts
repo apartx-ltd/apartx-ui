@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll } from './helpers';
+import { expectNoSidewaysScroll, openOverlay } from './helpers';
 
 // Редактор кода и разница: то, чего не видит jsdom, — настоящий ввод, раскладка, прокрутка и цвета.
 // `.cm-content` появляется только после монтирования, поэтому отдельно ждать гидратации не нужно.
@@ -40,6 +40,59 @@ test.describe('набор текста', () => {
     expect(await fill.locator('.cm-line').first().evaluate((el) => el.textContent)).toBe('  word');
     expect(await hasFocus(fill)).toBe(true);
   });
+});
+
+// Редактор — последняя остановка Tab в диалоге: именно с неё диалог переводит фокус по кругу.
+test.describe('редактор в диалоге', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Edit document' });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/code');
+    await openOverlay(page, 'code-dialog-open', 'code-dialog');
+    await content(page, 'code-dialog').click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('word');
+  });
+
+  test('Tab делает отступ и не уводит фокус', async ({ page }) => {
+    const editor = content(page, 'code-dialog');
+    await page.keyboard.press('Tab');
+    expect(await editor.locator('.cm-line').first().evaluate((el) => el.textContent)).toBe('  word');
+    expect(await hasFocus(editor)).toBe(true);
+  });
+
+  test('Escape закрывает поиск, а не диалог', async ({ page }) => {
+    const search = page.getByTestId('code-dialog').locator('.cm-search');
+    await page.keyboard.press('ControlOrMeta+f');
+    await expect(search.locator('[name=search]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toHaveCount(0);
+    await expectStaysOpen(page);
+    expect(await hasFocus(content(page, 'code-dialog'))).toBe(true);
+  });
+
+  test('один Escape диалог не закрывает, второй закрывает', async ({ page }) => {
+    await page.keyboard.press('Escape');
+    await expectStaysOpen(page);
+    // Два нажатия, а не одно: под нагрузкой с первого могло пройти больше двух секунд, и счёт начался бы заново.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test('Escape, затем Tab — фокус уходит к кнопке диалога, диалог открыт', async ({ page }) => {
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    await expect(dialog(page).getByRole('button').first()).toBeFocused();
+    await expect(content(page, 'code-dialog')).toHaveText('word');
+  });
+
+  /** Закрытие идёт с анимацией: ждём дольше неё. */
+  async function expectStaysOpen(page: Page) {
+    await page.waitForTimeout(400);
+    await expect(page.getByTestId('code-dialog')).toBeVisible();
+    await expect(content(page, 'code-dialog')).toHaveText('word');
+  }
 });
 
 test('1 MiB в одну строку: открывается, прокручивается колесом, DOM не растёт', async ({ page }) => {

@@ -108,7 +108,7 @@ export const baseExtensions: Extension = [
 
 /**
  * Только «на всю область». `Tab` здесь делает отступ; уйти с клавиатуры можно через `Esc`, затем
- * `Tab` — это встроено в CodeMirror. В поле формы `Tab` не занят и ведёт к следующему полю.
+ * `Tab` — это встроено в CodeMirror; что из этого видит хост — `contain-keys.ts`. В поле формы `Tab` не занят и ведёт к следующему полю.
  */
 export const fillExtensions: Extension = [
   lineNumbers(),

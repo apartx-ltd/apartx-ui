@@ -13,6 +13,7 @@
   import { Compartment, EditorState, type Extension } from '@codemirror/state';
   import { EditorView, placeholder as placeholderExtension } from '@codemirror/view';
   import { cn } from '../ui/utils/cn';
+  import { containKeys } from './contain-keys';
   import { baseExtensions, fillExtensions, languageExtension, softWrap, toDoc, type CodeLanguage } from './setup';
 
   interface CodeEditorProps {
@@ -165,7 +166,9 @@
       known = value ?? '';
       view = new EditorView({ parent, state: createState(known) });
     });
+    const releaseKeys = containKeys(parent, { keepEscape: untrack(() => !field) });
     return () => {
+      releaseKeys();
       view?.destroy();
       view = null;
       focused = false;

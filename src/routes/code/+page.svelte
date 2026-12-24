@@ -2,6 +2,7 @@
   import { CodeDiff, CodeEditor, type CodeLanguage } from '$lib/code';
   import { Button } from '$lib/ui/display';
   import { Switch } from '$lib/ui/forms';
+  import { Dialog } from '$lib/ui/overlays';
   import { Segment } from '$lib/ui/structure';
 
   const JSON_SAMPLE = JSON.stringify(
@@ -48,6 +49,9 @@
   let language = $state<CodeLanguage>('json');
   let readonly = $state(false);
   let documents = $state<Record<CodeLanguage, string>>({ json: JSON_SAMPLE, yaml: YAML_SAMPLE, text: '' });
+
+  let dialogOpen = $state(false);
+  let dialogText = $state(YAML_SAMPLE);
 
   // Разница: правка, удаление, вставка и длинный неизменный кусок между ними.
   const chapters = Array.from({ length: 12 }, (_, i) => `  - name: "Chapter ${i + 1}"\n    pages: ${10 + i}`);
@@ -123,6 +127,21 @@
     <div class="h-80 overflow-hidden rounded-sm border border-outline-variant" data-testid="code-fill">
       <CodeEditor bind:value={documents[language]} {language} {readonly} size="fill" label="Document" />
     </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-3">
+    <h2 class="text-title-md">In a dialog</h2>
+    <p class="text-body-md text-on-surface-variant">
+      Tab indents and the first Esc stays in the editor: after it Tab leaves, and a second Esc closes the dialog.
+    </p>
+    <Button variant="tonal" class="" onclick={() => (dialogOpen = true)} data-testid="code-dialog-open">
+      Edit in a dialog
+    </Button>
+    <Dialog bind:open={dialogOpen} title="Edit document" layout="flush">
+      <div class="h-72" data-testid="code-dialog">
+        <CodeEditor bind:value={dialogText} language="yaml" size="fill" label="Document in a dialog" />
+      </div>
+    </Dialog>
   </section>
 
   <section class="flex flex-col gap-3">
