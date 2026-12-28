@@ -32,8 +32,13 @@
    * Retry re-mounts the `<img>` (via `{#key}`) so the URL is never mutated —
    * safe for signed/tokenised links.
    *
+   * Server HTML shows the photo as is; the skeleton and the fade-in only appear
+   * after mount, and only if the photo has not loaded by then.
+   *
    * @example
    *   <Image src={url} alt="Cover" ratio={16 / 9} class="rounded-lg" />
+   *   <Image src={url} srcset="s.jpg 480w, m.jpg 800w" sizes="100vw" ratio={3 / 2}
+   *          width={1080} height={720} loading="eager" fetchpriority="high" />
    *   <Image src={url} class="h-48 w-full" fit="contain" />
    *   <Image src={url} ratio={1} errorText="Photo unavailable" retryText="Retry"
    *          onStatusChange={(s) => track('img', s)} onRetry={() => track('img_retry')} />
@@ -44,6 +49,11 @@
     ratio,
     fit = 'cover',
     loading = 'lazy',
+    srcset,
+    sizes,
+    width,
+    height,
+    fetchpriority,
     errorText = 'Couldn’t load image',
     retryText = 'Try again',
     showError = true,
@@ -61,6 +71,15 @@
     fit?: 'cover' | 'contain';
     /** Native lazy/eager loading hint, forwarded to the `<img>`. Defaults to lazy. */
     loading?: 'lazy' | 'eager';
+    /** Candidate files for the `<img>`, e.g. `a.jpg 480w, b.jpg 800w`; `src` stays the fallback. */
+    srcset?: string;
+    /** Rendered width per viewport for picking from `srcset`, e.g. `(min-width: 768px) 50vw, 100vw`. */
+    sizes?: string;
+    /** Intrinsic size attributes of the `<img>`. The box still sets the rendered size (`ratio` / `class`). */
+    width?: number | string;
+    height?: number | string;
+    /** Fetch priority hint, forwarded to the `<img>`. */
+    fetchpriority?: 'high' | 'low' | 'auto';
     /** Status text shown when the image fails to load. */
     errorText?: string;
     /** Retry button label. */
@@ -94,11 +113,32 @@
     onStatusChange?.(next);
   }
 
+  let imgEl = $state<HTMLImageElement>();
+  // False in server HTML and until the first effect: the photo must be visible
+  // without JavaScript, so opacity-0 and the skeleton only apply once mounted.
+  let mounted = $state(false);
+
+  // The browser may have finished with the <img> before hydration, when no
+  // load/error handler was attached yet — read the outcome off the element.
+  function settleFromElement() {
+    if (!src || !imgEl?.complete) return;
+    if (imgEl.naturalWidth === 0) {
+      setStatus('error');
+      return;
+    }
+    loadedSrcs.add(src);
+    setStatus('loaded');
+  }
+
   // Reset whenever the source changes (cached → loaded, no src → error). untrack
   // so the status read/write and the callback don't register as effect deps.
   $effect(() => {
     void src;
-    untrack(() => setStatus(initialStatus(src)));
+    untrack(() => {
+      setStatus(initialStatus(src));
+      settleFromElement();
+      mounted = true;
+    });
   });
 
   function retry(e?: Event) {
@@ -121,24 +161,32 @@
 {#snippet stage()}
   {#if src}
     {#key retryCount}
+      <!-- `src` goes after the attributes that decide what to fetch and when: on a
+           client mount they are set in this order, and Safari starts loading at `src`. -->
       <img
+        bind:this={imgEl}
+        {loading}
+        {fetchpriority}
+        {sizes}
+        {srcset}
         {src}
         {alt}
+        {width}
+        {height}
         class={cn(
           'absolute inset-0 w-full h-full transition-opacity duration-300',
           fit === 'contain' ? 'object-contain' : 'object-cover',
-          status === 'loaded' ? 'opacity-100' : 'opacity-0',
+          mounted && status !== 'loaded' ? 'opacity-0' : 'opacity-100',
           imgClass
         )}
         draggable="false"
-        {loading}
         onload={() => { if (src) loadedSrcs.add(src); setStatus('loaded'); }}
         onerror={() => setStatus('error')}
       />
     {/key}
   {/if}
 
-  {#if status === 'loading'}
+  {#if mounted && status === 'loading'}
     <Skeleton class="absolute inset-0 w-full h-full" />
   {/if}
 
