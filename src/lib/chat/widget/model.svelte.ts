@@ -1,5 +1,5 @@
 import { WIDGET_SCHEMA } from './types'
-import { pressKey } from './helpers'
+import { fieldsOf, flatBlocks, inputBlocks, INPUT_TYPES, pressKey, type AnyBlock, type AnyField } from './helpers'
 import type { WidgetAction, WidgetHandlers, WidgetInput, WidgetReply, WidgetViewData } from './types'
 
 export interface WidgetModel {
@@ -30,10 +30,8 @@ export interface WidgetModel {
   sync(view: WidgetViewData): void
 }
 
-type AnyBlock = { type: string, key?: string, readonly?: boolean, blocks?: AnyBlock[], [k: string]: unknown }
 type Press = { actionId: string, option?: string, version: number, input: WidgetInput, key: string }
 
-const INPUT_TYPES = ['choice', 'fields', 'upload']
 const KNOWN_TYPES = ['text', 'rows', 'table', 'steps', 'metrics', 'files', 'code', 'person', 'media', 'map', 'section', ...INPUT_TYPES]
 /** Field types of a `fields` block this kit can edit; a newer one is shown read-only and never enters the input. */
 export const KNOWN_FIELD_TYPES = ['text', 'textarea', 'number', 'phone', 'email', 'code', 'toggle', 'select', 'dateRange']
@@ -48,8 +46,6 @@ const normalize = (view: WidgetViewData): WidgetViewData =>
     ? view
     : { ...view, blocks: Array.isArray(view.blocks) ? view.blocks : [], actions: Array.isArray(view.actions) ? view.actions : [] }
 
-type AnyField = { key: string, type: string, value?: unknown }
-const fieldsOf = (block: AnyBlock): AnyField[] => (Array.isArray(block.fields) ? (block.fields as AnyField[]) : [])
 const knownField = (field: AnyField) => KNOWN_FIELD_TYPES.includes(field.type)
 
 /** Only the block's own fields of a known type: a draft or a view value never carries a newer field type. */
@@ -58,12 +54,6 @@ const knownFieldValues = (block: AnyBlock, value: unknown): unknown => {
   const keys = new Set(fieldsOf(block).filter(knownField).map((f) => f.key))
   return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([k]) => keys.has(k)))
 }
-
-const flatBlocks = (view: WidgetViewData): AnyBlock[] =>
-  (view.blocks as AnyBlock[]).flatMap((b) => (b.type === 'section' && Array.isArray(b.blocks) ? [b, ...b.blocks] : [b]))
-
-const inputBlocks = (view: WidgetViewData) =>
-  flatBlocks(view).filter((b) => INPUT_TYPES.includes(b.type) && typeof b.key === 'string')
 
 const editableKeys = (view: WidgetViewData) =>
   new Set(inputBlocks(view).filter((b) => !b.readonly).map((b) => b.key as string))

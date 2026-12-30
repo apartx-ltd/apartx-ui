@@ -3,7 +3,7 @@
   import SplitButton from '../../ui/display/SplitButton.svelte'
   import { cn } from '../../ui/utils/cn'
   import { widgetStrings, type WidgetStrings } from './strings'
-  import { safeHref } from './helpers'
+  import { missingInput, safeHref } from './helpers'
   import type { WidgetModel } from './model.svelte'
   import type { WidgetAction } from './types'
 
@@ -28,8 +28,11 @@
 
   let chosen = $state<Record<string, string>>({})
 
+  // The server checks the whole input on every submit, so a missing required value blocks all of them.
+  const incomplete = $derived(missingInput(model.view, model.input).length > 0)
+
   const isDisabled = (action: WidgetAction) =>
-    !!action.disabled || (action.kind === 'submit' && (locked || model.pending !== null || model.busy))
+    !!action.disabled || (action.kind === 'submit' && (locked || model.pending !== null || model.busy || incomplete))
 
   const press = (event: MouseEvent, action: WidgetAction, option?: string) => {
     event.stopPropagation()

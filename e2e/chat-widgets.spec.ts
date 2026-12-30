@@ -53,7 +53,11 @@ test('карточка: нажатие → processing → done, результа
 
 test('ошибки полей: текст ошибки у поля, набранное сохранено', async ({ page }) => {
   const scope = item(page, 'field_errors');
+  // The empty required name keeps the submit disabled; the malformed e-mail is the server's to reject.
+  await expect(action(scope, 'confirm')).toBeDisabled();
   await field(scope, 'name').fill('Alice');
+  await expect(action(scope, 'confirm')).toBeEnabled();
+  await expect(field(scope, 'email')).toHaveValue('bad');
   await action(scope, 'confirm').click();
   const email = scope.locator('[data-testid="widget-field"][data-field-key="email"]');
   await expect(email.getByTestId('widget-field-error')).toHaveText('Check the address');
