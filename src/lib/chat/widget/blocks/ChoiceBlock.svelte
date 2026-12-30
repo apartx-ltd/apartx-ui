@@ -1,7 +1,10 @@
 <script lang="ts">
+  import Fa from 'svelte-fa'
+  import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
   import Chip from '../../../ui/display/Chip.svelte'
   import Image from '../../../ui/display/Image.svelte'
   import { cn } from '../../../ui/utils/cn'
+  import { prefersReducedMotion } from '../../../ui/utils/motion'
   import { formatMoney } from '../format'
   import { widgetStrings, type WidgetStrings } from '../strings'
   import type { WidgetModel } from '../model.svelte'
@@ -58,7 +61,100 @@
     const from = enabled.findIndex((o) => o.id === option.id)
     const next = enabled[(from + step + enabled.length) % enabled.length]
     model?.setValue(block.key, [next.id])
-    Array.from(group?.querySelectorAll<HTMLElement>('[data-option-id]') ?? []).find((el) => el.dataset.optionId === next.id)?.focus()
+    // The carousel brings the tile in by itself (below); the browser's own focus scroll could move the chat too.
+    optionElements().find((el) => el.dataset.optionId === next.id)?.focus({ preventScroll: variant === 'carousel' })
+  }
+
+  // ── Carousel strip ─────────────────────────────────────────────────────────
+  // The strip only ever scrolls itself, sideways: scrollIntoView would move the chat as well.
+
+  /** Width of the edge fade; `scroll-px-6` and the mask below repeat it, so a snapped tile rests clear of the fade. */
+  const FADE = 24
+  let moreStart = $state(false)
+  let moreEnd = $state(false)
+  let width = 0
+  /** The selected tile while it is in view: a resize (or a first layout after a hidden mount) keeps it there. */
+  let held: string | undefined
+  /** The selection the strip has already followed. */
+  let shown: string[] | undefined
+
+  const optionElements = () => Array.from(group?.querySelectorAll<HTMLElement>('[data-option-id]') ?? [])
+  const hasImages = $derived(block.options.some((o) => o.imageUrl))
+  // A mask, not an overlay in the surface colour: the card is drawn on several surfaces (bubble, frame, dialog).
+  const fade = $derived(
+    moreStart && moreEnd
+      ? '[-webkit-mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)] [mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]'
+      : moreStart
+        ? '[-webkit-mask-image:linear-gradient(to_right,transparent,black_24px)] [mask-image:linear-gradient(to_right,transparent,black_24px)]'
+        : moreEnd
+          ? '[-webkit-mask-image:linear-gradient(to_left,transparent,black_24px)] [mask-image:linear-gradient(to_left,transparent,black_24px)]'
+          : undefined
+  )
+
+  /** The whole tile is on screen, clear of the fades. */
+  const isWhole = (strip: HTMLElement, tile: HTMLElement) => {
+    const start = strip.scrollLeft
+    const end = start + strip.clientWidth
+    const right = tile.offsetLeft + tile.offsetWidth
+    return (start <= 1 || tile.offsetLeft >= start + FADE - 1) && (end >= strip.scrollWidth - 1 || right <= end - FADE + 1)
+  }
+
+  const measure = () => {
+    if (!group) return
+    // Checked here and not only in the observer: after a resize the browser snaps first, and that scroll comes earlier.
+    if (group.clientWidth !== width) {
+      width = group.clientWidth
+      if (held !== undefined) reveal(held, false)
+    }
+    moreStart = group.scrollLeft > 1
+    moreEnd = group.scrollLeft + group.clientWidth < group.scrollWidth - 1
+    const id = block.options.find(isSelected)?.id
+    const tile = optionElements().find((el) => el.dataset.optionId === id)
+    held = tile && isWhole(group, tile) ? id : undefined
+  }
+
+  const smooth = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth')
+
+  /** Scrolls the strip the shortest way that shows the whole tile. */
+  const reveal = (id: string, animated: boolean) => {
+    const tiles = optionElements()
+    const tile = tiles.find((el) => el.dataset.optionId === id)
+    if (!group || !tile || isWhole(group, tile)) return
+    const visible = group.clientWidth
+    const right = tile.offsetLeft + tile.offsetWidth
+    // Stop only where the strip snaps (a tile's start): any other position would snap back and may cut the tile.
+    const stops = tiles.map((el) => el.offsetLeft - FADE).filter((left) => left + visible - FADE >= right)
+    const left = Math.max(0, Math.min(tile.offsetLeft - FADE, group.scrollWidth - visible, ...stops))
+    group.scrollTo({ left, behavior: animated ? smooth() : 'auto' })
+  }
+
+  $effect(() => {
+    const strip = group
+    if (variant !== 'carousel' || !strip) return
+    void block.options
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(strip)
+    return () => observer.disconnect()
+  })
+
+  // Follows what was newly selected: at once on mount, smoothly later. The same selection coming back in a newer
+  // view, or an unpicked tile, leaves the strip where the reader put it.
+  $effect(() => {
+    if (variant !== 'carousel' || !group) return
+    const before = shown
+    shown = [...value]
+    const added = block.options.find((o) => isSelected(o) && !before?.includes(o.id))
+    if (added) reveal(added.id, before !== undefined)
+  })
+
+  const page = (event: MouseEvent, direction: 1 | -1) => {
+    event.stopPropagation()
+    const [first, second] = optionElements()
+    if (!group || !first) return
+    const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth
+    group.scrollBy({ left: direction * step, behavior: smooth() })
   }
 
   const aria = (option: ChoiceOption) =>
@@ -70,16 +166,40 @@
   }
 </script>
 
-<div data-testid="widget-block-choice" data-key={block.key} data-variant={variant} class="flex min-w-0 flex-col gap-2">
+{#snippet arrow(direction: 1 | -1)}
+  <!-- For the mouse only: the keyboard walks the tiles and the strip follows. The press must not take the focus. -->
+  <button
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    data-testid={direction === 1 ? 'widget-choice-next' : 'widget-choice-prev'}
+    class={cn(
+      'absolute hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-on-surface shadow-level-2 [@media(hover:hover)_and_(pointer:fine)]:flex',
+      direction === 1 ? 'right-0' : 'left-0',
+      // Beside the pictures (their middle: a 4:3 picture in a 176px tile), clear of the captions.
+      hasImages ? 'top-[66px]' : 'top-1/2'
+    )}
+    onmousedown={(event) => event.preventDefault()}
+    onclick={(event) => page(event, direction)}
+  >
+    <Fa icon={direction === 1 ? faChevronRight : faChevronLeft} size="sm" />
+  </button>
+{/snippet}
+
+<div data-testid="widget-block-choice" data-key={block.key} data-variant={variant} class="relative flex min-w-0 flex-col gap-2">
   <div
     bind:this={group}
+    onscroll={variant === 'carousel' ? measure : undefined}
+    data-more-start={moreStart ? 'true' : undefined}
+    data-more-end={moreEnd ? 'true' : undefined}
     role={block.multi ? 'group' : 'radiogroup'}
     aria-label={block.alt}
     data-testid={variant === 'carousel' ? 'widget-choice-carousel' : undefined}
     class={cn(
       variant === 'chips' && 'flex flex-wrap gap-2',
       variant === 'list' && 'flex flex-col gap-2',
-      variant === 'carousel' && 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2'
+      variant === 'carousel' && 'relative flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto pb-2',
+      variant === 'carousel' && fade
     )}
   >
     {#each block.options as option, i (i)}
@@ -154,6 +274,8 @@
       {/if}
     {/each}
   </div>
+  {#if moreStart}{@render arrow(-1)}{/if}
+  {#if moreEnd}{@render arrow(1)}{/if}
   {#if error}
     <p role="alert" data-testid="widget-block-error" class="break-words text-label-md text-error">{error}</p>
   {/if}

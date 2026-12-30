@@ -58,8 +58,10 @@
     const out: Message[] = [];
     const widgets: Record<number, [string, WidgetViewData]> = {
       30: ['wf-long', structuredClone(widgetFixtures.long_content)],
+      31: ['wf-carousel-done', structuredClone(widgetFixtures.choice_carousel_done)],
       32: ['wf-table', structuredClone(widgetFixtures.table_more)],
       33: ['wf-line', structuredClone(widgetFixtures.line)],
+      34: ['wf-carousel', structuredClone(widgetFixtures.choice_carousel_many)],
       35: ['wf-danger', { ...structuredClone(widgetFixtures.danger_confirm), pin: true }],
       36: ['wf-fields', structuredClone(widgetFixtures.fields_more)],
       38: ['wf-form', { ...structuredClone(widgetFixtures.state_active), name: 'feed_form', pin: true, header: { title: 'Form card', subtitle: 'Type, scroll away and back' } }],
