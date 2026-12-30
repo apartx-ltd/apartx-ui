@@ -164,7 +164,6 @@ describe('widget blocks: choice carousel strip', () => {
   let onResize: (() => void)[] = []
   let disconnect: ReturnType<typeof vi.fn<() => void>>
   let scrollTo: ReturnType<typeof vi.fn>
-  let scrollBy: ReturnType<typeof vi.fn>
   let scrollIntoView: ReturnType<typeof vi.fn>
 
   const stub = (proto: object, name: string, descriptor: PropertyDescriptor) => {
@@ -182,14 +181,12 @@ describe('widget blocks: choice carousel strip', () => {
     onResize = []
     disconnect = vi.fn()
     scrollTo = vi.fn()
-    scrollBy = vi.fn()
     scrollIntoView = vi.fn()
     stub(HTMLElement.prototype, 'clientWidth', { get(this: HTMLElement) { return isStrip(this) ? width : 0 } })
     stub(HTMLElement.prototype, 'scrollWidth', { get(this: HTMLElement) { return isStrip(this) ? (width === 0 ? 0 : contentWidth(this)) : 0 } })
     stub(HTMLElement.prototype, 'offsetLeft', { get(this: HTMLElement) { return tileIndex(this) * STEP } })
     stub(HTMLElement.prototype, 'offsetWidth', { get(this: HTMLElement) { return this.hasAttribute('data-option-id') ? TILE : 0 } })
     stub(Element.prototype, 'scrollTo', { value: scrollTo, writable: true })
-    stub(Element.prototype, 'scrollBy', { value: scrollBy, writable: true })
     stub(Element.prototype, 'scrollIntoView', { value: scrollIntoView, writable: true })
     stub(window, 'matchMedia', { value: () => ({ matches: false }), writable: true })
     globalThis.ResizeObserver = class {
@@ -248,13 +245,47 @@ describe('widget blocks: choice carousel strip', () => {
 
   it('an arrow moves the strip by one tile, never with scrollIntoView', () => {
     render([many()])
-    scrollStrip(188)
+    scrollStrip(STEP - FADE)
     q('widget-choice-next')!.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: STEP, behavior: 'smooth' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * STEP - FADE, behavior: 'smooth' })
     q('widget-choice-prev')!.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: -STEP, behavior: 'smooth' })
-    expect(scrollBy.mock.instances.every((el) => el === (strip() as unknown))).toBe(true)
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'smooth' })
+    expect(scrollTo.mock.instances.every((el) => el === (strip() as unknown))).toBe(true)
     expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('paging back from the end stops at every tile', () => {
+    vi.useFakeTimers()
+    try {
+      width = 312
+      const block = many()
+      render([{ ...block, options: block.options.slice(0, 3) }])
+      scrollStrip(3 * STEP - 12 - 312)
+      expect(edges()).toEqual(['true', null])
+      q('widget-choice-prev')!.click()
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'smooth' })
+      scrollStrip(STEP - FADE)
+      vi.advanceTimersByTime(200)
+      q('widget-choice-prev')!.click()
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a second press while the strip still scrolls goes one stop further; none is left past the last one', () => {
+    render([many()])
+    const next = q('widget-choice-next')!
+    next.click()
+    scrollStrip(20)
+    next.click()
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 2 * STEP - FADE, behavior: 'smooth' })
+    next.click()
+    next.click()
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 5 * STEP - 12 - 296, behavior: 'smooth' })
+    expect(scrollTo).toHaveBeenCalledTimes(4)
+    next.click()
+    expect(scrollTo).toHaveBeenCalledTimes(4)
   })
 
   it('arrows are outside the tab order and the a11y tree; a press neither picks nor reaches the row', () => {
@@ -343,7 +374,7 @@ describe('widget blocks: choice carousel strip', () => {
     focus.mockRestore()
   })
 
-  it('one observer per strip: input and newer options reuse it, unmount disconnects it', () => {
+  it('one observer per strip: input reuses it, unmount disconnects it', () => {
     const model = render([many()])
     opt('b').click()
     flushSync()
@@ -375,11 +406,36 @@ describe('widget blocks: choice carousel strip', () => {
       vi.advanceTimersByTime(400)
       flushSync()
       expect(q('widget-choice-next')).toBe(next)
-      expect(scrollBy).toHaveBeenCalledTimes(1)
+      expect(scrollTo).toHaveBeenCalledTimes(1)
       expect(model.input.pick ?? []).toEqual([])
       expect(onRowClick).not.toHaveBeenCalled()
       vi.advanceTimersByTime(200)
       flushSync()
+      expect(q('widget-choice-next')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('an edge reached by hand leaves no unseen arrow, even after an earlier press', () => {
+    vi.useFakeTimers()
+    try {
+      render([many()])
+      const end = 5 * STEP - 12 - 296
+      // The press is over once its scroll is.
+      scrollStrip(2 * STEP - FADE)
+      q('widget-choice-next')!.click()
+      scrollStrip(3 * STEP - FADE)
+      vi.advanceTimersByTime(200)
+      scrollStrip(end)
+      expect(q('widget-choice-next')).toBeNull()
+
+      // Or once the reader takes the strip over.
+      scrollStrip(2 * STEP - FADE)
+      q('widget-choice-next')!.click()
+      scrollStrip(2 * STEP)
+      strip().dispatchEvent(new WheelEvent('wheel', { deltaX: 40 }))
+      scrollStrip(end)
       expect(q('widget-choice-next')).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -401,6 +457,42 @@ describe('widget blocks: choice carousel strip', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'smooth' })
   })
 
+  it('once the reader takes a scrolling strip over, a tile is judged by where the strip is', () => {
+    for (const gesture of [new WheelEvent('wheel', { deltaX: 40 }), new Event('touchmove')]) {
+      render([many({ selected: ['e'] })])
+      scrollStrip(5 * STEP - 12 - 296)
+      const right = (id: string) => {
+        opt(id).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+        flushSync()
+      }
+      right('e')
+      const calls = scrollTo.mock.calls.length
+      strip().dispatchEvent(gesture)
+      scrollStrip(STEP - FADE)
+      right('a')
+      // Tile B is whole here and the strip is not going anywhere.
+      expect(scrollTo).toHaveBeenCalledTimes(calls)
+      unmount(comp)
+      comp = null
+      target.remove()
+      resetWidgetModels()
+    }
+  })
+
+  it('a click or a wheel down the chat does not stop a running scroll, so the tile is still judged by its stop', () => {
+    render([many({ selected: ['e'] })])
+    scrollStrip(5 * STEP - 12 - 296)
+    opt('e').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    flushSync()
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' })
+    scrollStrip(STEP - FADE)
+    strip().dispatchEvent(new WheelEvent('wheel', { deltaY: 40 }))
+    opt('b').dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    opt('b').click()
+    flushSync()
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'smooth' })
+  })
+
   it('a multi choice follows the tile just picked; unpicking one leaves the strip alone', () => {
     render([many({ multi: true, max: 5, selected: ['a'] })])
     opt('b').click()
@@ -416,7 +508,7 @@ describe('widget blocks: choice carousel strip', () => {
     window.matchMedia = (() => ({ matches: true })) as any
     render([many()])
     q('widget-choice-next')!.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: STEP, behavior: 'auto' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'auto' })
     opt('e').click()
     flushSync()
     expect(scrollTo.mock.calls.at(-1)![0].behavior).toBe('auto')

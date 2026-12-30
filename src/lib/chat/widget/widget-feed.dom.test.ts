@@ -157,6 +157,20 @@ describe('widget in feed', () => {
     expect(estimate(msg({ text: 'Mirror text' }))).toBeUndefined()
   })
 
+  it('estimateHeight: a carousel is counted by its tiles, taller when any has a picture; chips and list as before', () => {
+    const estimate = resolveComponents('widget').estimateHeight!
+    const block = (variant: string | undefined, options: unknown[]) =>
+      estimate(msg({ view: { layout: 'card', blocks: [{ type: 'choice', key: 'k', variant, options }] } }))
+    const plain = { id: 'a', label: 'A' }
+    const pictured = { id: 'b', label: 'B', imageUrl: 'b.png' }
+    expect(block('carousel', [plain, plain])).toBe(56 + 84)
+    expect(block('carousel', [plain, pictured])).toBe(56 + 84 + 130)
+    expect(block('chips', [plain, pictured])).toBe(56 + 48)
+    expect(block(undefined, [plain, pictured])).toBe(56 + 48)
+    expect(block('list', [plain, pictured])).toBe(56 + 88)
+    expect(estimate(msg({ view: { layout: 'card', blocks: [{ type: 'choice', variant: 'carousel' }] } }))).toBe(56 + 84)
+  })
+
   it('in the bubble the card root is frameless: no border, background or outer padding of its own', () => {
     render(msg({ view: fx('state_active') }))
     const card = q('widget')!

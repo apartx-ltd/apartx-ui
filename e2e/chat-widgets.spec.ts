@@ -372,7 +372,7 @@ test('карусель: край, стрелка, выбранная плитк�
   }
 });
 
-test('карусель: карточка с выбранной последней плиткой, появляясь, не сдвигает ленту чата', async ({ page }) => {
+test('карусель: карточка с выбранной последней плиткой, появляясь повторно, не сдвигает ленту чата', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   // The row is mounted twice. The first time the virtualizer itself shifts the feed (estimated heights give
   // way to real ones); the second time the heights are known, and the feed may move by the wheel's step only.
@@ -400,6 +400,43 @@ test('карусель: карточка с выбранной последне�
   await wheelUntil(0, STEP);
   expect(await wheelUntil(1, -STEP)).toBe(-STEP);
   await expectWhole(row, 'e');
+});
+
+/** Waits until the strip has not moved for 300 ms: a tile may look whole in passing. */
+const stripStopped = (scope: Locator) => strip(scope).evaluate((el) => new Promise<number>((resolve) => {
+  let left = el.scrollLeft;
+  let since = performance.now();
+  const tick = () => {
+    if (el.scrollLeft !== left) {
+      left = el.scrollLeft;
+      since = performance.now();
+    }
+    if (performance.now() - since > 300) resolve(left);
+    else requestAnimationFrame(tick);
+  };
+  tick();
+}));
+
+test('карусель: стрелка назад от конца не пропускает плитку; полосы прокрутки под стрелками нет', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const card = item(page, 'choice_carousel_many');
+  await expect(strip(card)).toHaveCSS('scrollbar-width', 'none');
+  // A strip 312px wide: from its end the nearest stop to "one tile back" is two tiles back.
+  await card.evaluate((el) => {
+    const inner = el.querySelector('[data-testid="widget-choice-carousel"]')!;
+    el.style.width = `${el.getBoundingClientRect().width - inner.clientWidth + 312}px`;
+  });
+  await expect.poll(() => strip(card).evaluate((el) => el.clientWidth)).toBe(312);
+  await strip(card).evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+  await expect(strip(card)).not.toHaveAttribute('data-more-end');
+  await stripStopped(card);
+  expect((await cutOff(card, 'd')).left).toBeGreaterThan(1);
+
+  await card.getByTestId('widget-choice-prev').click();
+  await stripStopped(card);
+  const cut = await cutOff(card, 'd');
+  expect(cut.left).toBeLessThanOrEqual(1);
+  expect(cut.right).toBeLessThanOrEqual(1);
 });
 
 test('карусель: быстрый лишний клик у края не выбирает плитку', async ({ page }) => {

@@ -12,8 +12,11 @@ function blockHeight(block: WidgetBlock | UnknownBlock): number {
     case 'table': return 28 * count(b.rows)
     case 'steps': return 28 * count(b.steps)
     case 'metrics': return 72
-    // A list stacks its options; chips (the default) and a carousel take one row.
-    case 'choice': return b.variant === 'list' ? 44 * count(b.options) : 48
+    // A list stacks its options, a carousel is one row of tiles (taller with pictures), chips (the default) one row.
+    case 'choice':
+      if (b.variant === 'list') return 44 * count(b.options)
+      if (b.variant === 'carousel') return 84 + (Array.isArray(b.options) && b.options.some((o) => o.imageUrl) ? 130 : 0)
+      return 48
     case 'fields': return 64 * count(b.fields)
     case 'upload': return 96
     case 'files': return 48 * count(b.files)

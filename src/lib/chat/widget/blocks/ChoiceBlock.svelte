@@ -78,11 +78,9 @@
   let held: string | undefined
   /** The selection the strip has already followed. */
   let shown: string[] | undefined
-  /** Where the strip's own smooth scroll is going to stop, while it runs. */
-  let heading: number | undefined
+  /** The strip's own smooth scroll, while it runs: where it is going to stop and the arrow that asked for it. */
+  let heading: { left: number, by?: 1 | -1 } | undefined
   let headingTimer: ReturnType<typeof setTimeout> | undefined
-  /** The arrow pressed last. */
-  let pressed: 1 | -1 | undefined
   /** The arrow whose edge its press has just reached: unseen, it stays a moment to take the rest of a fast series of clicks. */
   let spent = $state<1 | -1 | undefined>()
   let spentTimer: ReturnType<typeof setTimeout> | undefined
@@ -103,10 +101,10 @@
           : undefined
   )
 
-  const headFor = (left: number | undefined) => {
+  const headFor = (next: typeof heading) => {
     clearTimeout(headingTimer)
-    heading = left
-    if (left !== undefined) headingTimer = setTimeout(() => (heading = undefined), SCROLL_IDLE_MS)
+    heading = next
+    if (next) headingTimer = setTimeout(() => (heading = undefined), SCROLL_IDLE_MS)
   }
 
   const retire = (direction: 1 | -1) => {
@@ -137,10 +135,7 @@
     const start = group.scrollLeft > 1
     const end = group.scrollLeft + group.clientWidth < group.scrollWidth - 1
     const reached = moreEnd && !end ? 1 : moreStart && !start ? -1 : undefined
-    if (reached && reached === pressed) {
-      retire(reached)
-      pressed = undefined
-    }
+    if (reached && reached === heading?.by) retire(reached)
     moreStart = start
     moreEnd = end
     const id = block.options.find(isSelected)?.id
@@ -154,20 +149,37 @@
   const reveal = (id: string, animated: boolean) => {
     const tiles = optionElements()
     const tile = tiles.find((el) => el.dataset.optionId === id)
-    if (!group || !tile || isWhole(group, tile, heading)) return
+    if (!group || !tile || isWhole(group, tile, heading?.left)) return
     const visible = group.clientWidth
     const right = tile.offsetLeft + tile.offsetWidth
     // Stop only where the strip snaps (a tile's start): any other position would snap back and may cut the tile.
     const stops = tiles.map((el) => el.offsetLeft - FADE).filter((left) => left + visible - FADE >= right)
     const left = Math.max(0, Math.min(tile.offsetLeft - FADE, group.scrollWidth - visible, ...stops))
-    headFor(animated ? left : undefined)
+    headFor(animated ? { left } : undefined)
     group.scrollTo({ left, behavior: animated ? smooth() : 'auto' })
   }
 
   const onStripScroll = () => {
-    if (heading !== undefined) headFor(heading)
+    if (heading) headFor(heading)
     measure()
   }
+
+  // The reader takes the strip over. Only by a sideways gesture: neither a click or a tap on a tile nor a wheel down
+  // the chat stops a running scroll, so a tile picked by them is still judged by where the strip will stop.
+  $effect(() => {
+    const strip = group
+    if (variant !== 'carousel' || !strip) return
+    const takeOver = () => headFor(undefined)
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaX !== 0 || event.shiftKey) takeOver()
+    }
+    strip.addEventListener('wheel', onWheel, { passive: true })
+    strip.addEventListener('touchmove', takeOver, { passive: true })
+    return () => {
+      strip.removeEventListener('wheel', onWheel)
+      strip.removeEventListener('touchmove', takeOver)
+    }
+  })
 
   $effect(() => {
     if (variant !== 'carousel' || !group) return
@@ -198,17 +210,19 @@
   const page = (event: MouseEvent, direction: 1 | -1) => {
     event.stopPropagation()
     if (!(direction === 1 ? moreEnd : moreStart)) return retire(direction)
-    const tiles = optionElements()
-    const [first, second] = tiles
-    if (!group || !first) return
-    const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth
-    pressed = direction
-    // The browser stops at the snap point nearest to the requested place.
-    const wanted = group.scrollLeft + direction * step
+    if (!group) return
+    // From stop to stop (a tile whole at the start, or the end of the strip), counting from where a running scroll will be.
     const last = group.scrollWidth - group.clientWidth
-    const stops = tiles.map((el) => Math.max(0, Math.min(el.offsetLeft - FADE, last)))
-    headFor(stops.reduce((best, left) => (Math.abs(left - wanted) < Math.abs(best - wanted) ? left : best)))
-    group.scrollBy({ left: direction * step, behavior: smooth() })
+    const stops = [...optionElements().map((el) => Math.max(0, Math.min(el.offsetLeft - FADE, last))), last]
+    const from = heading?.left ?? group.scrollLeft
+    const left = direction === 1 ? stops.find((stop) => stop > from + 1) : stops.filter((stop) => stop < from - 1).at(-1)
+    if (left === undefined) {
+      // Already on the way to the edge, maybe after a key: from now on this arrow is the one to retire there.
+      if (heading) heading.by = direction
+      return
+    }
+    headFor({ left, by: direction })
+    group.scrollTo({ left, behavior: smooth() })
   }
 
   const aria = (option: ChoiceOption) =>
@@ -256,6 +270,8 @@
         variant === 'chips' && 'flex flex-wrap gap-2',
         variant === 'list' && 'flex flex-col gap-2',
         variant === 'carousel' && 'relative flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto pb-2',
+        // Where there are arrows they do the scrollbar's job; an always-visible one would lie under them.
+        variant === 'carousel' && '[@media(hover:hover)_and_(pointer:fine)]:scrollbar-none',
         // Room for the arrows below the tiles, so that they do not lie on what follows the strip.
         variant === 'carousel' && !allPictured && (moreStart || moreEnd) && '[@media(hover:hover)_and_(pointer:fine)]:pb-6',
         variant === 'carousel' && fade
