@@ -569,6 +569,58 @@ describe('widget view', () => {
   })
 })
 
+describe('widget view: submit waits for the required input', () => {
+  const send = { id: 'send', label: 'Send', style: 'primary', kind: 'submit' } as const
+  const decline = { id: 'decline', label: 'Decline', style: 'secondary', kind: 'submit' } as const
+
+  it('a required choice: submit is disabled until an option is picked, then the press goes out', async () => {
+    const act = vi.fn().mockReturnValue(new Promise(() => {}))
+    render({ ...fx('choice_carousel'), actions: [send] }, { handlers: { act } })
+    expect(action('send')!.disabled).toBe(true)
+    action('send')!.click()
+    await settle()
+    expect(act).not.toHaveBeenCalled()
+
+    ;(target.querySelector('[data-option-id="b"]') as HTMLElement).click()
+    flushSync()
+    expect(action('send')!.disabled).toBe(false)
+    action('send')!.click()
+    await settle()
+    expect(act).toHaveBeenCalledTimes(1)
+    expect(act.mock.calls[0][0]).toMatchObject({ actionId: 'send', input: { pick: ['b'] } })
+  })
+
+  it('an answer card without input: both buttons are enabled', () => {
+    render({ ...fx('text'), actions: [send, decline] }, { handlers: { act: vi.fn() } })
+    expect(action('send')!.disabled).toBe(false)
+    expect(action('decline')!.disabled).toBe(false)
+  })
+
+  it('an optional choice and an upload without minFiles: submit is enabled on empty input', () => {
+    const view = fx('text')
+    view.blocks = [
+      { type: 'choice', alt: 'Pick', key: 'pick', min: 0, options: [{ id: 'a', label: 'A' }] },
+      { type: 'upload', alt: 'Photos', key: 'photos' }
+    ]
+    view.actions = [send]
+    render(view, { handlers: { act: vi.fn() } })
+    expect(action('send')!.disabled).toBe(false)
+  })
+
+  it('an empty required field disables every submit, never an opener; clearing it disables them again', () => {
+    const view = fx('text')
+    view.blocks = [{ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'note', type: 'text', label: 'Note', required: true }] }]
+    view.actions = [send, decline, { id: 'details', label: 'Details', style: 'ghost', kind: 'open' }]
+    render(view, { handlers: { act: vi.fn() }, onOpen: vi.fn() })
+    const disabled = () => ['send', 'decline', 'details'].map((id) => action(id)!.disabled)
+    expect(disabled()).toEqual([true, true, false])
+    typeInto(noteInput(), 'Typed')
+    expect(disabled()).toEqual([false, false, false])
+    typeInto(noteInput(), '')
+    expect(disabled()).toEqual([true, true, false])
+  })
+})
+
 describe('widget view: robustness and compatibility', () => {
   it('mounted without handlers, unmounted, remounted with act: a press reaches the new act', async () => {
     render(fx('state_active'))

@@ -10,7 +10,7 @@ import { cubicOut } from 'svelte/easing';
  * so callers never have to branch. Easing follows the M3 standard curve.
  */
 
-const prefersReducedMotion = () =>
+export const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

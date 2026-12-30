@@ -1,4 +1,4 @@
-import type { WidgetAction, WidgetState, WidgetViewData } from './types'
+import type { WidgetAction, WidgetInput, WidgetState, WidgetViewData } from './types'
 
 /** An idempotency key of a press: UUIDv4 from `getRandomValues` (the compat target, Chrome 80, has no UUID method on crypto). */
 export function pressKey(): string {
@@ -45,5 +45,43 @@ export function visibleActions(actions: WidgetAction[], { state, outdated, canOp
     if (a.kind === 'submit') return !outdated
     if (a.kind === 'route') return canRoute && !!a.route
     return !!safeHref(a.url)
+  })
+}
+
+export type AnyBlock = { type: string, key?: string, readonly?: boolean, blocks?: AnyBlock[], [k: string]: unknown }
+export type AnyField = { key: string, type: string, required?: boolean, value?: unknown }
+
+export const INPUT_TYPES = ['choice', 'fields', 'upload']
+
+/** Every block of a view in reading order: the top-level ones and those inside sections. */
+export const flatBlocks = (view: WidgetViewData): AnyBlock[] =>
+  (view.blocks as AnyBlock[]).flatMap((b) => (b.type === 'section' && Array.isArray(b.blocks) ? [b, ...b.blocks] : [b]))
+
+/** The keyed blocks that carry a value, readonly ones included. */
+export const inputBlocks = (view: WidgetViewData): AnyBlock[] =>
+  flatBlocks(view).filter((b) => INPUT_TYPES.includes(b.type) && typeof b.key === 'string')
+
+export const fieldsOf = (block: AnyBlock): AnyField[] => (Array.isArray(block.fields) ? (block.fields as AnyField[]) : [])
+
+const count = (value: unknown): number => (Array.isArray(value) ? value.length : 0)
+
+/** Whitespace, `false` and 0 are values for the server, so they are here too. */
+function isEmptyField(field: AnyField, value: unknown): boolean {
+  if (value === undefined || value === null || value === '') return true
+  if (field.type !== 'dateRange') return false
+  const { from, to } = value as { from?: string, to?: string }
+  return !from || !to
+}
+
+/** Keys of the editable blocks (`"<blockKey>.<fieldKey>"` for a field) that still lack a required value. Only
+ *  emptiness is checked, by the server's own rules: format, limits and the like stay with the server. */
+export function missingInput(view: WidgetViewData, input: WidgetInput): string[] {
+  return inputBlocks(view).filter((b) => !b.readonly).flatMap((block) => {
+    const key = block.key as string
+    const value = input[key]
+    if (block.type === 'choice') return count(value) < ((block.min as number | undefined) ?? 1) ? [key] : []
+    if (block.type === 'upload') return count(value) < ((block.minFiles as number | undefined) ?? 0) ? [key] : []
+    const values = (value ?? {}) as Record<string, unknown>
+    return fieldsOf(block).filter((f) => f.required && isEmptyField(f, values[f.key])).map((f) => `${key}.${f.key}`)
   })
 }

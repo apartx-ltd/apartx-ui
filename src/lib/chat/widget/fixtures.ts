@@ -28,6 +28,15 @@ const choiceOptions = [
   { id: 'c', label: 'Item C', description: 'Third option', disabled: true }
 ]
 
+/** Five picture tiles: more than any card is wide. */
+const carouselOptions = [
+  { id: 'a', label: 'Item A', description: 'First option', price: { value: 12000, currency: 'USD' }, imageUrl: picture('#8a7fb5', 160, 120) },
+  { id: 'b', label: 'Item B with a long name', description: 'Second option', price: { value: 18000, currency: 'USD' }, imageUrl: picture('#c08a5a', 160, 120) },
+  { id: 'c', label: 'Item C', description: 'Third option', price: { value: 21000, currency: 'USD' }, imageUrl: picture('#5f8f7a', 160, 120) },
+  { id: 'd', label: 'Item D', description: 'Fourth option', price: { value: 24000, currency: 'USD' }, imageUrl: picture('#7c9cbf', 160, 120) },
+  { id: 'e', label: 'Item E', description: 'Fifth option', price: { value: 30000, currency: 'USD' }, imageUrl: picture('#b56f7a', 160, 120) }
+]
+
 const stateCard = (state: WidgetViewData['state'], patch: Partial<WidgetViewData> = {}): WidgetViewData => {
   const editable = state === 'active' || state === 'failed'
   const closed = state === 'expired' || state === 'cancelled'
@@ -134,6 +143,37 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
       { ...choiceOptions[0], imageUrl: picture('#8a7fb5', 160, 120) },
       { ...choiceOptions[1], imageUrl: picture('#c08a5a', 160, 120) }
     ]
+  }),
+  choice_carousel_many: card('choice_carousel_many', {
+    header: { title: 'Sample card' },
+    blocks: [{ type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel', options: carouselOptions }],
+    actions: [confirmAction]
+  }),
+  // Text-only tiles, filled to their right edge, and a strip where one tile has no picture.
+  choice_carousel_plain: card('choice_carousel_plain', {
+    header: { title: 'Sample card' },
+    blocks: [{
+      type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel',
+      options: carouselOptions.map(({ imageUrl: _, ...option }) => ({ ...option, description: 'A description that fills the tile over several lines' }))
+    }],
+    actions: [confirmAction]
+  }),
+  choice_carousel_mixed: card('choice_carousel_mixed', {
+    header: { title: 'Sample card' },
+    blocks: [{
+      type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel',
+      options: carouselOptions.map((option) => (option.id === 'c'
+        ? { ...option, imageUrl: undefined, description: 'No picture here: a description that fills the whole tile, line after line, down to its price' }
+        : option))
+    }],
+    actions: [confirmAction]
+  }),
+  // The answered card: the choice is locked and the picked tile is the last one, past the edge of the strip.
+  choice_carousel_done: card('choice_carousel_done', {
+    state: 'done',
+    header: { title: 'Sample card' },
+    blocks: [{ type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel', readonly: true, options: carouselOptions, selected: ['e'] }],
+    result: { text: 'Done', tone: 'success' }
   }),
   // The server allows at most 5 fields in a block: the field types are split over two cards.
   fields: withBlock('fields', {

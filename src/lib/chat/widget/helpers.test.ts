@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { pressKey, safeHref, visibleActions, widgetTitle } from './helpers'
-import type { WidgetAction, WidgetViewData } from './types'
+import { describe, it, expect, afterEach } from 'vitest'
+import { missingInput, pressKey, safeHref, visibleActions, widgetTitle } from './helpers'
+import { resetWidgetModels, widgetModel } from './model.svelte'
+import type { ChoiceBlock, FieldsBlock, UploadBlock, WidgetAction, WidgetBlock, WidgetField, WidgetInput, WidgetViewData } from './types'
 
 const act = (id: string, kind: WidgetAction['kind'], patch: Partial<WidgetAction> = {}): WidgetAction =>
   ({ id, label: id, style: 'secondary', kind, ...patch })
@@ -38,6 +39,96 @@ describe('visibleActions', () => {
     expect(ids(visibleActions(all, { state: 'active', ...can, outdated: true }))).toEqual(['rows', 'site', 'page'])
     expect(ids(visibleActions(all, { state: 'active', ...can, canRoute: false }))).toEqual(['approve', 'rows', 'site'])
     expect(ids(visibleActions([act('page', 'route'), act('bad', 'link', { url: 'javascript:alert(1)' })], { state: 'active', ...can }))).toEqual([])
+  })
+})
+
+describe('missingInput', () => {
+  afterEach(() => resetWidgetModels())
+
+  /** The missing keys of a card with these blocks, its input taken from the model (view values under the draft). */
+  const missing = (blocks: WidgetBlock[], draft: WidgetInput = {}) => {
+    resetWidgetModels()
+    const view: WidgetViewData = {
+      schema: 1, name: 'n', layout: 'card', provenance: 'system', state: 'active', version: 1, blocks, actions: [act('send', 'submit')]
+    }
+    const model = widgetModel('m1', view, () => undefined)
+    for (const [key, value] of Object.entries(draft)) model.setValue(key, value)
+    return missingInput(model.view, model.input)
+  }
+  const choice = (patch: Partial<ChoiceBlock> = {}): ChoiceBlock =>
+    ({ type: 'choice', alt: 'Pick', key: 'pick', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], ...patch })
+  const field = (patch: Partial<WidgetField> = {}): FieldsBlock =>
+    ({ type: 'fields', alt: 'Form', key: 'form', fields: [{ key: 'name', type: 'text', label: 'Name', required: true, ...patch }] })
+  const upload = (patch: Partial<UploadBlock> = {}): UploadBlock => ({ type: 'upload', alt: 'Photos', key: 'photos', ...patch })
+
+  it('choice: one option is needed by default', () => {
+    expect(missing([choice()])).toEqual(['pick'])
+    expect(missing([choice()], { pick: ['a'] })).toEqual([])
+    expect(missing([choice({ selected: ['a'] })])).toEqual([])
+    expect(missing([choice({ selected: ['a'] })], { pick: [] })).toEqual(['pick'])
+  })
+
+  it('choice: `min` sets how many; 0 makes it optional', () => {
+    expect(missing([choice({ min: 0 })])).toEqual([])
+    expect(missing([choice({ multi: true, min: 2 })], { pick: ['a'] })).toEqual(['pick'])
+    expect(missing([choice({ multi: true, min: 2 })], { pick: ['a', 'b'] })).toEqual([])
+  })
+
+  it('readonly blocks are never missing', () => {
+    expect(missing([choice({ readonly: true })])).toEqual([])
+    expect(missing([{ ...field(), readonly: true }])).toEqual([])
+    expect(missing([upload({ minFiles: 1, readonly: true })])).toEqual([])
+  })
+
+  it('fields: a required text is missing when empty; an optional one never', () => {
+    expect(missing([field()])).toEqual(['form.name'])
+    expect(missing([field()], { form: { name: '' } })).toEqual(['form.name'])
+    expect(missing([field()], { form: { name: 'a' } })).toEqual([])
+    expect(missing([field({ value: 'a' })])).toEqual([])
+    expect(missing([field({ value: 'a' })], { form: {} })).toEqual(['form.name'])
+    expect(missing([field({ required: false })], { form: { name: '' } })).toEqual([])
+  })
+
+  it('fields: whitespace counts as filled — the server accepts it, the kit is never stricter', () => {
+    expect(missing([field()], { form: { name: '   ' } })).toEqual([])
+  })
+
+  it('fields: a required toggle = false and number = 0 are filled; without a value both are missing', () => {
+    expect(missing([field({ type: 'toggle' })], { form: { name: false } })).toEqual([])
+    expect(missing([field({ type: 'toggle' })])).toEqual(['form.name'])
+    expect(missing([field({ type: 'number' })], { form: { name: 0 } })).toEqual([])
+    expect(missing([field({ type: 'number' })], { form: { name: undefined } })).toEqual(['form.name'])
+  })
+
+  it('fields: a required select is missing until an option is picked', () => {
+    const select = field({ type: 'select', options: [{ id: 'x', label: 'X' }] })
+    expect(missing([select])).toEqual(['form.name'])
+    expect(missing([select], { form: { name: 'x' } })).toEqual([])
+  })
+
+  it('fields: a required dateRange needs both ends', () => {
+    const range = field({ type: 'dateRange' })
+    expect(missing([range])).toEqual(['form.name'])
+    expect(missing([range], { form: { name: { from: '2027-01-02' } } })).toEqual(['form.name'])
+    expect(missing([range], { form: { name: { to: '2027-01-05' } } })).toEqual(['form.name'])
+    expect(missing([range], { form: { name: { from: '2027-01-02', to: '2027-01-05' } } })).toEqual([])
+  })
+
+  it('upload: `minFiles` uploaded files are needed, none by default', () => {
+    expect(missing([upload()])).toEqual([])
+    expect(missing([upload({ minFiles: 1 })])).toEqual(['photos'])
+    expect(missing([upload({ minFiles: 1 })], { photos: ['f1'] })).toEqual([])
+    expect(missing([upload({ minFiles: 1, files: [{ fileId: 'f1', name: 'a', status: 'failed' }] })])).toEqual(['photos'])
+  })
+
+  it('blocks inside a section count too, in the order of the view', () => {
+    expect(missing([{ type: 'section', alt: 'More', title: 'More', blocks: [choice(), field()] }, upload({ minFiles: 1 })]))
+      .toEqual(['pick', 'form.name', 'photos'])
+  })
+
+  it('a view without input blocks has nothing missing', () => {
+    expect(missing([{ type: 'text', alt: 'Text', text: 'Hello' }])).toEqual([])
+    expect(missing([])).toEqual([])
   })
 })
 

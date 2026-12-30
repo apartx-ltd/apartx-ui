@@ -1,6 +1,7 @@
 <script lang="ts">
   import Fa from 'svelte-fa'
   import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons'
+  import { missingInput } from '../helpers'
   import { widgetStrings, type WidgetStrings } from '../strings'
   import type { WidgetModel } from '../model.svelte'
   import type { SectionBlock, WidgetHandlers } from '../types'
@@ -20,7 +21,14 @@
 
   let localOpen = $state<boolean | undefined>(undefined)
 
-  const open = $derived(model ? (model.expanded[String(index)] ?? !block.collapsed) : (localOpen ?? !block.collapsed))
+  // Input still missing inside keeps the submit disabled: closed, the section would hide why.
+  const needsInput = $derived(!!model && !!block.collapsed && missingInput({ ...model.view, blocks: [block] }, model.input).length > 0)
+  const open = $derived(model ? (model.expanded[String(index)] ?? (!block.collapsed || needsInput)) : (localOpen ?? !block.collapsed))
+
+  // Opened that way once, it is an ordinary open section: filling the input must not close it, the reader may.
+  $effect(() => {
+    if (model && needsInput && model.expanded[String(index)] === undefined) model.setExpanded(index, true)
+  })
 
   const toggle = (event: MouseEvent) => {
     event.stopPropagation()

@@ -53,7 +53,11 @@ test('карточка: нажатие → processing → done, результа
 
 test('ошибки полей: текст ошибки у поля, набранное сохранено', async ({ page }) => {
   const scope = item(page, 'field_errors');
+  // The empty required name keeps the submit disabled; the malformed e-mail is the server's to reject.
+  await expect(action(scope, 'confirm')).toBeDisabled();
   await field(scope, 'name').fill('Alice');
+  await expect(action(scope, 'confirm')).toBeEnabled();
+  await expect(field(scope, 'email')).toHaveValue('bad');
   await action(scope, 'confirm').click();
   const email = scope.locator('[data-testid="widget-field"][data-field-key="email"]');
   await expect(email.getByTestId('widget-field-error')).toHaveText('Check the address');
@@ -160,9 +164,17 @@ async function settleAnimations(page: Page) {
     .map((a) => a.finished.catch(() => undefined))));
 }
 
-/** Waits until every image of the page has loaded (or failed) and two frames have been painted. */
-async function settleImages(page: Page) {
-  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
+/**
+ * Waits until every image of the page (or of `scope`, when the rest is off screen) has loaded (or failed) and two frames have been painted.
+ * Tiles past the edge of a carousel strip are lazy: their images start loading only once scrolled in.
+ */
+async function settleImages(page: Page, scope = 'body') {
+  await page.waitForFunction((sel) => Array.from(document.querySelectorAll<HTMLImageElement>(`${sel} img`)).every((img) => {
+    if (img.complete) return true;
+    const strip = img.closest('[data-testid="widget-choice-carousel"]')?.getBoundingClientRect();
+    const box = img.getBoundingClientRect();
+    return !!strip && (box.left >= strip.right || box.right <= strip.left);
+  }), scope);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
@@ -257,6 +269,266 @@ async function expectAmountsWhole(page: Page) {
   expect(heights.length).toBeGreaterThan(0);
   for (const lines of heights) expect(lines).toBeLessThan(1.5);
 }
+
+const strip = (scope: Locator) => scope.getByTestId('widget-choice-carousel');
+const tile = (scope: Locator, id: string) => scope.locator(`[data-testid="widget-choice-option"][data-option-id="${id}"]`);
+
+/** How far the tile sticks out of its strip on either side (positive = cut off there). */
+const cutOff = (scope: Locator, id: string) => tile(scope, id).evaluate((el) => {
+  const t = el.getBoundingClientRect();
+  const s = el.closest('[data-testid="widget-choice-carousel"]')!.getBoundingClientRect();
+  return { left: s.left - t.left, right: t.right - s.right };
+});
+
+async function expectWhole(scope: Locator, id: string) {
+  await expect(async () => {
+    const cut = await cutOff(scope, id);
+    expect(cut.left).toBeLessThanOrEqual(1);
+    expect(cut.right).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 5_000 });
+}
+
+/** Scroll positions of every scroller above the strip: the carousel must never move them. */
+const outerScroll = (scope: Locator) => strip(scope).evaluate((el) => {
+  const out: number[] = [window.scrollY];
+  for (let node = el.parentElement; node; node = node.parentElement) out.push(node.scrollTop);
+  return out;
+});
+
+async function shootCard(page: Page, fixture: string, name: string) {
+  await item(page, fixture).scrollIntoViewIfNeeded();
+  await settleImages(page, `[data-fixture="${fixture}"]`);
+  await item(page, fixture).screenshot({ path: `${SHOTS}/${name}.png` });
+}
+
+test('карусель: край, стрелка, выбранная плитка', async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // Two tiles fit: nothing extra.
+  const fits = item(page, 'choice_carousel');
+  await expect(strip(fits)).not.toHaveAttribute('data-more-end');
+  await expect(fits.getByTestId('widget-choice-next')).toHaveCount(0);
+  await expect(fits.getByTestId('widget-choice-prev')).toHaveCount(0);
+
+  // In the feed bubble: the arrow pages the strip and nothing else.
+  // While the feed is still settling it returns to its bottom: go on once the row stays put.
+  const row = page.getByTestId('gallery-feed').locator('[data-testid="chat-message"][data-message-id="wf-carousel"]');
+  await expect(async () => {
+    await scrollFeedTo(page, 'wf-carousel');
+    await tile(row, 'a').scrollIntoViewIfNeeded({ timeout: 1_000 });
+    const at = await outerScroll(row);
+    await page.waitForTimeout(500);
+    expect(await outerScroll(row)).toEqual(at);
+  }).toPass({ timeout: 15_000 });
+  await expect(strip(row)).toHaveAttribute('data-more-end', 'true');
+  await expect(strip(row)).not.toHaveAttribute('data-more-start');
+  await expect(row.getByTestId('widget-choice-next')).toBeVisible();
+  await expect(row.getByTestId('widget-choice-prev')).toHaveCount(0);
+  const before = await outerScroll(row);
+  await row.getByTestId('widget-choice-next').click();
+  await expect(row.getByTestId('widget-choice-prev')).toBeVisible();
+  await expectWhole(row, 'b');
+  // One tile on: the first is gone but for its sliver under the fade.
+  await expect.poll(async () => Math.round((await cutOff(row, 'a')).left)).toBe(188 - 24);
+  expect(await outerScroll(row)).toEqual(before);
+  await expect(row.locator('[aria-checked="true"]')).toHaveCount(0);
+  await expect(page.getByTestId('widget-detail')).toHaveCount(0);
+  await settleImages(page, '[data-message-id="wf-carousel"]');
+  await row.screenshot({ path: `${SHOTS}/carousel-1280-middle.png` });
+
+  // The keyboard walks the tiles, the strip follows, the feed stays. The last tile wraps to the first.
+  await tile(row, 'b').click();
+  const picked = await outerScroll(row); // the screenshot above may have moved the feed
+  for (const id of ['c', 'd', 'e', 'a']) {
+    await page.keyboard.press('ArrowRight');
+    await expect(tile(row, id)).toBeFocused();
+    await expectWhole(row, id);
+  }
+  expect(await outerScroll(row)).toEqual(picked);
+
+  // The answered card opens at its last tile, in the feed and in the gallery.
+  const answered = item(page, 'choice_carousel_done');
+  await expect(widgetOf(answered)).toHaveAttribute('data-state', 'done');
+  await expectWhole(answered, 'e');
+  await expect(strip(answered)).toHaveAttribute('data-more-start', 'true');
+  await expect(strip(answered)).not.toHaveAttribute('data-more-end');
+  await expectWhole(await scrollFeedTo(page, 'wf-carousel-done'), 'e');
+  // It stays there when the card gets narrower (a rotated phone, a resized window).
+  await setControl(page, 'gallery-width', '375');
+  await expectWhole(answered, 'e');
+  await setControl(page, 'gallery-width', '720');
+  await expectWhole(answered, 'e');
+
+  // Both surfaces of the fade (bubble and framed card) in both themes.
+  for (const theme of ['light', 'dark'] as const) {
+    await setControl(page, 'gallery-theme', theme);
+    await settleAnimations(page);
+    await scrollFeedTo(page, 'wf-carousel-done');
+    await settleImages(page, '[data-message-id="wf-carousel-done"]');
+    await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/carousel-1280-feed-${theme}.png` });
+    await shootCard(page, 'choice_carousel_many', `carousel-1280-card-${theme}`);
+    await shootCard(page, 'choice_carousel_done', `carousel-1280-done-${theme}`);
+  }
+});
+
+test('карусель: карточка с выбранной последней плиткой, появляясь повторно, не сдвигает ленту чата', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // The row is mounted twice. The first time the virtualizer itself shifts the feed (estimated heights give
+  // way to real ones); the second time the heights are known, and the feed may move by the wheel's step only.
+  const STEP = 40;
+  const feed = page.getByTestId('gallery-feed');
+  const row = feed.locator('[data-testid="chat-message"][data-message-id="wf-carousel-done"]');
+  await expect(feed.locator('[data-message-id="wt40"]')).toBeInViewport();
+  const scroller = await feedScroller(page);
+  const top = () => scroller.evaluate((el: HTMLElement) => el.scrollTop);
+  const box = (await feed.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  /** Wheels by `step` until the row is (un)mounted; how far the feed scrolled in the last step. */
+  const wheelUntil = async (count: number, step: number) => {
+    for (let i = 0; i < 100; i++) {
+      const before = await top();
+      await page.mouse.wheel(0, step);
+      await page.waitForTimeout(100);
+      if ((await row.count()) !== count) continue;
+      await page.waitForTimeout(500);
+      return (await top()) - before;
+    }
+    throw new Error(`the row did not reach count ${count}`);
+  };
+  await wheelUntil(1, -STEP);
+  await wheelUntil(0, STEP);
+  expect(await wheelUntil(1, -STEP)).toBe(-STEP);
+  await expectWhole(row, 'e');
+});
+
+/** Waits until the strip has not moved for 300 ms: a tile may look whole in passing. */
+const stripStopped = (scope: Locator) => strip(scope).evaluate((el) => new Promise<number>((resolve) => {
+  let left = el.scrollLeft;
+  let since = performance.now();
+  const tick = () => {
+    if (el.scrollLeft !== left) {
+      left = el.scrollLeft;
+      since = performance.now();
+    }
+    if (performance.now() - since > 300) resolve(left);
+    else requestAnimationFrame(tick);
+  };
+  tick();
+}));
+
+test('карусель: стрелка назад от конца не пропускает плитку; полосы прокрутки под стрелками нет', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const card = item(page, 'choice_carousel_many');
+  await expect(strip(card)).toHaveCSS('scrollbar-width', 'none');
+  // A strip 312px wide: from its end the nearest stop to "one tile back" is two tiles back.
+  await card.evaluate((el) => {
+    const inner = el.querySelector('[data-testid="widget-choice-carousel"]')!;
+    el.style.width = `${el.getBoundingClientRect().width - inner.clientWidth + 312}px`;
+  });
+  await expect.poll(() => strip(card).evaluate((el) => el.clientWidth)).toBe(312);
+  await strip(card).evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+  await expect(strip(card)).not.toHaveAttribute('data-more-end');
+  await stripStopped(card);
+  expect((await cutOff(card, 'd')).left).toBeGreaterThan(1);
+
+  await card.getByTestId('widget-choice-prev').click();
+  await stripStopped(card);
+  const cut = await cutOff(card, 'd');
+  expect(cut.left).toBeLessThanOrEqual(1);
+  expect(cut.right).toBeLessThanOrEqual(1);
+});
+
+test('карусель: быстрый лишний клик у края не выбирает плитку', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const card = item(page, 'choice_carousel_many');
+  const next = card.getByTestId('widget-choice-next');
+  await next.click();
+  await expect.poll(async () => Math.round((await cutOff(card, 'a')).left)).toBe(188 - 24);
+  const at = (await next.boundingBox())!;
+  const spot = [at.x + at.width / 2, at.y + at.height / 2] as const;
+  await page.mouse.click(...spot);
+  // Polled every frame: the extra click comes right after the arrow's edge is reached.
+  await page.waitForFunction(() => !document.querySelector('[data-fixture="choice_carousel_many"] [data-testid="widget-choice-carousel"]')!.hasAttribute('data-more-end'));
+  await page.mouse.click(...spot);
+  await expect(next).toHaveCount(0);
+  await expect(card.locator('[aria-checked="true"]')).toHaveCount(0);
+  // Once the arrow is gone the same spot is the tile's again.
+  await page.mouse.click(...spot);
+  await expect(tile(card, 'e')).toHaveAttribute('aria-checked', 'true');
+});
+
+/** Texts of tiles that are inside the strip and still lie under an arrow. */
+const coveredTexts = (scope: Locator) => scope.evaluate((root) => {
+  const box = root.querySelector('[data-testid="widget-choice-carousel"]')!.getBoundingClientRect();
+  const arrows = Array.from(root.querySelectorAll('[data-testid="widget-choice-prev"], [data-testid="widget-choice-next"]')).map((el) => el.getBoundingClientRect());
+  if (arrows.length === 0) return ['no arrows'];
+  const out: string[] = [];
+  for (const option of Array.from(root.querySelectorAll('[data-option-id]'))) {
+    const t = option.getBoundingClientRect();
+    if (t.left < box.left - 1 || t.right > box.right + 1) continue;
+    const range = document.createRange();
+    range.selectNodeContents(option.lastElementChild!);
+    for (const r of Array.from(range.getClientRects())) {
+      if (arrows.some((a) => a.left < r.right && a.right > r.left && a.top < r.bottom - 1 && a.bottom > r.top + 1)) out.push(option.getAttribute('data-option-id')!);
+    }
+  }
+  return out;
+});
+
+test('карусель без картинок: стрелка не закрывает текст целой плитки', async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const [fixture, name] of [['choice_carousel_plain', 'plain'], ['choice_carousel_mixed', 'mixed']] as const) {
+    const card = item(page, fixture);
+    // Several widths: where the edge cuts the tiles depends on it.
+    for (const width of [320, 400, 410, 600, 720]) {
+      await card.evaluate((el, w) => { el.style.width = `${w}px`; }, width);
+      for (const id of ['a', 'b', 'c', 'd', 'e']) {
+        await tile(card, id).click();
+        await expectWhole(card, id);
+        await expect.poll(() => coveredTexts(card), { message: `${name} ${width} ${id}` }).toEqual([]);
+      }
+      // The arrows do not reach what follows the strip either.
+      const under = await card.evaluate((el) => {
+        const actions = el.querySelector('[data-testid="widget-actions"]')!.getBoundingClientRect();
+        return Array.from(el.querySelectorAll('[data-testid="widget-choice-prev"], [data-testid="widget-choice-next"]'))
+          .filter((a) => a.getBoundingClientRect().bottom > actions.top).length;
+      });
+      expect(under).toBe(0);
+    }
+  }
+  await open(page);
+  for (const theme of ['light', 'dark'] as const) {
+    await setControl(page, 'gallery-theme', theme);
+    await settleAnimations(page);
+    await shootCard(page, 'choice_carousel_plain', `carousel-1280-plain-${theme}`);
+    await shootCard(page, 'choice_carousel_mixed', `carousel-1280-mixed-${theme}`);
+  }
+  await item(page, 'choice_carousel_plain').getByTestId('widget-choice-next').click();
+  await expectWhole(item(page, 'choice_carousel_plain'), 'b');
+  await expect(item(page, 'choice_carousel_plain').getByTestId('widget-choice-prev')).toBeVisible();
+  await page.waitForTimeout(500);
+  await shootCard(page, 'choice_carousel_plain', 'carousel-1280-plain-middle');
+});
+
+test.describe('сенсорный экран 375', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test('карусель: стрелок нет, край отмечен', async ({ page }) => {
+    mkdirSync(SHOTS, { recursive: true });
+    await setControl(page, 'gallery-width', '375');
+    const card = item(page, 'choice_carousel_many');
+    await expect(strip(card)).toHaveAttribute('data-more-end', 'true');
+    await expect(card.getByTestId('widget-choice-next')).toBeHidden();
+    const answered = item(page, 'choice_carousel_done');
+    await expect(answered.getByTestId('widget-choice-prev')).toBeHidden();
+    await expectWhole(answered, 'e');
+    await expectNoHorizontalScroll(page);
+    await shootCard(page, 'choice_carousel_many', 'carousel-375-touch');
+    await shootCard(page, 'choice_carousel_done', 'carousel-375-touch-done');
+  });
+});
 
 test('снимки галереи 1280 и 375, светлая и тёмная', async ({ page }) => {
   test.setTimeout(120_000);
