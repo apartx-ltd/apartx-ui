@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte'
   import Fa from 'svelte-fa'
   import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
   import Chip from '../../../ui/display/Chip.svelte'
@@ -77,9 +78,20 @@
   let held: string | undefined
   /** The selection the strip has already followed. */
   let shown: string[] | undefined
+  /** Where the strip's own smooth scroll is going to stop, while it runs. */
+  let heading: number | undefined
+  let headingTimer: ReturnType<typeof setTimeout> | undefined
+  /** The arrow pressed last. */
+  let pressed: 1 | -1 | undefined
+  /** The arrow whose edge its press has just reached: unseen, it stays a moment to take the rest of a fast series of clicks. */
+  let spent = $state<1 | -1 | undefined>()
+  let spentTimer: ReturnType<typeof setTimeout> | undefined
+  const SPENT_MS = 500
+  /** A smooth scroll sends an event every frame: this long without one, and it is over (`scrollend` is too new to rely on). */
+  const SCROLL_IDLE_MS = 150
 
   const optionElements = () => Array.from(group?.querySelectorAll<HTMLElement>('[data-option-id]') ?? [])
-  const hasImages = $derived(block.options.some((o) => o.imageUrl))
+  const allPictured = $derived(block.options.every((o) => o.imageUrl))
   // A mask, not an overlay in the surface colour: the card is drawn on several surfaces (bubble, frame, dialog).
   const fade = $derived(
     moreStart && moreEnd
@@ -91,9 +103,25 @@
           : undefined
   )
 
-  /** The whole tile is on screen, clear of the fades. */
-  const isWhole = (strip: HTMLElement, tile: HTMLElement) => {
-    const start = strip.scrollLeft
+  const headFor = (left: number | undefined) => {
+    clearTimeout(headingTimer)
+    heading = left
+    if (left !== undefined) headingTimer = setTimeout(() => (heading = undefined), SCROLL_IDLE_MS)
+  }
+
+  const retire = (direction: 1 | -1) => {
+    clearTimeout(spentTimer)
+    spent = direction
+    spentTimer = setTimeout(() => (spent = undefined), SPENT_MS)
+  }
+
+  onDestroy(() => {
+    clearTimeout(headingTimer)
+    clearTimeout(spentTimer)
+  })
+
+  /** The whole tile is on screen, clear of the fades, with the strip scrolled to `start`. */
+  const isWhole = (strip: HTMLElement, tile: HTMLElement, start = strip.scrollLeft) => {
     const end = start + strip.clientWidth
     const right = tile.offsetLeft + tile.offsetWidth
     return (start <= 1 || tile.offsetLeft >= start + FADE - 1) && (end >= strip.scrollWidth - 1 || right <= end - FADE + 1)
@@ -106,8 +134,15 @@
       width = group.clientWidth
       if (held !== undefined) reveal(held, false)
     }
-    moreStart = group.scrollLeft > 1
-    moreEnd = group.scrollLeft + group.clientWidth < group.scrollWidth - 1
+    const start = group.scrollLeft > 1
+    const end = group.scrollLeft + group.clientWidth < group.scrollWidth - 1
+    const reached = moreEnd && !end ? 1 : moreStart && !start ? -1 : undefined
+    if (reached && reached === pressed) {
+      retire(reached)
+      pressed = undefined
+    }
+    moreStart = start
+    moreEnd = end
     const id = block.options.find(isSelected)?.id
     const tile = optionElements().find((el) => el.dataset.optionId === id)
     held = tile && isWhole(group, tile) ? id : undefined
@@ -119,21 +154,32 @@
   const reveal = (id: string, animated: boolean) => {
     const tiles = optionElements()
     const tile = tiles.find((el) => el.dataset.optionId === id)
-    if (!group || !tile || isWhole(group, tile)) return
+    if (!group || !tile || isWhole(group, tile, heading)) return
     const visible = group.clientWidth
     const right = tile.offsetLeft + tile.offsetWidth
     // Stop only where the strip snaps (a tile's start): any other position would snap back and may cut the tile.
     const stops = tiles.map((el) => el.offsetLeft - FADE).filter((left) => left + visible - FADE >= right)
     const left = Math.max(0, Math.min(tile.offsetLeft - FADE, group.scrollWidth - visible, ...stops))
+    headFor(animated ? left : undefined)
     group.scrollTo({ left, behavior: animated ? smooth() : 'auto' })
   }
 
+  const onStripScroll = () => {
+    if (heading !== undefined) headFor(heading)
+    measure()
+  }
+
+  $effect(() => {
+    if (variant !== 'carousel' || !group) return
+    void block.options
+    void value
+    untrack(measure)
+  })
+
+  // Apart from the measuring above: one observer per strip, not one per input.
   $effect(() => {
     const strip = group
-    if (variant !== 'carousel' || !strip) return
-    void block.options
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
+    if (variant !== 'carousel' || !strip || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(strip)
     return () => observer.disconnect()
@@ -151,9 +197,17 @@
 
   const page = (event: MouseEvent, direction: 1 | -1) => {
     event.stopPropagation()
-    const [first, second] = optionElements()
+    if (!(direction === 1 ? moreEnd : moreStart)) return retire(direction)
+    const tiles = optionElements()
+    const [first, second] = tiles
     if (!group || !first) return
     const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth
+    pressed = direction
+    // The browser stops at the snap point nearest to the requested place.
+    const wanted = group.scrollLeft + direction * step
+    const last = group.scrollWidth - group.clientWidth
+    const stops = tiles.map((el) => Math.max(0, Math.min(el.offsetLeft - FADE, last)))
+    headFor(stops.reduce((best, left) => (Math.abs(left - wanted) < Math.abs(best - wanted) ? left : best)))
     group.scrollBy({ left: direction * step, behavior: smooth() })
   }
 
@@ -174,10 +228,11 @@
     aria-hidden="true"
     data-testid={direction === 1 ? 'widget-choice-next' : 'widget-choice-prev'}
     class={cn(
-      'absolute hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-on-surface shadow-level-2 [@media(hover:hover)_and_(pointer:fine)]:flex',
+      'absolute hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-outline-variant bg-surface-container-high text-on-surface shadow-level-2 [@media(hover:hover)_and_(pointer:fine)]:flex',
       direction === 1 ? 'right-0' : 'left-0',
-      // Beside the pictures (their middle: a 4:3 picture in a 176px tile), clear of the captions.
-      hasImages ? 'top-[66px]' : 'top-1/2'
+      // Never on a text: the middle of the pictures (4:3 in a 176px tile), else the padding at the tiles' bottom.
+      allPictured ? 'top-[50px]' : 'bottom-0',
+      !(direction === 1 ? moreEnd : moreStart) && 'cursor-default opacity-0'
     )}
     onmousedown={(event) => event.preventDefault()}
     onclick={(event) => page(event, direction)}
@@ -186,39 +241,72 @@
   </button>
 {/snippet}
 
-<div data-testid="widget-block-choice" data-key={block.key} data-variant={variant} class="relative flex min-w-0 flex-col gap-2">
-  <div
-    bind:this={group}
-    onscroll={variant === 'carousel' ? measure : undefined}
-    data-more-start={moreStart ? 'true' : undefined}
-    data-more-end={moreEnd ? 'true' : undefined}
-    role={block.multi ? 'group' : 'radiogroup'}
-    aria-label={block.alt}
-    data-testid={variant === 'carousel' ? 'widget-choice-carousel' : undefined}
-    class={cn(
-      variant === 'chips' && 'flex flex-wrap gap-2',
-      variant === 'list' && 'flex flex-col gap-2',
-      variant === 'carousel' && 'relative flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto pb-2',
-      variant === 'carousel' && fade
-    )}
-  >
-    {#each block.options as option, i (i)}
-      {#if variant === 'chips'}
-        <Chip
-          selected={isSelected(option)}
-          disabled={isDisabled(option)}
-          tabindex={tabindex(option)}
-          data-testid="widget-choice-option"
-          data-option-id={option.id}
-          class={cn('max-w-full', isDisabled(option) && !isSelected(option) && 'cursor-not-allowed opacity-50')}
-          {...aria(option)}
-          onclick={(event: MouseEvent) => click(event, option)}
-          onkeydown={(event: KeyboardEvent) => onKeydown(event, option)}
-        >
-          <span class="min-w-0 break-words">{option.label}</span>
-        </Chip>
-      {:else if variant === 'list'}
-        <div class="flex min-w-0 flex-col gap-2">
+<div data-testid="widget-block-choice" data-key={block.key} data-variant={variant} class="flex min-w-0 flex-col gap-2">
+  <!-- The arrows' frame: the strip alone, without the error line. -->
+  <div class="relative min-w-0">
+    <div
+      bind:this={group}
+      onscroll={variant === 'carousel' ? onStripScroll : undefined}
+      data-more-start={moreStart ? 'true' : undefined}
+      data-more-end={moreEnd ? 'true' : undefined}
+      role={block.multi ? 'group' : 'radiogroup'}
+      aria-label={block.alt}
+      data-testid={variant === 'carousel' ? 'widget-choice-carousel' : undefined}
+      class={cn(
+        variant === 'chips' && 'flex flex-wrap gap-2',
+        variant === 'list' && 'flex flex-col gap-2',
+        variant === 'carousel' && 'relative flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto pb-2',
+        // Room for the arrows below the tiles, so that they do not lie on what follows the strip.
+        variant === 'carousel' && !allPictured && (moreStart || moreEnd) && '[@media(hover:hover)_and_(pointer:fine)]:pb-6',
+        variant === 'carousel' && fade
+      )}
+    >
+      {#each block.options as option, i (i)}
+        {#if variant === 'chips'}
+          <Chip
+            selected={isSelected(option)}
+            disabled={isDisabled(option)}
+            tabindex={tabindex(option)}
+            data-testid="widget-choice-option"
+            data-option-id={option.id}
+            class={cn('max-w-full', isDisabled(option) && !isSelected(option) && 'cursor-not-allowed opacity-50')}
+            {...aria(option)}
+            onclick={(event: MouseEvent) => click(event, option)}
+            onkeydown={(event: KeyboardEvent) => onKeydown(event, option)}
+          >
+            <span class="min-w-0 break-words">{option.label}</span>
+          </Chip>
+        {:else if variant === 'list'}
+          <div class="flex min-w-0 flex-col gap-2">
+            <button
+              type="button"
+              disabled={isDisabled(option)}
+              tabindex={tabindex(option)}
+              data-testid="widget-choice-option"
+              data-option-id={option.id}
+              {...aria(option)}
+              class={cn(
+                'flex w-full min-w-0 items-start justify-between gap-3 rounded-md border p-3 text-left transition-colors',
+                isSelected(option) ? 'border-primary bg-secondary-container text-on-secondary-container' : 'border-outline text-on-surface hover:bg-on-surface/8',
+                isDisabled(option) ? 'cursor-not-allowed' : 'cursor-pointer',
+                isDisabled(option) && !isSelected(option) && 'opacity-50'
+              )}
+              onclick={(event) => click(event, option)}
+              onkeydown={(event) => onKeydown(event, option)}
+            >
+              <span class="flex min-w-0 flex-col">
+                <span class="break-words text-body-md font-medium">{option.label}</span>
+                {#if option.description}<span class="break-words text-label-md text-on-surface-variant">{option.description}</span>{/if}
+              </span>
+              {#if option.price}<span class="shrink-0 text-body-md">{formatMoney(option.price, locale)}</span>{/if}
+            </button>
+            {#if isSelected(option) && option.blocks?.length}
+              <div data-testid="widget-choice-nested" class="min-w-0 pl-3">
+                <BlockList blocks={option.blocks} {locale} {strings} nested />
+              </div>
+            {/if}
+          </div>
+        {:else}
           <button
             type="button"
             disabled={isDisabled(option)}
@@ -227,7 +315,7 @@
             data-option-id={option.id}
             {...aria(option)}
             class={cn(
-              'flex w-full min-w-0 items-start justify-between gap-3 rounded-md border p-3 text-left transition-colors',
+              'flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-md border text-left transition-colors',
               isSelected(option) ? 'border-primary bg-secondary-container text-on-secondary-container' : 'border-outline text-on-surface hover:bg-on-surface/8',
               isDisabled(option) ? 'cursor-not-allowed' : 'cursor-pointer',
               isDisabled(option) && !isSelected(option) && 'opacity-50'
@@ -235,47 +323,19 @@
             onclick={(event) => click(event, option)}
             onkeydown={(event) => onKeydown(event, option)}
           >
-            <span class="flex min-w-0 flex-col">
+            {#if option.imageUrl}<Image src={option.imageUrl} alt={option.label} ratio={4 / 3} class="w-full" />{/if}
+            <span class="flex min-w-0 flex-col gap-0.5 p-2">
               <span class="break-words text-body-md font-medium">{option.label}</span>
-              {#if option.description}<span class="break-words text-label-md text-on-surface-variant">{option.description}</span>{/if}
+              {#if option.description}<span class="break-words text-label-sm text-on-surface-variant">{option.description}</span>{/if}
+              {#if option.price}<span class="text-body-md">{formatMoney(option.price, locale)}</span>{/if}
             </span>
-            {#if option.price}<span class="shrink-0 text-body-md">{formatMoney(option.price, locale)}</span>{/if}
           </button>
-          {#if isSelected(option) && option.blocks?.length}
-            <div data-testid="widget-choice-nested" class="min-w-0 pl-3">
-              <BlockList blocks={option.blocks} {locale} {strings} nested />
-            </div>
-          {/if}
-        </div>
-      {:else}
-        <button
-          type="button"
-          disabled={isDisabled(option)}
-          tabindex={tabindex(option)}
-          data-testid="widget-choice-option"
-          data-option-id={option.id}
-          {...aria(option)}
-          class={cn(
-            'flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-md border text-left transition-colors',
-            isSelected(option) ? 'border-primary bg-secondary-container text-on-secondary-container' : 'border-outline text-on-surface hover:bg-on-surface/8',
-            isDisabled(option) ? 'cursor-not-allowed' : 'cursor-pointer',
-            isDisabled(option) && !isSelected(option) && 'opacity-50'
-          )}
-          onclick={(event) => click(event, option)}
-          onkeydown={(event) => onKeydown(event, option)}
-        >
-          {#if option.imageUrl}<Image src={option.imageUrl} alt={option.label} ratio={4 / 3} class="w-full" />{/if}
-          <span class="flex min-w-0 flex-col gap-0.5 p-2">
-            <span class="break-words text-body-md font-medium">{option.label}</span>
-            {#if option.description}<span class="break-words text-label-sm text-on-surface-variant">{option.description}</span>{/if}
-            {#if option.price}<span class="text-body-md">{formatMoney(option.price, locale)}</span>{/if}
-          </span>
-        </button>
-      {/if}
-    {/each}
+        {/if}
+      {/each}
+    </div>
+    {#if moreStart || spent === -1}{@render arrow(-1)}{/if}
+    {#if moreEnd || spent === 1}{@render arrow(1)}{/if}
   </div>
-  {#if moreStart}{@render arrow(-1)}{/if}
-  {#if moreEnd}{@render arrow(1)}{/if}
   {#if error}
     <p role="alert" data-testid="widget-block-error" class="break-words text-label-md text-error">{error}</p>
   {/if}

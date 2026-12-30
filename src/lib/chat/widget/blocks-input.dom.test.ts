@@ -162,6 +162,7 @@ describe('widget blocks: choice carousel strip', () => {
   const originalObserver = globalThis.ResizeObserver
   let width = 296
   let onResize: (() => void)[] = []
+  let disconnect: ReturnType<typeof vi.fn<() => void>>
   let scrollTo: ReturnType<typeof vi.fn>
   let scrollBy: ReturnType<typeof vi.fn>
   let scrollIntoView: ReturnType<typeof vi.fn>
@@ -179,6 +180,7 @@ describe('widget blocks: choice carousel strip', () => {
   beforeEach(() => {
     width = 296
     onResize = []
+    disconnect = vi.fn()
     scrollTo = vi.fn()
     scrollBy = vi.fn()
     scrollIntoView = vi.fn()
@@ -194,7 +196,7 @@ describe('widget blocks: choice carousel strip', () => {
       constructor(cb: ResizeObserverCallback) { onResize.push(() => cb([], this as unknown as ResizeObserver)) }
       observe() {}
       unobserve() {}
-      disconnect() {}
+      disconnect = disconnect
     } as unknown as typeof ResizeObserver
   })
   afterEach(() => {
@@ -339,6 +341,64 @@ describe('widget blocks: choice carousel strip', () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true })
     expect(scrollIntoView).not.toHaveBeenCalled()
     focus.mockRestore()
+  })
+
+  it('one observer per strip: input and newer options reuse it, unmount disconnects it', () => {
+    const model = render([many()])
+    opt('b').click()
+    flushSync()
+    opt('a').click()
+    flushSync()
+    expect(model.input.pick).toEqual(['a'])
+    expect(onResize.length).toBe(1)
+    expect(disconnect).not.toHaveBeenCalled()
+    unmount(comp)
+    comp = null
+    expect(disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  it('a second fast click on an arrow that has just reached the edge does not fall through to the tile', () => {
+    vi.useFakeTimers()
+    try {
+      const onRowClick = vi.fn()
+      const model = render([many()], { onRowClick })
+      scrollStrip(3 * STEP - FADE)
+      const next = q('widget-choice-next')!
+      next.click()
+      scrollStrip(5 * STEP - 12 - 296)
+      expect(edges()).toEqual(['true', null])
+      // Still there to take the click, but unseen; it does not page any more.
+      expect(q('widget-choice-next')).toBe(next)
+      expect(next.className).toContain('opacity-0')
+      vi.advanceTimersByTime(400)
+      next.click()
+      vi.advanceTimersByTime(400)
+      flushSync()
+      expect(q('widget-choice-next')).toBe(next)
+      expect(scrollBy).toHaveBeenCalledTimes(1)
+      expect(model.input.pick ?? []).toEqual([])
+      expect(onRowClick).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(200)
+      flushSync()
+      expect(q('widget-choice-next')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a key press while the strip is still scrolling judges the tile by where the strip will stop', () => {
+    render([many({ selected: ['e'] })])
+    scrollStrip(5 * STEP - 12 - 296)
+    const right = (id: string) => {
+      opt(id).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+      flushSync()
+    }
+    right('e')
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' })
+    // Half-way back: tile B is whole right now, yet it is cut where the strip is heading.
+    scrollStrip(STEP - FADE)
+    right('a')
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: STEP - FADE, behavior: 'smooth' })
   })
 
   it('a multi choice follows the tile just picked; unpicking one leaves the strip alone', () => {
@@ -932,6 +992,33 @@ describe('widget blocks: upload, section', () => {
     comp = mount(Harness, { target, props: { blocks: [sectionBlock({ collapsed: true })], model } as any })
     flushSync()
     expect(q('widget-section-toggle')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  const requiredSection = (value?: string) => sectionBlock({
+    collapsed: true,
+    blocks: [{ type: 'fields', alt: 'Form', key: 'extra', fields: [{ key: 'note', type: 'text', label: 'Note', required: true, value }] }]
+  })
+
+  it('a collapsed section with missing required input opens by itself, once', () => {
+    const model = render([requiredSection()])
+    const toggle = q('widget-section-toggle')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    // Filling the field does not close it under the reader's hands.
+    typeInto(control('note'), 'Hi')
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    typeInto(control('note'), '')
+    toggle.click()
+    flushSync()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    unmount(comp)
+    comp = mount(Harness, { target, props: { blocks: [requiredSection()], model } as any })
+    flushSync()
+    expect(q('widget-section-toggle')!.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('a collapsed section with its required input filled stays collapsed', () => {
+    render([requiredSection('Hi')])
+    expect(q('widget-section-toggle')!.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('section without a model toggles locally; a click does not bubble', () => {

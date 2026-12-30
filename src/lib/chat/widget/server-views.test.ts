@@ -7,7 +7,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount, unmount, flushSync } from 'svelte'
 import Harness from './widget-view.harness.svelte'
-import { missingInput } from './helpers'
+import { inputBlocks, missingInput } from './helpers'
 import { resetWidgetModels, widgetModel } from './model.svelte'
 import type { WidgetField, WidgetViewData } from './types'
 import dump from '../../../../test-data/chat/server-views.json'
@@ -45,9 +45,7 @@ describe('server views', () => {
 })
 
 describe('server views: required input', () => {
-  const INPUT_TYPES = ['choice', 'fields', 'upload']
-  const inputsOf = (view: WidgetViewData) =>
-    (view.blocks as any[]).flatMap((b) => (b.type === 'section' ? b.blocks : [b])).filter((b) => INPUT_TYPES.includes(b.type) && !b.readonly)
+  const inputsOf = (view: WidgetViewData) => inputBlocks(view).filter((b) => !b.readonly)
 
   /** The least the server accepts for a required field of this type. */
   const least = (field: WidgetField): unknown => {
@@ -73,7 +71,7 @@ describe('server views: required input', () => {
   pressable.forEach((item, i) => {
     it(`${item.name} / ${item.example} / ${item.role}: nothing is missing once the required input has its least value`, () => {
       const model = widgetModel(`least-${i}`, structuredClone(item.view), () => undefined)
-      for (const block of inputsOf(item.view)) model.setValue(block.key, leastOf(block))
+      for (const block of inputsOf(item.view)) model.setValue(block.key as string, leastOf(block))
       expect(missingInput(model.view, model.input)).toEqual([])
     })
   })

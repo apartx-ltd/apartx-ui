@@ -149,6 +149,25 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     blocks: [{ type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel', options: carouselOptions }],
     actions: [confirmAction]
   }),
+  // Text-only tiles, filled to their right edge, and a strip where one tile has no picture.
+  choice_carousel_plain: card('choice_carousel_plain', {
+    header: { title: 'Sample card' },
+    blocks: [{
+      type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel',
+      options: carouselOptions.map(({ imageUrl: _, ...option }) => ({ ...option, description: 'A description that fills the tile over several lines' }))
+    }],
+    actions: [confirmAction]
+  }),
+  choice_carousel_mixed: card('choice_carousel_mixed', {
+    header: { title: 'Sample card' },
+    blocks: [{
+      type: 'choice', alt: 'Choice', key: 'pick', variant: 'carousel',
+      options: carouselOptions.map((option) => (option.id === 'c'
+        ? { ...option, imageUrl: undefined, description: 'No picture here: a description that fills the whole tile, line after line, down to its price' }
+        : option))
+    }],
+    actions: [confirmAction]
+  }),
   // The answered card: the choice is locked and the picked tile is the last one, past the edge of the strip.
   choice_carousel_done: card('choice_carousel_done', {
     state: 'done',
