@@ -127,8 +127,19 @@ describe('RangeCalendar: value снаружи после монтировани�
     click('2027-04-03');
     expect(value()).toEqual({ start: '2027-03-28', end: '2027-04-03' });
     expect(day('2027-04-15')).not.toBeNull();
+    const tabStops = [...host.querySelectorAll('[data-bits-day][tabindex="0"]')];
+    expect(tabStops.map((el) => el.getAttribute('data-value'))).toEqual(['2027-04-03']);
     turn('prev');
     expect(day('2027-03-28')).not.toBeNull();
+  });
+
+  it('onStartChange: полный диапазон поверх выбранного пользователем заезда — undefined', () => {
+    const onStartChange = vi.fn();
+    render(Harness, { value: { start: '2027-03-20', end: '2027-03-22' }, onStartChange });
+    click('2027-03-10');
+    set(may);
+    expect(onStartChange.mock.calls).toEqual([['2027-03-10'], [undefined]]);
+    expect(selected()).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
   });
 
   it('onStartChange: полный диапазон — молчит, один заезд — сообщает', () => {

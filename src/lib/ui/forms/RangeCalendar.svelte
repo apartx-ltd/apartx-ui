@@ -90,10 +90,14 @@
 
   // bits-ui moves the placeholder to the start on every range change. For a range
   // set by the host that shows its month; for an end picked in a later month it
-  // would throw the user back to the month of the start.
+  // would throw the user back to the month of the start. The picked end takes the
+  // placeholder instead: its month is on screen, and the tab stop lands on it.
   function onPlaceholder(next: DateValue | undefined) {
     const turnsPage = next && placeholder && !isSameMonth(next, placeholder);
-    if (picked && range.end && next === range.start && turnsPage) return;
+    if (picked && range.end && next === range.start && turnsPage) {
+      placeholder = range.end;
+      return;
+    }
     placeholder = next;
   }
 
