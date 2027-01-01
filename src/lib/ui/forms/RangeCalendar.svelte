@@ -45,6 +45,10 @@
     class?: string;
   } = $props();
 
+  // Ids of the captions: the day's aria-label hides its content from screen
+  // readers, so the caption reaches them through aria-describedby.
+  const uid = $props.id();
+
   // Any of the day props opts in to the extended behaviour; without them the
   // markup and the selection rules stay exactly as before.
   let extended = $derived(Boolean(isDateDisabled || dayLabel || onStartChange));
@@ -132,6 +136,21 @@
     return Boolean(isDateDisabled?.(day));
   }
 
+  const isPickable = (date: DateValue) =>
+    !isDayDisabled(date) && !(minDV && date.compare(minDV) < 0) && !(maxDV && date.compare(maxDV) > 0);
+
+  // The placeholder day is the grid's only tab stop, and a disabled day is not
+  // focusable. bits-ui checks this once on mount, while the host may start
+  // disabling days later: move the stop to the first pickable day of that month.
+  $effect(() => {
+    if (!isDateDisabled || !placeholder || isPickable(placeholder)) return;
+    for (let date = placeholder.set({ day: 1 }); isSameMonth(date, placeholder); date = date.add({ days: 1 })) {
+      if (!isPickable(date)) continue;
+      placeholder = date;
+      return;
+    }
+  });
+
   function onPick(next: DateRange) {
     picked = true;
     range = resolveRange(next);
@@ -188,6 +207,7 @@
                   <BitsRangeCalendar.Cell {date} month={month.value} class="flex-1 p-0">
                     <BitsRangeCalendar.Day
                       data-date={day}
+                      aria-describedby={label ? `${uid}-${day}` : undefined}
                       class={cn(
                         'w-full h-9 flex items-center justify-center text-body-md rounded-full cursor-pointer text-on-surface',
                         'hover:bg-on-surface/8 focus:outline-none focus:bg-on-surface/8',
@@ -205,6 +225,7 @@
                         {date.day}
                         {#if label}
                           <span
+                            id={`${uid}-${day}`}
                             data-testid="calendar-day-label"
                             class={cn('text-label-sm whitespace-nowrap', !selected && 'text-on-surface-variant')}
                           >{label}</span>

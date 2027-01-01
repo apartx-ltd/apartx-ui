@@ -163,6 +163,11 @@ Rules for the picker:
   Days before the check-in follow the first rule: picking one restarts the
   selection. `stay` describes at most 90 nights; when it includes 90, later days
   stay enabled up to the first night with `free: false`.
+- Check-in picked: disable the check-in day itself too. `RangeCalendar` keeps its
+  look and clears the selection on a repeated click; left enabled, that click
+  makes a one-day range with zero nights.
+- If the data arrives after a check-in was picked and its `stay` is empty, clear
+  the selection: no check-out day exists for it.
 - If the request is loading or fails, keep the calendar usable with nothing disabled.
 - The calendar does not replace the check of the chosen dates: take the total
   from `findById` with `startDate`/`endDate`.

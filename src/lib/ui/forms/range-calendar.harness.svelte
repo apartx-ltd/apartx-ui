@@ -32,7 +32,9 @@
   });
 
   export const current = () => $state.snapshot(value);
-  export const set = (next: { start: string; end: string }) => { value = next; };
+  /** Гашение, пришедшее после монтирования, — как ответ сервера. */
+  export const disable = (next: (date: string) => boolean) => { isDateDisabled = next; };
+  export const set =(next: { start: string; end: string }) => { value = next; };
 </script>
 
 <RangeCalendar

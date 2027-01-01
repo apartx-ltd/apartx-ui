@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import RangeCalendar from './RangeCalendar.svelte';
 import Harness from './range-calendar.harness.svelte';
@@ -190,6 +190,40 @@ describe('RangeCalendar: isDateDisabled', () => {
   });
 });
 
+describe('RangeCalendar: вход в сетку с клавиатуры', () => {
+  const tabStops = () =>
+    [...host.querySelectorAll('[data-bits-day][tabindex="0"]')].map((el) => el.getAttribute('data-value'));
+  const disable = (fn: (date: string) => boolean) => {
+    comp.disable(fn);
+    flushSync();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2027-03-15T12:00:00Z'), toFake: ['Date'] });
+    render(Harness, { value: { start: '', end: '' } });
+    expect(tabStops()).toEqual(['2027-03-15']);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('сегодня погашено после монтирования — остановка на первом доступном дне месяца', () => {
+    disable((d) => d < '2027-03-04' || d === '2027-03-15');
+    expect(tabStops()).toEqual(['2027-03-04']);
+    press('2027-03-04');
+    expect(value()).toEqual({ start: '2027-03-04', end: '' });
+  });
+
+  it('погашен весь месяц — календарь остаётся на нём, в следующем остановка есть', () => {
+    disable((d) => d < '2027-04-20');
+    expect(tabStops()).toEqual([]);
+    expect(day('2027-03-15')).not.toBeNull();
+    (host.querySelector('[data-range-calendar-next-button]') as HTMLElement).click();
+    flushSync();
+    expect(tabStops()).toEqual(['2027-04-20']);
+  });
+});
+
 describe('RangeCalendar: onStartChange', () => {
   for (const [how, pick] of [['мышь', click], ['клавиатура', press]] as const) {
     it(`заезд, заезд раньше, выезд (${how})`, () => {
@@ -242,6 +276,10 @@ describe('RangeCalendar: dayLabel', () => {
     expect(label('2027-03-15')?.textContent).toBe('L2027-03-15');
     expect(label('2027-03-15')?.className).toContain('text-on-surface-variant');
     expect(label('2027-03-10')?.className).not.toContain('text-on-surface-variant');
+    // aria-label дня перекрывает его содержимое — скринридер читает подпись через aria-describedby.
+    expect(label('2027-03-15')?.id).toBeTruthy();
+    expect(day('2027-03-15').getAttribute('aria-describedby')).toBe(label('2027-03-15')?.id);
+    expect(day('2027-03-16').hasAttribute('aria-describedby')).toBe(false);
     expect(label('2027-03-16')).toBeNull();
     expect(day('2027-03-16').classList).toContain('h-12');
     expect(day('2027-03-16').classList).not.toContain('h-9');
