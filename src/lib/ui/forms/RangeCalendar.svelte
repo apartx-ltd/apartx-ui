@@ -38,8 +38,9 @@
     isDateDisabled?: (date: string) => boolean;
     /** Caption under the day number. Makes every cell taller. */
     dayLabel?: (date: string) => string | undefined;
-    /** The pending start changed: the day while only the start is picked,
-     *  `undefined` once the range is complete or cleared. */
+    /** The pending start changed, by the user or through `value`: the day while
+     *  only the start is set, `undefined` once the range is complete or cleared.
+     *  Not called on mount. */
     onStartChange?: (start: string | undefined) => void;
     class?: string;
   } = $props();
@@ -58,17 +59,43 @@
 
   let range = $state<DateRange>({ start: safeParse(value.start), end: safeParse(value.end) });
 
+  // The displayed month. Bound so that a pick does not turn the page (see onPlaceholder).
+  let placeholder = $state<DateValue | undefined>();
+  let picked = false;
+
+  const toStr = (r: DateRange): RangeStr => ({ start: r.start?.toString() ?? '', end: r.end?.toString() ?? '' });
+  const sameRange = (a: RangeStr, b: RangeStr) => a.start === b.start && a.end === b.end;
+
+  // Each effect tracks only its own source and reads the other side untracked.
+  // Tracking both made them clobber each other: a `value` set by the host after
+  // mount was reverted to the old range. Host → calendar goes first, so the host
+  // wins when both sides change in one flush.
   $effect(() => {
-    const next = { start: range.start ? range.start.toString() : '', end: range.end ? range.end.toString() : '' };
-    if (next.start !== value.start || next.end !== value.end) value = next;
+    const next = { start: value.start, end: value.end };
+    untrack(() => {
+      if (sameRange(next, toStr(range))) return;
+      picked = false;
+      range = { start: safeParse(next.start), end: safeParse(next.end) };
+    });
   });
 
+  // Written from an effect, not from the bits-ui setter: one click makes several
+  // writes there, and the host must see only the settled range.
   $effect(() => {
-    const cur = { start: range.start ? range.start.toString() : '', end: range.end ? range.end.toString() : '' };
-    if (cur.start !== value.start || cur.end !== value.end) {
-      range = { start: safeParse(value.start), end: safeParse(value.end) };
-    }
+    const next = toStr(range);
+    untrack(() => {
+      if (!sameRange(next, value)) value = next;
+    });
   });
+
+  // bits-ui moves the placeholder to the start on every range change. For a range
+  // set by the host that shows its month; for an end picked in a later month it
+  // would throw the user back to the month of the start.
+  function onPlaceholder(next: DateValue | undefined) {
+    const turnsPage = next && placeholder && !isSameMonth(next, placeholder);
+    if (picked && range.end && next === range.start && turnsPage) return;
+    placeholder = next;
+  }
 
   let minDV = $derived(safeParse(minValue));
   let maxDV = $derived(safeParse(maxValue));
@@ -101,6 +128,11 @@
     return Boolean(isDateDisabled?.(day));
   }
 
+  function onPick(next: DateRange) {
+    picked = true;
+    range = resolveRange(next);
+  }
+
   $effect(() => {
     const start = pendingStart(range);
     if (start === settledStart) return;
@@ -110,7 +142,8 @@
 </script>
 
 <BitsRangeCalendar.Root
-  bind:value={() => range, (next) => (range = resolveRange(next))}
+  bind:value={() => range, onPick}
+  bind:placeholder={() => placeholder, onPlaceholder}
   isDateDisabled={isDateDisabled ? isDayDisabled : undefined}
   {numberOfMonths}
   locale={effectiveLocale}

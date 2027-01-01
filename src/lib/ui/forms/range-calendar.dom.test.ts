@@ -65,6 +65,84 @@ describe('RangeCalendar без новых свойств', () => {
   });
 });
 
+describe('RangeCalendar: value снаружи после монтирования', () => {
+  const empty = { start: '', end: '' };
+  const may = { start: '2027-05-10', end: '2027-05-12' };
+  const set = (next: { start: string; end: string }) => {
+    comp.set(next);
+    flushSync();
+  };
+  const turn = (to: 'next' | 'prev') => {
+    (host.querySelector(`[data-range-calendar-${to}-button]`) as HTMLElement).click();
+    flushSync();
+  };
+  const selected = () =>
+    [...host.querySelectorAll('[data-bits-day][data-selected]:not([data-outside-month])')].map((el) => el.getAttribute('data-value'));
+
+  it('хост ставит диапазон эффектом при монтировании: дни выбраны, показан месяц заезда', () => {
+    const onWrite = vi.fn();
+    render(Harness, { value: empty, seed: may, onWrite });
+    expect(value()).toEqual(may);
+    expect(selected()).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
+    expect(onWrite).not.toHaveBeenCalled();
+  });
+
+  it('смена диапазона переводит на его месяц, сброс снимает выбор', () => {
+    const onWrite = vi.fn();
+    render(Harness, { value: { start: '2027-03-10', end: '2027-03-12' }, onWrite });
+    set(may);
+    expect(selected()).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
+    set(empty);
+    expect(selected()).toEqual([]);
+    expect(value()).toEqual(empty);
+    expect(day('2027-05-10')).not.toBeNull();
+    expect(onWrite).not.toHaveBeenCalled();
+  });
+
+  it('выбор после внешней установки пишется наружу — по одной записи на нажатие', () => {
+    const onWrite = vi.fn();
+    render(Harness, { value: empty, seed: may, onWrite });
+    click('2027-05-20');
+    click('2027-05-23');
+    expect(onWrite.mock.calls).toEqual([
+      [{ start: '2027-05-20', end: '' }],
+      [{ start: '2027-05-20', end: '2027-05-23' }],
+    ]);
+    expect(value()).toEqual({ start: '2027-05-20', end: '2027-05-23' });
+    set(may);
+    expect(selected()).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
+  });
+
+  it('неразборчивое значение сводится к пустому и не зацикливает', () => {
+    const onWrite = vi.fn();
+    render(Harness, { value: march, onWrite });
+    set({ start: 'завтра', end: '' });
+    expect(onWrite.mock.calls).toEqual([[empty]]);
+    expect(selected()).toEqual([]);
+  });
+
+  it('выезд, выбранный в следующем месяце, не возвращает на месяц заезда', () => {
+    render(Harness, { value: { start: '2027-03-28', end: '' } });
+    turn('next');
+    click('2027-04-03');
+    expect(value()).toEqual({ start: '2027-03-28', end: '2027-04-03' });
+    expect(day('2027-04-15')).not.toBeNull();
+    turn('prev');
+    expect(day('2027-03-28')).not.toBeNull();
+  });
+
+  it('onStartChange: полный диапазон — молчит, один заезд — сообщает', () => {
+    const onStartChange = vi.fn();
+    render(Harness, { value: empty, onStartChange });
+    set(may);
+    expect(onStartChange).not.toHaveBeenCalled();
+    set(march);
+    expect(onStartChange.mock.calls).toEqual([['2027-03-10']]);
+    click('2027-03-05');
+    expect(value()).toEqual({ start: '2027-03-05', end: '' });
+  });
+});
+
 describe('RangeCalendar: isDateDisabled', () => {
   it('погашенный день не выбирается ни мышью, ни клавиатурой', () => {
     render(Harness, { isDateDisabled: (d: string) => d === '2027-03-15', value: march });
