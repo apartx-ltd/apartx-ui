@@ -166,7 +166,7 @@ Rules for the picker:
 - Check-in picked: disable the check-in day itself too. `RangeCalendar` keeps its
   look and clears the selection on a repeated click; left enabled, that click
   makes a one-day range with zero nights.
-- If the data arrives after a check-in was picked and its `stay` is empty, clear
+- If the data arrives with `known` true after a check-in was picked and its `stay` is empty, clear
   the selection: no check-out day exists for it.
 - If the request is loading or fails, keep the calendar usable with nothing disabled.
 - The calendar does not replace the check of the chosen dates: take the total
