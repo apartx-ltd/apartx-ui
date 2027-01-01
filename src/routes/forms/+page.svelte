@@ -2,7 +2,7 @@
   import {
     TextField, Select, Checkbox, Switch, FormField, DatePicker,
     Label, FormSelect, FormCheckbox, FormDatePicker,
-    RadioGroup, Combobox, PhoneInput, DateRangePicker, ColorPicker, ColorPalette,
+    RadioGroup, Combobox, PhoneInput, DateRangePicker, RangeCalendar, ColorPicker, ColorPalette,
   } from '$lib/ui/forms';
   import { Button } from '$lib/ui/display';
   import { countryPhoneData } from 'phone';
@@ -24,6 +24,20 @@
   let phoneIntl = $state('');
   let color = $state<string | null>(null);
   let range = $state({ start: '', end: '' });
+
+  // RangeCalendar: дни 10–12 каждого месяца заняты, минимум две ночи.
+  const today = new Date().toISOString().slice(0, 10);
+  let stay = $state({ start: '', end: '' });
+  let stayStart = $state<string | undefined>();
+  const isBusy = (day: string) => ['10', '11', '12'].includes(day.slice(8));
+  const addDays = (day: string, n: number) => new Date(Date.parse(day) + n * 86_400_000).toISOString().slice(0, 10);
+  function stayDisabled(day: string): boolean {
+    if (!stayStart || day < stayStart) return isBusy(day);
+    if (day < addDays(stayStart, 2)) return true;
+    // Выезд возможен, пока все ночи до него свободны; сам день выезда может быть занят.
+    for (let night = stayStart; night < day; night = addDays(night, 1)) if (isBusy(night)) return true;
+    return false;
+  }
 
   // Настоящая таблица стран из пакета `phone` — ровно то, что передаёт кабинет.
   // `phone` тут dev-зависимость демо-площадки: сам кит остаётся без зависимостей,
@@ -167,6 +181,18 @@
   />
 
   <DateRangePicker bind:value={range} label="DateRangePicker" />
+
+  <!-- RangeCalendar: гашение дней от выбранного заезда и подпись под числом. -->
+  <div data-testid="demo-range-calendar">
+    <RangeCalendar
+      bind:value={stay}
+      minValue={today}
+      isDateDisabled={stayDisabled}
+      dayLabel={(day) => (isBusy(day) ? undefined : '25 000')}
+      onStartChange={(start) => (stayStart = start)}
+    />
+    <p class="text-body-sm text-on-surface-variant">{stay.start}→{stay.end} · start={stayStart ?? '—'}</p>
+  </div>
 
   <p class="text-body-sm text-on-surface-variant">
     text=<code>{text}</code> · select=<code>{select}</code> ·

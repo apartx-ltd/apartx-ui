@@ -84,7 +84,7 @@ the site repo (see §i18n).
 |---|---|---|
 | `/` | Search: free-text city/geo, dates, guests; result cards; pagination | `GET /Tenant/Property/findByFilter` (public) |
 | `/property/[id]` | Gallery, description, amenities, price for selected dates | `GET /Property/findById` (public; accepts `startDate`/`endDate` for date-aware pricing) |
-| `/property/[id]` (authed extra) | Availability calendar | `GET /Tenant/Property/getAvailability` (**auth required** — render the calendar only for logged-in users; anonymous visitors see prices from `findById`. Do not call it anonymously: you'll get 401.) |
+| `/property/[id]` | Availability calendar: taken days closed, nightly price under the day | `GET /Tenant/Property/getAvailability` (public; see §Availability calendar) |
 | auth **Dialog** (no `/login` page) | Phone OTP sign-in in a kit `Dialog`, opened from the header button and inline wherever auth is required (e.g. the booking step) | `POST /Auth/requestCode` → `POST /Auth/verifyCode` → `GET /Auth/me` |
 
 Auth is a **dialog, not a route**: a dedicated login page throws the user out
@@ -128,6 +128,56 @@ page 1; browser Back returns to page 1 with page-1 cards.
 Verify each operation's exact parameters against the OpenAPI spec during
 discovery — the table above names the endpoints, it does not define their
 contracts.
+
+## Availability calendar
+
+`GET /Tenant/Property/getAvailability` takes `propertyId` and `startDate` /
+`endDate` in **Unix seconds** (at most 730 days) and returns:
+
+```json
+{
+  "currency": "KZT",
+  "known": true,
+  "days": [
+    { "date": "2027-03-10", "free": true, "price": 25000, "stay": [[2, 14]] },
+    { "date": "2027-03-11", "free": true, "price": null, "stay": [] }
+  ]
+}
+```
+
+- `date` — `YYYY-MM-DD` in the property's timezone.
+- `stay` — the stay lengths, in nights, sold with check-in on this day, as
+  inclusive `[from, to]` ranges. Empty: no check-in on this day.
+- `price` — the nightly price "from" in `currency`; `null` when there is no
+  check-in on this day.
+- `free` — the night starting on this day is sold within at least one stay. It
+  can be `true` with an empty `stay`: guests may stay through, not arrive.
+- `known: false` — there is no reliable calendar for this property. `price` and
+  `stay` are empty then: **do not disable any day**, show a plain calendar.
+
+Rules for the picker:
+
+- No check-in picked: disable the days with an empty `stay`.
+- Check-in picked: after it, enable only the days `check-in + n` where `n` falls
+  into a `stay` range of the check-in day. A check-out day may itself be taken.
+  Days before the check-in follow the first rule: picking one restarts the
+  selection. `stay` describes at most 90 nights; when it includes 90, later days
+  stay enabled up to the first night with `free: false`.
+- Check-in picked: disable the check-in day itself too. `RangeCalendar` keeps its
+  look and clears the selection on a repeated click; left enabled, that click
+  makes a one-day range with zero nights.
+- If the data arrives with `known` true after a check-in was picked and its `stay` is empty, clear
+  the selection: no check-out day exists for it.
+- If the request is loading or fails, keep the calendar usable with nothing disabled.
+- The calendar does not replace the check of the chosen dates: take the total
+  from `findById` with `startDate`/`endDate`.
+
+The kit's `RangeCalendar` (`apartx-ui/forms`) does the rendering: pass
+`isDateDisabled(date)`, `dayLabel(date)` for the price, and recompute the
+disabled days in `onStartChange(start)`.
+
+The versioned `/v2/Tenant/Property/getAvailability` keeps its old response, an
+object `date → 1/0`.
 
 ## UX ground rules
 
