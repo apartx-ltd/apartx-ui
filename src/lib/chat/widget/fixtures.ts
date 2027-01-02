@@ -153,6 +153,26 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     ],
     unit: 'KZT'
   }),
+  chart_horizontal: withBlock('chart_horizontal', {
+    type: 'chart',
+    alt: 'Revenue: A label of 20 chars. 1,905,000 KZT, Item B 1,420,000 KZT, Item C 1,240,000 KZT, Item D 310,000 KZT',
+    kind: 'bar',
+    horizontal: true,
+    labels: ['A label of 20 chars.', 'Item B', 'Item C', 'Item D'],
+    series: [{ label: 'Revenue', values: [1905000, 1420000, 1240000, 310000] }],
+    unit: 'KZT'
+  }),
+  chart_mixed: withBlock('chart_mixed', {
+    type: 'chart',
+    alt: 'Revenue by quarter: 120,000, 90,000, 160,000, 210,000 KZT; the average grows from 100,000 to 145,000 KZT',
+    kind: 'bar',
+    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+    series: [
+      { label: 'Revenue', values: [120000, 90000, 160000, 210000] },
+      { label: 'Average', values: [100000, 110000, 125000, 145000], kind: 'line' }
+    ],
+    unit: 'KZT'
+  }),
   chart_pie: withBlock('chart_pie', {
     type: 'chart',
     alt: 'Twelve shares of the total, the largest is Item A: 18 %',

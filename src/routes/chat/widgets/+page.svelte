@@ -30,17 +30,14 @@
       ...structuredClone(widgetFixtures.state_active.blocks.slice(1)),
     ],
   };
-  // The chart flags and long labels the kit fixtures do not show.
+  // The long rows and labels the kit fixtures do not show.
   const chartCard = (name: string, block: Omit<ChartBlock, 'type' | 'alt'>): [string, WidgetViewData] =>
     [name, { ...structuredClone(widgetFixtures.chart_bar), name, blocks: [{ type: 'chart', alt: `Chart ${name}`, ...block }] }];
   const charts = [
-    chartCard('chart_horizontal', {
-      kind: 'bar', horizontal: true, unit: 'KZT', labels: ['A label of 20 chars.', 'Item B', 'Item C', 'Item D'],
-      series: [{ label: 'Revenue', values: [1905000, 1420000, 1240000, 310000] }],
-    }),
-    chartCard('chart_mixed', {
-      kind: 'bar', area: true, unit: 'KZT', labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-      series: [{ label: 'Revenue', values: [120000, 90000, 160000, 210000] }, { label: 'Average', kind: 'line', values: [100000, 110000, 125000, 145000] }],
+    // Sharp turns on a phone: the line may not stick out past its points.
+    chartCard('chart_line_month', {
+      kind: 'line', unit: 'KZT', labels: Array.from({ length: 31 }, (_, i) => `${i + 1} Jan`),
+      series: [{ label: 'Revenue', values: Array.from({ length: 31 }, (_, i) => 90000 + ((i * 48000) % 130000)) }],
     }),
     chartCard('chart_month', {
       kind: 'bar', unit: 'KZT', labels: Array.from({ length: 31 }, (_, i) => `${i + 1} September 2026`),

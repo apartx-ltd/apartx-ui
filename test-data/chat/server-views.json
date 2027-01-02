@@ -9704,6 +9704,386 @@
     },
     {
       "name": "custom",
+      "example": "chart_horizontal",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
       "example": "chart_pie",
       "role": "guest",
       "view": {

@@ -573,9 +573,9 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
 });
 
-const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter', 'chart_doughnut', 'chart_polar', 'chart_bubble'];
-/** Flags and long labels shown only by the gallery. */
-const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_names', 'chart_names_pie'];
+const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter', 'chart_doughnut', 'chart_polar', 'chart_bubble', 'chart_horizontal', 'chart_mixed'];
+/** Long rows and labels shown only by the gallery. */
+const MORE_CHARTS = ['chart_line_month', 'chart_month', 'chart_names', 'chart_names_pie'];
 const chartOf = (scope: Locator) => scope.getByTestId('widget-block-chart').locator('canvas');
 
 /** Share of the canvas pixels that are not transparent: 0 — nothing was drawn. */
@@ -587,7 +587,7 @@ const inked = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
 });
 
 /** Charts with value lines across the plot. */
-const UPRIGHT = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_scatter', 'chart_mixed', 'chart_month', 'chart_bubble', 'chart_names'];
+const UPRIGHT = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_scatter', 'chart_mixed', 'chart_line_month', 'chart_month', 'chart_bubble', 'chart_names'];
 
 /** Height (css px) between the top and the bottom value line: the rows painted over most of the canvas width. */
 const plotHeight = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
