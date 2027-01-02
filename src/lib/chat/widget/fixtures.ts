@@ -203,7 +203,7 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     ],
     unit: 'KZT'
   }),
-  choice_chips:withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
+  choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
   choice_list: withBlock('choice_list', {
     type: 'choice',
     alt: 'Choice',
