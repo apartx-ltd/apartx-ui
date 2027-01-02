@@ -4,12 +4,16 @@
 // The dump is product data, so it lives outside the library, in test-data/chat/server-views.json. To regenerate it,
 // run the server test `widget-views-dump.test.ts` with WIDGET_DUMP=<path> (MOCHA_GREP="views dump") and copy the
 // written file over test-data/chat/server-views.json.
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { mount, unmount, flushSync } from 'svelte'
+
+vi.mock('../../chart/Chart.svelte', () => import('./chart-block.stub.svelte'))
+
 import Harness from './widget-view.harness.svelte'
+import { ChartBlock as ChartRenderer } from './chart'
 import { inputBlocks, missingInput } from './helpers'
 import { resetWidgetModels, widgetModel } from './model.svelte'
-import type { WidgetField, WidgetViewData } from './types'
+import type { ChartBlock, WidgetField, WidgetViewData } from './types'
 import dump from '../../../../test-data/chat/server-views.json'
 
 const items = dump.items as unknown as { name: string, example: string, role: string, view: WidgetViewData }[]
@@ -18,11 +22,18 @@ const KNOWN_KINDS = ['submit', 'open', 'link', 'route']
 let comp: any = null
 let target: HTMLElement
 
+beforeEach(() => {
+  // jsdom has neither.
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
 afterEach(() => {
   if (comp) unmount(comp)
   comp = null
   target?.remove()
   resetWidgetModels()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('server views', () => {
@@ -30,12 +41,18 @@ describe('server views', () => {
     expect(items.length).toBeGreaterThan(0)
   })
 
+  it('the dump has a chart of every data shape', () => {
+    const kinds = items.flatMap((item) => item.view.blocks.flatMap((b) => b.type === 'chart' ? [(b as ChartBlock).kind] : []))
+    expect([...new Set(kinds)].sort()).toEqual(['bar', 'line', 'pie', 'scatter'])
+  })
+
   items.forEach((item, i) => {
     it(`${item.name} / ${item.example} / ${item.role} mounts without fallback`, () => {
       target = document.createElement('div')
       document.body.appendChild(target)
-      comp = mount(Harness, { target, props: { messageId: `server-${i}`, view: structuredClone(item.view) } as any })
+      comp = mount(Harness, { target, props: { messageId: `server-${i}`, view: structuredClone(item.view), chart: ChartRenderer } as any })
       flushSync()
+      expect(target.querySelectorAll('[data-testid="chart-stub"]').length).toBe(item.view.blocks.filter((b) => b.type === 'chart').length)
       expect(target.querySelector('[data-testid="widget"]')).not.toBeNull()
       expect(target.querySelector('[data-block-fallback]')).toBeNull()
       expect(target.querySelector('[data-testid="widget-update-app"]')).toBeNull()
