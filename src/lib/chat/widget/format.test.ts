@@ -61,7 +61,8 @@ describe('widget format', () => {
       'choice_list', 'choice_carousel', 'fields', 'fields_more', 'upload', 'section', 'state_active', 'state_processing', 'state_done',
       'state_failed', 'state_expired', 'state_cancelled', 'line', 'provenance_system', 'provenance_agent',
       'provenance_user', 'field_errors', 'unknown_block', 'future_schema', 'danger_confirm', 'action_options',
-      'table_more', 'long_content']) expect(names).toContain(key)
+      'table_more', 'long_content', 'chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar',
+      'chart_scatter']) expect(names).toContain(key)
     for (const view of Object.values(widgetFixtures)) {
       expect(typeof view.schema).toBe('number')
       expect(typeof view.state).toBe('string')

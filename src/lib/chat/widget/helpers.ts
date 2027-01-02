@@ -1,4 +1,4 @@
-import type { WidgetAction, WidgetInput, WidgetState, WidgetViewData } from './types'
+import type { ChartBlock, WidgetAction, WidgetInput, WidgetState, WidgetViewData } from './types'
 
 /** An idempotency key of a press: UUIDv4 from `getRandomValues` (the compat target, Chrome 80, has no UUID method on crypto). */
 export function pressKey(): string {
@@ -12,6 +12,17 @@ export function pressKey(): string {
 
 /** Height (px) of a map block's static preview; the feed's estimate uses the same figure. */
 export const MAP_PREVIEW_HEIGHT = 160
+
+/** Chart kinds with a color per slice, not per series. */
+export const ROUND_CHARTS = ['pie', 'doughnut', 'polarArea']
+
+/** A round chart names its slices in the legend; the others need one only to tell two series or more apart. */
+export const chartHasLegend = ({ kind, series }: ChartBlock): boolean =>
+  ROUND_CHARTS.includes(kind) || (Array.isArray(series) && series.length > 1)
+
+/** Height (px) of a chart block, its legend included; the feed's estimate uses the same figure. */
+export const chartHeight = (block: ChartBlock): number =>
+  ([...ROUND_CHARTS, 'radar'].includes(block.kind) ? 220 : 180) + (chartHasLegend(block) ? 28 : 0)
 
 const SAFE_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:']
 

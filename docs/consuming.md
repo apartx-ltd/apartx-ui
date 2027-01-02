@@ -47,7 +47,7 @@ Required only when you import the matching kit module:
 
 | Kit module | Extra deps |
 |---|---|
-| `apartx-ui/chart` | `chart.js` |
+| `apartx-ui/chart`, `apartx-ui/chat/widget-chart` | `chart.js` |
 | `apartx-ui/carousel` | `swiper` |
 | `apartx-ui/lightbox` | `viewerjs` |
 | `apartx-ui/virtual`, `apartx-ui/chat` | `virtua` |
@@ -111,6 +111,8 @@ const apartxUiAliases = [
   ...['structure', 'display', 'data', 'forms', 'overlays'].map((c) => ({
     find: `apartx-ui/${c}`, replacement: ui(`ui/${c}`),
   })),
+  // the chart of chat cards: before the `apartx-ui/chat` prefix below, which would swallow it
+  { find: 'apartx-ui/chat/widget-chart', replacement: ui('chat/widget/chart') },
   // top-level modules
   ...['modals', 'navigation', 'hooks', 'theme', 'virtual', 'chart',
       'carousel', 'lightbox', 'maps', 'chat', 'sync', 'code', 'terminal',

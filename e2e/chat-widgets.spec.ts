@@ -572,3 +572,87 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
   await settleImages(page);
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
 });
+
+const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter'];
+/** Kinds and flags shown only by the gallery. */
+const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_doughnut', 'chart_polar', 'chart_bubble'];
+const chartOf = (scope: Locator) => scope.getByTestId('widget-block-chart').locator('canvas');
+
+/** Share of the canvas pixels that are not transparent: 0 — nothing was drawn. */
+const inked = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
+  const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+  let painted = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
+  return painted / (data.length / 4);
+});
+
+/** Alpha and channels of the most frequent half-transparent colour: the fill of an area. */
+const areaFill = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
+  const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+  const counts = new Map<string, number>();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 40 || data[i + 3] > 60) continue;
+    const key = [data[i], data[i + 1], data[i + 2]].join(',');
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key]) => key);
+});
+
+test('графики: холст нарисован, высота блока та же, что в оценке; 1280 и 375, светлая и тёмная', async ({ page }) => {
+  test.setTimeout(120_000);
+  mkdirSync(SHOTS, { recursive: true });
+  for (const [viewport, frame] of [[1280, '720'], [375, '375']] as const) {
+    await page.setViewportSize({ width: viewport, height: 900 });
+    await setControl(page, 'gallery-width', frame);
+    for (const theme of ['light', 'dark'] as const) {
+      await setControl(page, 'gallery-theme', theme);
+      await settleAnimations(page);
+      for (const fixture of [...CHARTS, ...MORE_CHARTS]) {
+        const scope = item(page, fixture);
+        const block = scope.getByTestId('widget-block-chart');
+        await expect(block).toBeVisible();
+        await expect(chartOf(scope)).toHaveAttribute('role', 'img');
+        await expect(chartOf(scope)).toHaveAttribute('aria-label', /.+/);
+        // The canvas fills the block exactly: nothing is cut off and nothing sticks out.
+        await expect(async () => {
+          const outer = (await block.boundingBox())!;
+          const canvas = (await chartOf(scope).boundingBox())!;
+          expect(outer.height).toBeGreaterThanOrEqual(180);
+          expect(Math.abs(canvas.height - outer.height)).toBeLessThanOrEqual(1);
+          expect(Math.abs(canvas.width - outer.width)).toBeLessThanOrEqual(1);
+          expect(await inked(chartOf(scope))).toBeGreaterThan(0.02);
+        }).toPass({ timeout: 5_000 });
+        await shootCard(page, fixture, `${fixture}-${viewport}-${theme}`);
+      }
+      if (viewport === 375) await expectNoHorizontalScroll(page);
+    }
+  }
+  // The narrowest place a chart lives in: a bubble of the feed on a phone.
+  await setControl(page, 'gallery-theme', 'light');
+  const row = await scrollFeedTo(page, 'wf-chart');
+  await expect(chartOf(row)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/chart_pie-375-feed-light.png` });
+});
+
+test('график: смена токена темы перекрашивает холст, oklch заливка остаётся прозрачной', async ({ page }) => {
+  const canvas = chartOf(item(page, 'chart_line_area'));
+  await expect(canvas).toBeVisible();
+  await expect.poll(async () => (await areaFill(canvas)).length).toBe(3);
+  // A host may keep its tokens in oklch; chart.js gets rgb, so the area under the line keeps its 20%.
+  await page.evaluate(() => document.documentElement.style.setProperty('--theme-primary', 'oklch(0.628 0.2577 29.23)'));
+  await expect.poll(async () => (await areaFill(canvas)).some((key) => {
+    const [r, g, b] = key.split(',').map(Number);
+    return r > 245 && g < 10 && b < 10;
+  })).toBe(true);
+});
+
+test('график: наведение показывает подсказку', async ({ page }) => {
+  const canvas = chartOf(item(page, 'chart_bar'));
+  await canvas.scrollIntoViewIfNeeded();
+  await expect.poll(() => inked(canvas)).toBeGreaterThan(0.02);
+  const before = await inked(canvas);
+  await canvas.hover();
+  await expect.poll(() => inked(canvas)).toBeGreaterThan(before);
+  await item(page, 'chart_bar').screenshot({ path: `${SHOTS}/chart_bar-tooltip.png` });
+});

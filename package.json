@@ -1,6 +1,6 @@
 {
   "name": "apartx-ui",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -102,6 +102,10 @@
     "./chat": {
       "svelte": "./src/lib/chat/index.ts",
       "types": "./src/lib/chat/index.ts"
+    },
+    "./chat/widget-chart": {
+      "svelte": "./src/lib/chat/widget/chart/index.ts",
+      "types": "./src/lib/chat/widget/chart/index.ts"
     },
     "./editor": {
       "svelte": "./src/lib/editor/index.ts",

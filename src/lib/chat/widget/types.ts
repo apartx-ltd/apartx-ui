@@ -38,9 +38,10 @@ export type MediaBlock = Base & { type: 'media', url: string, caption?: string }
 /** One point on a map: a static preview, the live map on tap. No `key`: an old client keeps its buttons and shows `alt`. */
 export type MapBlock = Base & { type: 'map', lat: number, lng: number, title?: string, zoom?: number }
 
-/** A chart in the author's own terms, not a chart.js config: `chart/config.ts` builds that one. */
-export type ChartBlock = Base & {
+/** A chart in the author's own terms, not a chart.js config: `chart/config.ts` builds that one. No `key`, as in `MapBlock`. */
+export type ChartBlock = {
   type: 'chart'
+  alt: string
   kind: 'bar' | 'line' | 'pie' | 'doughnut' | 'radar' | 'polarArea' | 'scatter' | 'bubble'
   /** X axis, slices or rays; absent for scatter and bubble. */
   labels?: string[]

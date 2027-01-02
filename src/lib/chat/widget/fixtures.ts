@@ -118,6 +118,66 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     header: { title: 'Sample card' },
     blocks: [{ type: 'map', alt: 'Office on the map', lat: 43.238949, lng: 76.889709, title: 'Abay Ave 1, Almaty', zoom: 16 }]
   }),
+  chart_bar: withBlock('chart_bar', {
+    type: 'chart',
+    alt: '1 Jan: 120,000 KZT; 2 Jan: 90,000 KZT; … 14 Jan: 205,000 KZT',
+    kind: 'bar',
+    labels: Array.from({ length: 14 }, (_, i) => `${i + 1} Jan`),
+    series: [{ label: 'Revenue', values: [120000, 90000, 0, 45000, 160000, 210000, 185000, 130000, 95000, 110000, 60000, 175000, 240000, 205000] }],
+    unit: 'KZT'
+  }),
+  chart_line_area: withBlock('chart_line_area', {
+    type: 'chart',
+    alt: 'Nights by week: 41, 48, 55, 52, 64, 70',
+    kind: 'line',
+    area: true,
+    stacked: true,
+    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+    series: [
+      { label: 'Item A', values: [20, 22, 27, 25, 30, 31] },
+      { label: 'Item B', values: [12, 15, 14, 16, 19, 22] },
+      { label: 'Item C', values: [9, 11, 14, 11, 15, 17] }
+    ],
+    unit: 'nights'
+  }),
+  chart_stacked: withBlock('chart_stacked', {
+    type: 'chart',
+    alt: 'Revenue by month: October 1,240,000 KZT, November 1,420,000 KZT, December 1,905,000 KZT',
+    kind: 'bar',
+    stacked: true,
+    labels: ['October', 'November', 'December'],
+    series: [
+      { label: 'Direct', values: [540000, 610000, 820000] },
+      { label: 'Channels', values: [480000, 560000, 735000] },
+      { label: 'Extras', values: [220000, 250000, 350000] }
+    ],
+    unit: 'KZT'
+  }),
+  chart_pie: withBlock('chart_pie', {
+    type: 'chart',
+    alt: 'Twelve shares of the total, the largest is Item A: 18 %',
+    kind: 'pie',
+    labels: ['Item A', 'Item B', 'Item C', 'Item D', 'Item E', 'Item F', 'Item G', 'A label of 20 chars.', 'Item I', 'Item J', 'Item K', 'Other'],
+    series: [{ label: 'Share', values: [18, 14, 12, 10, 9, 8, 7, 6, 5, 4, 4, 3] }],
+    unit: '%'
+  }),
+  chart_radar: withBlock('chart_radar', {
+    type: 'chart',
+    alt: 'Ratings of two items by five criteria',
+    kind: 'radar',
+    labels: ['Cleanliness', 'Location', 'Comfort', 'Price', 'Service'],
+    series: [{ label: 'Item A', values: [9, 7, 8, 6, 9] }, { label: 'Item B', values: [6, 9, 7, 8, 5] }]
+  }),
+  chart_scatter: withBlock('chart_scatter', {
+    type: 'chart',
+    alt: 'Item A: 6 points; Item B: 5 points',
+    kind: 'scatter',
+    series: [
+      { label: 'Item A', points: [{ x: 1, y: 42000 }, { x: 2, y: 39000 }, { x: 3, y: 36500 }, { x: 5, y: 33000 }, { x: 7, y: 30000 }, { x: 14, y: 24000 }] },
+      { label: 'Item B', points: [{ x: 1, y: 28000 }, { x: 2, y: 27500 }, { x: 4, y: 24000 }, { x: 9, y: 19000 }, { x: 12, y: 17500 }] }
+    ],
+    unit: 'KZT'
+  }),
   choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
   choice_list: withBlock('choice_list', {
     type: 'choice',

@@ -2,8 +2,9 @@
   import { onMount } from 'svelte';
   import {
     createChatSession, registerChatDefaults, setMessageRendererRegistry, setChatI18n, setSlotContext,
-    ChatMessageList, WidgetView, WidgetPinned, widgetFixtures, type WidgetViewData,
+    ChatMessageList, WidgetView, WidgetPinned, setWidgetChart, widgetFixtures, type ChartBlock, type WidgetViewData,
   } from '$lib/chat';
+  import { ChartBlock as ChartRenderer } from '$lib/chat/widget/chart';
   // The chat barrel also exports the Message component under the same name: the type comes from its module.
   import type { Message } from '$lib/chat/types';
   import { ConfirmDialog } from '$lib/ui/overlays';
@@ -14,6 +15,7 @@
 
   setChatI18n((key, opts) => (opts?.defaultValue as string) ?? key);
   registerChatDefaults();
+  setWidgetChart(ChartRenderer);
   // The `widget` type is built in: a host's own registry does not have to mention it.
   setMessageRendererRegistry({});
 
@@ -28,7 +30,35 @@
       ...structuredClone(widgetFixtures.state_active.blocks.slice(1)),
     ],
   };
-  const items: [string, WidgetViewData][] = [...Object.entries(widgetFixtures), ['stale', stale]];
+  // The chart kinds and flags the kit fixtures do not show.
+  const chartCard = (name: string, block: Omit<ChartBlock, 'type' | 'alt'>): [string, WidgetViewData] =>
+    [name, { ...structuredClone(widgetFixtures.chart_bar), name, blocks: [{ type: 'chart', alt: `Chart ${name}`, ...block }] }];
+  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+  const charts = [
+    chartCard('chart_horizontal', {
+      kind: 'bar', horizontal: true, unit: 'KZT', labels: ['A label of 20 chars.', 'Item B', 'Item C', 'Item D'],
+      series: [{ label: 'Revenue', values: [1905000, 1420000, 1240000, 310000] }],
+    }),
+    chartCard('chart_mixed', {
+      kind: 'bar', area: true, unit: 'KZT', labels: quarters,
+      series: [{ label: 'Revenue', values: [120000, 90000, 160000, 210000] }, { label: 'Average', kind: 'line', values: [100000, 110000, 125000, 145000] }],
+    }),
+    chartCard('chart_month', {
+      kind: 'bar', unit: 'KZT', labels: Array.from({ length: 31 }, (_, i) => `${i + 1} September 2026`),
+      series: ['A series name of forty characters, full.', 'Second series of the month', 'Third'].map((label, s) => (
+        { label, values: Array.from({ length: 31 }, (_, i) => 20000 + ((i * 7919 + s * 31337) % 90000)) })),
+    }),
+    chartCard('chart_doughnut', { kind: 'doughnut', unit: '%', labels: ['Direct', 'Channels', 'Other'], series: [{ label: 'Share', values: [52, 33, 15] }] }),
+    chartCard('chart_polar', { kind: 'polarArea', labels: quarters, series: [{ label: 'Nights', values: [120, 180, 240, 150] }] }),
+    chartCard('chart_bubble', {
+      kind: 'bubble', unit: 'KZT',
+      series: [
+        { label: 'Item A', points: [{ x: 1, y: 42000, r: 6 }, { x: 4, y: 30000, r: 14 }] },
+        { label: 'Item B', points: [{ x: 2, y: 25000, r: 10 }, { x: 5, y: 38000, r: 8 }] },
+      ],
+    }),
+  ];
+  const items: [string, WidgetViewData][] = [...Object.entries(widgetFixtures), ['stale', stale], ...charts];
 
   const backend = createMockWidgetBackend((messageId) => {
     if (messageId === 'gallery:field_errors') return 'invalid';
@@ -57,6 +87,7 @@
     const now = Date.now();
     const out: Message[] = [];
     const widgets: Record<number, [string, WidgetViewData]> = {
+      28: ['wf-chart', structuredClone(widgetFixtures.chart_pie)],
       30: ['wf-long', structuredClone(widgetFixtures.long_content)],
       31: ['wf-carousel-done', structuredClone(widgetFixtures.choice_carousel_done)],
       32: ['wf-table', structuredClone(widgetFixtures.table_more)],

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chartConfig, type ChartTheme } from './config'
 import type { ChartBlock } from '../types'
 
-const theme: ChartTheme = { series: ['#112233', 'rgb(40, 50, 60)', 'rgb(70 80 90)'], text: '#444444', grid: '#dddddd' }
+const theme: ChartTheme = { series: ['#112233', 'rgb(40, 50, 60)', 'rgb(70 80 90)'], text: '#444444', grid: '#dddddd', surface: '#fafafa' }
 const labels = ['Jan', 'Feb']
 const revenue = { label: 'Revenue', values: [120000, 90000] }
 const costs = { label: 'Costs', values: [40000, 30000] }
@@ -65,6 +65,32 @@ describe('chartConfig: bar and line', () => {
     expect(datasets.map((d: any) => d.fill)).toEqual([true, true, true])
     expect(datasets.map((d: any) => d.backgroundColor)).toEqual(['#11223333', 'rgba(40, 50, 60, 0.2)', 'rgb(70 80 90 / 0.2)'])
   })
+
+  it('stacked area: each band fills down to the line below it, not to zero', () => {
+    const three = [revenue, costs, { label: 'Net', values: [1, 2] }]
+    const fills = (over: Partial<ChartBlock>) => build({ kind: 'line', area: true, stacked: true, ...over }).data.datasets.map((d: any) => d.fill)
+    expect(fills({ series: three })).toEqual([true, '-1', '-1'])
+    // Lines stack only with lines: the bars between them are skipped.
+    expect(fills({ series: [revenue, { ...costs, kind: 'bar' }, three[2]] })).toEqual([true, undefined, '-2'])
+  })
+
+  it('area: the value axis starts at zero; a line over bars is never filled', () => {
+    expect(build({ kind: 'line', area: true }).options.scales.y.beginAtZero).toBe(true)
+    const { datasets } = build({ area: true, series: [revenue, { ...costs, kind: 'line' }] }).data
+    expect(datasets[1].fill).toBe(false)
+    expect(datasets[1].backgroundColor).toBe('rgb(40, 50, 60)')
+  })
+
+  it('ticks: large values are compact, the whole axis in one format; the tooltip keeps the full number', () => {
+    const ticks = [{ value: 0 }, { value: 50000 }, { value: 100000 }, { value: 125500 }]
+    const text = (locale: string, values = ticks) => {
+      const { callback } = build({ unit: 'KZT' }, locale).options.scales.y.ticks
+      return values.map(({ value }, i) => callback(value, i, values))
+    }
+    expect(text('en')).toEqual(['0 KZT', '50K KZT', '100K KZT', '125.5K KZT'])
+    expect(text('ru')[1].replace(/\s/g, ' ')).toBe('50 тыс. KZT')
+    expect(text('en', [{ value: 0 }, { value: 2500 }])).toEqual(['0 KZT', '2,500 KZT'])
+  })
 })
 
 describe('chartConfig: round, radar and points', () => {
@@ -73,6 +99,10 @@ describe('chartConfig: round, radar and points', () => {
       const config = build({ kind, labels: ['a', 'b', 'c', 'd'], series: [{ label: 'Share', values: [1, 2, 3, 4] }] })
       expect(config.type).toBe(kind)
       expect(config.data.datasets[0].backgroundColor).toEqual([...theme.series, theme.series[0]])
+      // A gap of the surface color: neighbours stay apart even for a color-blind reader.
+      expect(config.data.datasets[0].borderColor).toBe(theme.surface)
+      // Beside the chart: twelve names above or below it would leave no room for the slices.
+      expect(config.options.plugins.legend.position).toBe('right')
       expect(config.options.scales?.x).toBeUndefined()
       expect(config.options.scales?.y).toBeUndefined()
     }
@@ -127,6 +157,19 @@ describe('chartConfig: legend, tooltip, theme', () => {
     expect(tooltip(build({}))).toBe('Revenue: 120,000')
     expect(tooltip(build({ unit: 'KZT' }, 'de'))).toBe('Revenue: 120.000 KZT')
     expect(tooltip(build({ kind: 'pie', unit: 'KZT' }))).toBe('Revenue: 120,000 KZT')
+  })
+
+  it('a long label is shortened on the chart and whole in the tooltip', () => {
+    const long = 'Apartment on Abay 12'
+    const over = { labels: [long, 'Feb'] }
+    const shown = (config: any) => config.data.labels[0]
+    expect(shown(build(over))).toBe('Apartment o…')
+    expect(shown(build({ ...over, kind: 'pie' }))).toBe('Apartment on Ab…')
+    // Horizontal bars have a column for the names.
+    expect(shown(build({ ...over, horizontal: true }))).toBe(long)
+    const { title } = build(over).options.plugins.tooltip.callbacks
+    expect([title([{ dataIndex: 0 }]), title([{ dataIndex: 1 }]), title([])]).toEqual([long, 'Feb', ''])
+    expect(build({ kind: 'scatter', series: [{ label: 'P', points: [{ x: 1, y: 2 }] }] }).options.plugins.tooltip.callbacks.title([{ dataIndex: 0 }])).toBe('')
   })
 
   it('tooltip of a point: both coordinates, the unit belongs to y', () => {

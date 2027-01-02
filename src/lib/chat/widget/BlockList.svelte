@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { getWidgetChartOptional } from './chart-context'
   import { widgetStrings, type WidgetStrings } from './strings'
   import type { WidgetModel } from './model.svelte'
-  import type { WidgetBlock, UnknownBlock, WidgetHandlers } from './types'
+  import type { ChartBlock, WidgetBlock, UnknownBlock, WidgetHandlers } from './types'
   import TextBlock from './blocks/TextBlock.svelte'
   import RowsBlock from './blocks/RowsBlock.svelte'
   import TableBlock from './blocks/TableBlock.svelte'
@@ -29,6 +30,8 @@
     messageId?: string
     tableLimit?: number
   } = $props()
+
+  const ChartRenderer = getWidgetChartOptional()
 </script>
 
 <div data-testid="widget-blocks" data-nested={nested ? '' : undefined} class="flex min-w-0 flex-col gap-3">
@@ -68,6 +71,8 @@
       />
     {:else if block.type === 'section' && !nested}
       <SectionBlock {block} index={i} {locale} {strings} {model} {onOpen} {upload} {messageId} {tableLimit} />
+    {:else if block.type === 'chart' && ChartRenderer}
+      <ChartRenderer block={block as ChartBlock} {locale} />
     {:else}
       <AltBlock {block} />
     {/if}
