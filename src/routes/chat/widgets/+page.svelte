@@ -2,8 +2,9 @@
   import { onMount } from 'svelte';
   import {
     createChatSession, registerChatDefaults, setMessageRendererRegistry, setChatI18n, setSlotContext,
-    ChatMessageList, WidgetView, WidgetPinned, widgetFixtures, type WidgetViewData,
+    ChatMessageList, WidgetView, WidgetPinned, setWidgetChart, widgetFixtures, type ChartBlock, type WidgetViewData,
   } from '$lib/chat';
+  import { ChartBlock as ChartRenderer } from '$lib/chat/widget/chart';
   // The chat barrel also exports the Message component under the same name: the type comes from its module.
   import type { Message } from '$lib/chat/types';
   import { ConfirmDialog } from '$lib/ui/overlays';
@@ -14,6 +15,7 @@
 
   setChatI18n((key, opts) => (opts?.defaultValue as string) ?? key);
   registerChatDefaults();
+  setWidgetChart(ChartRenderer);
   // The `widget` type is built in: a host's own registry does not have to mention it.
   setMessageRendererRegistry({});
 
@@ -28,7 +30,27 @@
       ...structuredClone(widgetFixtures.state_active.blocks.slice(1)),
     ],
   };
-  const items: [string, WidgetViewData][] = [...Object.entries(widgetFixtures), ['stale', stale]];
+  // The long rows and labels the kit fixtures do not show.
+  const chartCard = (name: string, block: Omit<ChartBlock, 'type' | 'alt'>): [string, WidgetViewData] =>
+    [name, { ...structuredClone(widgetFixtures.chart_bar), name, blocks: [{ type: 'chart', alt: `Chart ${name}`, ...block }] }];
+  const charts = [
+    // Sharp turns on a phone: the line may not stick out past its points.
+    chartCard('chart_line_month', {
+      kind: 'line', unit: 'KZT', labels: Array.from({ length: 31 }, (_, i) => `${i + 1} Jan`),
+      series: [{ label: 'Revenue', values: Array.from({ length: 31 }, (_, i) => 90000 + ((i * 48000) % 130000)) }],
+    }),
+    chartCard('chart_month', {
+      kind: 'bar', unit: 'KZT', labels: Array.from({ length: 31 }, (_, i) => `${i + 1} September 2026`),
+      series: ['A series name of forty characters, full.', 'Second series of the month', 'Third'].map((label, s) => (
+        { label, values: Array.from({ length: 31 }, (_, i) => 20000 + ((i * 7919 + s * 31337) % 90000)) })),
+    }),
+    // Names that differ only at the end.
+    ...(['bar', 'pie'] as const).map((kind) => chartCard(kind === 'bar' ? 'chart_names' : 'chart_names_pie', {
+      kind, unit: 'KZT', labels: Array.from({ length: 10 }, (_, i) => `Абая 12, кв. ${i + 41}`),
+      series: [{ label: 'Revenue', values: [310000, 280000, 265000, 240000, 225000, 190000, 170000, 165000, 120000, 95000] }],
+    })),
+  ];
+  const items: [string, WidgetViewData][] = [...Object.entries(widgetFixtures), ['stale', stale], ...charts];
 
   const backend = createMockWidgetBackend((messageId) => {
     if (messageId === 'gallery:field_errors') return 'invalid';
@@ -57,6 +79,7 @@
     const now = Date.now();
     const out: Message[] = [];
     const widgets: Record<number, [string, WidgetViewData]> = {
+      28: ['wf-chart', structuredClone(widgetFixtures.chart_pie)],
       30: ['wf-long', structuredClone(widgetFixtures.long_content)],
       31: ['wf-carousel-done', structuredClone(widgetFixtures.choice_carousel_done)],
       32: ['wf-table', structuredClone(widgetFixtures.table_more)],

@@ -1,4 +1,4 @@
-import type { WidgetAction, WidgetInput, WidgetState, WidgetViewData } from './types'
+import type { ChartBlock, WidgetAction, WidgetInput, WidgetState, WidgetViewData } from './types'
 
 /** An idempotency key of a press: UUIDv4 from `getRandomValues` (the compat target, Chrome 80, has no UUID method on crypto). */
 export function pressKey(): string {
@@ -12,6 +12,36 @@ export function pressKey(): string {
 
 /** Height (px) of a map block's static preview; the feed's estimate uses the same figure. */
 export const MAP_PREVIEW_HEIGHT = 160
+
+/** Chart kinds with a color per slice, not per series. */
+export const ROUND_CHARTS = ['pie', 'doughnut', 'polarArea']
+
+/** A round chart names its slices in the legend; the others need one only to tell two series or more apart. */
+export const chartHasLegend = ({ kind, series }: ChartBlock): boolean =>
+  ROUND_CHARTS.includes(kind) || (Array.isArray(series) && series.length > 1)
+
+/** Up to a dozen names under a chart may slant, so that each is there; a longer row is days or the like: some are skipped, none slants. */
+export const MAX_SLANTED_LABELS = 12
+
+/** Long names that will slant under the plot on a phone: the block gives them room, so the plot keeps its height. */
+const slantsLabels = ({ kind, horizontal, labels }: ChartBlock): boolean =>
+  ['bar', 'line'].includes(kind) && !horizontal && Array.isArray(labels) && labels.length > 4
+  && labels.length <= MAX_SLANTED_LABELS && labels.some((text) => typeof text === 'string' && text.length > 8)
+
+export const isHorizontal = ({ kind, horizontal }: ChartBlock): boolean => kind === 'bar' && horizontal === true
+
+/** Height of the plot with its axes. Horizontal bars get a row per name, taller when several bars stand side by side in it. */
+function plotHeight(block: ChartBlock): number {
+  if ([...ROUND_CHARTS, 'radar'].includes(block.kind)) return 220
+  if (!isHorizontal(block) || !Array.isArray(block.labels) || !Array.isArray(block.series)) return 180
+  const bars = block.stacked === true ? 1 : block.series.filter((s) => s?.kind !== 'line').length
+  // 30 px is the value axis under the bars.
+  return Math.max(180, 30 + block.labels.length * (16 + 4 * Math.max(bars, 1)))
+}
+
+/** Height (px) of a chart block with a legend of one row; the feed's estimate uses the same figure. */
+export const chartHeight = (block: ChartBlock): number =>
+  plotHeight(block) + (chartHasLegend(block) ? 28 : 0) + (slantsLabels(block) ? 20 : 0)
 
 const SAFE_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:']
 

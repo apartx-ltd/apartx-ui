@@ -9064,6 +9064,238 @@
     },
     {
       "name": "custom",
+      "example": "chart",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by day",
+          "subtitle": "Dec 20 – Dec 26"
+        },
+        "blocks": [
+          {
+            "alt": "Dec 20: 120,000 KZT\nDec 21: 95,000 KZT\nDec 22: 0 KZT\nDec 23: 143,000 KZT\nDec 24: 210,000 KZT\nDec 25: 188,000 KZT\nDec 26: 64,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  95000,
+                  0,
+                  143000,
+                  210000,
+                  188000,
+                  64000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open statistics",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/statistics/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by day",
+          "subtitle": "Dec 20 – Dec 26"
+        },
+        "blocks": [
+          {
+            "alt": "Dec 20: 120,000 KZT\nDec 21: 95,000 KZT\nDec 22: 0 KZT\nDec 23: 143,000 KZT\nDec 24: 210,000 KZT\nDec 25: 188,000 KZT\nDec 26: 64,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  95000,
+                  0,
+                  143000,
+                  210000,
+                  188000,
+                  64000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open statistics",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/statistics/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by day",
+          "subtitle": "Dec 20 – Dec 26"
+        },
+        "blocks": [
+          {
+            "alt": "Dec 20: 120,000 KZT\nDec 21: 95,000 KZT\nDec 22: 0 KZT\nDec 23: 143,000 KZT\nDec 24: 210,000 KZT\nDec 25: 188,000 KZT\nDec 26: 64,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  95000,
+                  0,
+                  143000,
+                  210000,
+                  188000,
+                  64000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open statistics",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/statistics/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by day",
+          "subtitle": "Dec 20 – Dec 26"
+        },
+        "blocks": [
+          {
+            "alt": "Dec 20: 120,000 KZT\nDec 21: 95,000 KZT\nDec 22: 0 KZT\nDec 23: 143,000 KZT\nDec 24: 210,000 KZT\nDec 25: 188,000 KZT\nDec 26: 64,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  95000,
+                  0,
+                  143000,
+                  210000,
+                  188000,
+                  64000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [
+          {
+            "id": "details",
+            "label": "Open statistics",
+            "style": "secondary",
+            "kind": "link",
+            "url": "https://example.com/statistics/example"
+          }
+        ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
       "example": "card",
       "role": "guest",
       "view": {
@@ -9271,6 +9503,2402 @@
             "url": "https://example.com/bookings/example"
           }
         ],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bar",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and costs"
+        },
+        "blocks": [
+          {
+            "alt": "October: Revenue 1,240,000 KZT, Costs 480,000 KZT\nNovember: Revenue 1,420,000 KZT, Costs 510,000 KZT\nDecember: Revenue 1,905,000 KZT, Costs 620,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "October",
+              "November",
+              "December"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1240000,
+                  1420000,
+                  1905000
+                ]
+              },
+              {
+                "label": "Costs",
+                "values": [
+                  480000,
+                  510000,
+                  620000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bar",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and costs"
+        },
+        "blocks": [
+          {
+            "alt": "October: Revenue 1,240,000 KZT, Costs 480,000 KZT\nNovember: Revenue 1,420,000 KZT, Costs 510,000 KZT\nDecember: Revenue 1,905,000 KZT, Costs 620,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "October",
+              "November",
+              "December"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1240000,
+                  1420000,
+                  1905000
+                ]
+              },
+              {
+                "label": "Costs",
+                "values": [
+                  480000,
+                  510000,
+                  620000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bar",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and costs"
+        },
+        "blocks": [
+          {
+            "alt": "October: Revenue 1,240,000 KZT, Costs 480,000 KZT\nNovember: Revenue 1,420,000 KZT, Costs 510,000 KZT\nDecember: Revenue 1,905,000 KZT, Costs 620,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "October",
+              "November",
+              "December"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1240000,
+                  1420000,
+                  1905000
+                ]
+              },
+              {
+                "label": "Costs",
+                "values": [
+                  480000,
+                  510000,
+                  620000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bar",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and costs"
+        },
+        "blocks": [
+          {
+            "alt": "October: Revenue 1,240,000 KZT, Costs 480,000 KZT\nNovember: Revenue 1,420,000 KZT, Costs 510,000 KZT\nDecember: Revenue 1,905,000 KZT, Costs 620,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "October",
+              "November",
+              "December"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1240000,
+                  1420000,
+                  1905000
+                ]
+              },
+              {
+                "label": "Costs",
+                "values": [
+                  480000,
+                  510000,
+                  620000
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment"
+        },
+        "blocks": [
+          {
+            "alt": "Abay 12, apt 45: 1,905,000 KZT\nAbay 12, apt 46: 1,420,000 KZT\nDostyk 5, apt 7: 310,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Abay 12, apt 45",
+              "Abay 12, apt 46",
+              "Dostyk 5, apt 7"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1420000,
+                  310000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_mixed",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue and its average"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: Revenue 120,000 KZT, Average 100,000 KZT\nQ2: Revenue 90,000 KZT, Average 110,000 KZT\nQ3: Revenue 160,000 KZT, Average 125,000 KZT\nQ4: Revenue 210,000 KZT, Average 145,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  120000,
+                  90000,
+                  160000,
+                  210000
+                ]
+              },
+              {
+                "label": "Average",
+                "values": [
+                  100000,
+                  110000,
+                  125000,
+                  145000
+                ],
+                "kind": "line"
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_pie",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Bookings by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 14 (54%)\nChannels: 9 (35%)\nOther: 3 (11%)",
+            "type": "chart",
+            "kind": "pie",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Bookings",
+                "values": [
+                  14,
+                  9,
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_pie",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Bookings by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 14 (54%)\nChannels: 9 (35%)\nOther: 3 (11%)",
+            "type": "chart",
+            "kind": "pie",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Bookings",
+                "values": [
+                  14,
+                  9,
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_pie",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Bookings by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 14 (54%)\nChannels: 9 (35%)\nOther: 3 (11%)",
+            "type": "chart",
+            "kind": "pie",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Bookings",
+                "values": [
+                  14,
+                  9,
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_pie",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Bookings by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 14 (54%)\nChannels: 9 (35%)\nOther: 3 (11%)",
+            "type": "chart",
+            "kind": "pie",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Bookings",
+                "values": [
+                  14,
+                  9,
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_scatter",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price by length of stay"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 3, X 1–7, Y 21,000–28,000\nTwo rooms: points 3, X 1–14, Y 30,000–42,000",
+            "type": "chart",
+            "kind": "scatter",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000
+                  },
+                  {
+                    "x": 3,
+                    "y": 25500
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 42000
+                  },
+                  {
+                    "x": 2,
+                    "y": 39000
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_scatter",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price by length of stay"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 3, X 1–7, Y 21,000–28,000\nTwo rooms: points 3, X 1–14, Y 30,000–42,000",
+            "type": "chart",
+            "kind": "scatter",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000
+                  },
+                  {
+                    "x": 3,
+                    "y": 25500
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 42000
+                  },
+                  {
+                    "x": 2,
+                    "y": 39000
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_scatter",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price by length of stay"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 3, X 1–7, Y 21,000–28,000\nTwo rooms: points 3, X 1–14, Y 30,000–42,000",
+            "type": "chart",
+            "kind": "scatter",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000
+                  },
+                  {
+                    "x": 3,
+                    "y": 25500
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 42000
+                  },
+                  {
+                    "x": 2,
+                    "y": 39000
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_scatter",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price by length of stay"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 3, X 1–7, Y 21,000–28,000\nTwo rooms: points 3, X 1–14, Y 30,000–42,000",
+            "type": "chart",
+            "kind": "scatter",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000
+                  },
+                  {
+                    "x": 3,
+                    "y": 25500
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 42000
+                  },
+                  {
+                    "x": 2,
+                    "y": 39000
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_line",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Occupied units in December"
+        },
+        "blocks": [
+          {
+            "alt": "Occupied, Dec 1 – Dec 31: min 10 units (Dec 7), max 16 units (Dec 6)",
+            "type": "chart",
+            "kind": "line",
+            "labels": [
+              "Dec 1",
+              "Dec 2",
+              "Dec 3",
+              "Dec 4",
+              "Dec 5",
+              "Dec 6",
+              "Dec 7",
+              "Dec 8",
+              "Dec 9",
+              "Dec 10",
+              "Dec 11",
+              "Dec 12",
+              "Dec 13",
+              "Dec 14",
+              "Dec 15",
+              "Dec 16",
+              "Dec 17",
+              "Dec 18",
+              "Dec 19",
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26",
+              "Dec 27",
+              "Dec 28",
+              "Dec 29",
+              "Dec 30",
+              "Dec 31"
+            ],
+            "series": [
+              {
+                "label": "Occupied",
+                "values": [
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              }
+            ],
+            "unit": "units"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_line",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Occupied units in December"
+        },
+        "blocks": [
+          {
+            "alt": "Occupied, Dec 1 – Dec 31: min 10 units (Dec 7), max 16 units (Dec 6)",
+            "type": "chart",
+            "kind": "line",
+            "labels": [
+              "Dec 1",
+              "Dec 2",
+              "Dec 3",
+              "Dec 4",
+              "Dec 5",
+              "Dec 6",
+              "Dec 7",
+              "Dec 8",
+              "Dec 9",
+              "Dec 10",
+              "Dec 11",
+              "Dec 12",
+              "Dec 13",
+              "Dec 14",
+              "Dec 15",
+              "Dec 16",
+              "Dec 17",
+              "Dec 18",
+              "Dec 19",
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26",
+              "Dec 27",
+              "Dec 28",
+              "Dec 29",
+              "Dec 30",
+              "Dec 31"
+            ],
+            "series": [
+              {
+                "label": "Occupied",
+                "values": [
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              }
+            ],
+            "unit": "units"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_line",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Occupied units in December"
+        },
+        "blocks": [
+          {
+            "alt": "Occupied, Dec 1 – Dec 31: min 10 units (Dec 7), max 16 units (Dec 6)",
+            "type": "chart",
+            "kind": "line",
+            "labels": [
+              "Dec 1",
+              "Dec 2",
+              "Dec 3",
+              "Dec 4",
+              "Dec 5",
+              "Dec 6",
+              "Dec 7",
+              "Dec 8",
+              "Dec 9",
+              "Dec 10",
+              "Dec 11",
+              "Dec 12",
+              "Dec 13",
+              "Dec 14",
+              "Dec 15",
+              "Dec 16",
+              "Dec 17",
+              "Dec 18",
+              "Dec 19",
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26",
+              "Dec 27",
+              "Dec 28",
+              "Dec 29",
+              "Dec 30",
+              "Dec 31"
+            ],
+            "series": [
+              {
+                "label": "Occupied",
+                "values": [
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              }
+            ],
+            "unit": "units"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_line",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Occupied units in December"
+        },
+        "blocks": [
+          {
+            "alt": "Occupied, Dec 1 – Dec 31: min 10 units (Dec 7), max 16 units (Dec 6)",
+            "type": "chart",
+            "kind": "line",
+            "labels": [
+              "Dec 1",
+              "Dec 2",
+              "Dec 3",
+              "Dec 4",
+              "Dec 5",
+              "Dec 6",
+              "Dec 7",
+              "Dec 8",
+              "Dec 9",
+              "Dec 10",
+              "Dec 11",
+              "Dec 12",
+              "Dec 13",
+              "Dec 14",
+              "Dec 15",
+              "Dec 16",
+              "Dec 17",
+              "Dec 18",
+              "Dec 19",
+              "Dec 20",
+              "Dec 21",
+              "Dec 22",
+              "Dec 23",
+              "Dec 24",
+              "Dec 25",
+              "Dec 26",
+              "Dec 27",
+              "Dec 28",
+              "Dec 29",
+              "Dec 30",
+              "Dec 31"
+            ],
+            "series": [
+              {
+                "label": "Occupied",
+                "values": [
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              }
+            ],
+            "unit": "units"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
         "pin": true
       }
     }

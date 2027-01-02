@@ -43,5 +43,7 @@ export { widgetFixtures } from './widget/fixtures';
 export { widgetStrings, type WidgetStrings } from './widget/strings';
 export { dropWidgetModel, resetWidgetModels } from './widget/model.svelte';
 export { estimateWidgetHeight } from './widget/estimate';
+// The chart itself is NOT exported here: import it from `apartx-ui/chat/widget-chart` so chart.js stays out of other bundles.
+export { setWidgetChart, getWidgetChartOptional, type WidgetChart } from './widget/chart-context';
 export { default as WidgetView } from './widget/WidgetView.svelte';
 export { default as WidgetPinned } from './widget/WidgetPinned.svelte';

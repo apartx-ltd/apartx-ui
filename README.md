@@ -487,8 +487,8 @@ Host example:
 ### Chat widgets — `WidgetView`
 
 A widget is a chat message whose body is a **view** built by the server: a header, a list of blocks (`text`,
-`rows`, `table`, `steps`, `metrics`, `files`, `code`, `person`, `media`, `section` and the input blocks `choice`,
-`fields`, `upload`), actions and an optional timer/result (`WidgetViewData`, schema `WIDGET_SCHEMA`). The kit draws
+`rows`, `table`, `steps`, `metrics`, `files`, `code`, `person`, `media`, `map`, `chart`, `section` and the input blocks
+`choice`, `fields`, `upload`), actions and an optional timer/result (`WidgetViewData`, schema `WIDGET_SCHEMA`). The kit draws
 any view and knows nothing about what a card means. Strings of the view arrive in the viewer's language; money
 comes in minor units (`{ value, currency }`) and dates as ISO — the kit formats them with `Intl` by the locale.
 Its own few strings (`Copy`, `Try again`, …) go through `chatT('chat.widget.*')` (`widgetStrings()`).
@@ -536,6 +536,19 @@ import { setSlotContext } from 'apartx-ui/chat';
 
 setSlotContext(() => ({ ...hostContext, widget: handlers, language: i18n.language }));
 ```
+
+**The `chart` block is plugged in by the host**, because it brings chart.js. Call `setWidgetChart` while the component
+above the chat is created; without it a card shows the block's `alt` text and is not considered outdated:
+
+```ts
+import { setWidgetChart } from 'apartx-ui/chat';
+import { ChartBlock } from 'apartx-ui/chat/widget-chart';
+
+setWidgetChart(ChartBlock);
+```
+
+It draws every kind of chart.js (`bar`, `line`, `pie`, `doughnut`, `radar`, `polarArea`, `scatter`, `bubble`) in the
+colors of the theme and redraws when the theme changes.
 
 `WidgetPinned` is a strip above the feed for widgets waiting for the viewer (`items: { messageId, view }[]`,
 `onSelect(messageId)`, `strings?`, `title?`). It never acts: tapping it only tells the host which message to scroll to.
