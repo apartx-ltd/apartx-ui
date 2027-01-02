@@ -1,6 +1,10 @@
+import { Chart, registerables } from 'chart.js'
 import { describe, expect, it } from 'vitest'
+import { chartHeight } from '../helpers'
 import { chartConfig, type ChartTheme } from './config'
 import type { ChartBlock } from '../types'
+
+Chart.register(...registerables)
 
 const theme: ChartTheme = { series: ['#112233', 'rgb(40, 50, 60)', 'rgb(70 80 90)'], text: '#444444', grid: '#dddddd', surface: '#fafafa' }
 const labels = ['Jan', 'Feb']
@@ -44,6 +48,28 @@ describe('chartConfig: bar and line', () => {
     expect(options.scales.x.ticks.callback(1000)).toBe('1,000 KZT')
     expect(options.scales.y.beginAtZero).toBeUndefined()
     expect(options.scales.y.ticks.callback).toBeUndefined()
+  })
+
+  // The real chart.js layout on a canvas that draws nothing; a character is counted as 6 px wide.
+  it('horizontal: every name is drawn, whatever their number and the number of series', () => {
+    const canvas: any = { width: 300, height: 0, style: {} }
+    const context = new Proxy({ canvas } as any, {
+      get: (own, key) => own[key] ?? (key === 'measureText' ? (text: string) => ({ width: text.length * 6 }) : () => undefined),
+    })
+    canvas.getContext = () => context
+    for (const count of [2, 8, 9, 12, 31]) {
+      for (const sets of [1, 2, 3]) {
+        const names = Array.from({ length: count }, (_, i) => `A long item name ${i + 1}`)
+        const over = { horizontal: true, labels: names, series: Array.from({ length: sets }, (_, s) => ({ label: `S${s}`, values: names.map((_, i) => i + 1) })) }
+        canvas.height = chartHeight(block(over))
+        const config = build(over)
+        const chart = new Chart(canvas, { ...config, options: { ...config.options, responsive: false } })
+        expect(chart.scales.y.ticks.map((tick) => tick.label)).toEqual(names)
+        const bar = chart.getDatasetMeta(0).data[0] as any
+        expect(bar.height).toBeGreaterThanOrEqual(5)
+        chart.destroy()
+      }
+    }
   })
 
   it('mixed: series.kind sets the dataset type and the line is drawn above the bars', () => {

@@ -573,7 +573,7 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
 });
 
-const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter', 'chart_doughnut', 'chart_polar', 'chart_bubble', 'chart_horizontal', 'chart_mixed'];
+const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter', 'chart_doughnut', 'chart_polar', 'chart_bubble', 'chart_horizontal', 'chart_horizontal12', 'chart_mixed'];
 /** Long rows and labels shown only by the gallery. */
 const MORE_CHARTS = ['chart_line_month', 'chart_month', 'chart_names', 'chart_names_pie'];
 const chartOf = (scope: Locator) => scope.getByTestId('widget-block-chart').locator('canvas');
@@ -650,6 +650,14 @@ test('графики: холст нарисован, высота блока т�
   await expect(chartOf(row)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/chart_pie-375-feed-light.png` });
+});
+
+test('график: горизонтальные столбцы — холст растёт с числом подписей', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await setControl(page, 'gallery-width', '375');
+  const height = async (fixture: string) => (await chartOf(item(page, fixture)).boundingBox())!.height;
+  await expect.poll(() => height('chart_horizontal')).toBe(180);
+  await expect.poll(() => height('chart_horizontal12')).toBe(270);
 });
 
 test('график: смена токена темы перекрашивает холст, oklch заливка остаётся прозрачной', async ({ page }) => {

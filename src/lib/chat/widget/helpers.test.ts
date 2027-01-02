@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { missingInput, pressKey, safeHref, visibleActions, widgetTitle } from './helpers'
+import { chartHeight, missingInput, pressKey, safeHref, visibleActions, widgetTitle } from './helpers'
 import { resetWidgetModels, widgetModel } from './model.svelte'
-import type { ChoiceBlock, FieldsBlock, UploadBlock, WidgetAction, WidgetBlock, WidgetField, WidgetInput, WidgetViewData } from './types'
+import type { ChartBlock, ChoiceBlock, FieldsBlock, UploadBlock, WidgetAction, WidgetBlock, WidgetField, WidgetInput, WidgetViewData } from './types'
 
 const act = (id: string, kind: WidgetAction['kind'], patch: Partial<WidgetAction> = {}): WidgetAction =>
   ({ id, label: id, style: 'secondary', kind, ...patch })
@@ -129,6 +129,30 @@ describe('missingInput', () => {
   it('a view without input blocks has nothing missing', () => {
     expect(missing([{ type: 'text', alt: 'Text', text: 'Hello' }])).toEqual([])
     expect(missing([])).toEqual([])
+  })
+})
+
+describe('chartHeight: horizontal bars', () => {
+  const rows = (n: number, count = 1, over: Partial<ChartBlock> = {}): ChartBlock => ({
+    type: 'chart', alt: 'Chart', kind: 'bar', horizontal: true, labels: Array.from({ length: n }, (_, i) => `Item ${i}`),
+    series: Array.from({ length: count }, (_, s) => ({ label: `S${s}`, values: Array.from({ length: n }, () => 1) })), ...over
+  })
+
+  it('grows with the number of labels, from the usual minimum', () => {
+    expect([2, 4, 9, 12, 31].map((n) => chartHeight(rows(n)))).toEqual([180, 180, 210, 270, 650])
+  })
+
+  it('side-by-side bars make the row taller; a stack and a line over bars do not', () => {
+    expect(chartHeight(rows(12, 2))).toBe(30 + 12 * 24 + 28)
+    expect(chartHeight(rows(31, 3))).toBe(30 + 31 * 28 + 28)
+    expect(chartHeight(rows(12, 3, { stacked: true }))).toBe(30 + 12 * 20 + 28)
+    const mixed = rows(12, 2)
+    mixed.series[1].kind = 'line'
+    expect(chartHeight(mixed)).toBe(30 + 12 * 20 + 28)
+  })
+
+  it('vertical bars keep their height', () => {
+    expect(chartHeight(rows(31, 1, { horizontal: false }))).toBe(180)
   })
 })
 

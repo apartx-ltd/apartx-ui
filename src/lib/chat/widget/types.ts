@@ -45,7 +45,7 @@ export type ChartBlock = {
   kind: 'bar' | 'line' | 'pie' | 'doughnut' | 'radar' | 'polarArea' | 'scatter' | 'bubble'
   /** X axis, slices or rays; absent for scatter and bubble. */
   labels?: string[]
-  /** `values` — one per label; `points` — scatter and bubble (`r` only for bubble); `kind` mixes bars and lines. */
+  /** `values` — one per label; `points` — scatter and bubble (`r` only for bubble: the radius in pixels, 1 to 30); `kind` mixes bars and lines. */
   series: { label: string, values?: number[], points?: { x: number, y: number, r?: number }[], kind?: 'bar' | 'line' }[]
   /** bar and line. */
   stacked?: boolean

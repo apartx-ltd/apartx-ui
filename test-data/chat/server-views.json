@@ -9872,6 +9872,246 @@
     },
     {
       "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_horizontal12",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by apartment, all twelve"
+        },
+        "blocks": [
+          {
+            "alt": "Dostyk Ave 5, apt 41: 1,905,000 KZT\nDostyk Ave 5, apt 42: 1,740,000 KZT\nDostyk Ave 5, apt 43: 1,580,000 KZT\nDostyk Ave 5, apt 44: 1,420,000 KZT\nDostyk Ave 5, apt 45: 1,240,000 KZT\nDostyk Ave 5, apt 46: 1,100,000 KZT\nDostyk Ave 5, apt 47: 960,000 KZT\nDostyk Ave 5, apt 48: 810,000 KZT\nDostyk Ave 5, apt 49: 640,000 KZT\nDostyk Ave 5, apt 50: 480,000 KZT\nDostyk Ave 5, apt 51: 310,000 KZT\nDostyk Ave 5, apt 52: 120,000 KZT",
+            "type": "chart",
+            "kind": "bar",
+            "labels": [
+              "Dostyk Ave 5, apt 41",
+              "Dostyk Ave 5, apt 42",
+              "Dostyk Ave 5, apt 43",
+              "Dostyk Ave 5, apt 44",
+              "Dostyk Ave 5, apt 45",
+              "Dostyk Ave 5, apt 46",
+              "Dostyk Ave 5, apt 47",
+              "Dostyk Ave 5, apt 48",
+              "Dostyk Ave 5, apt 49",
+              "Dostyk Ave 5, apt 50",
+              "Dostyk Ave 5, apt 51",
+              "Dostyk Ave 5, apt 52"
+            ],
+            "series": [
+              {
+                "label": "Revenue",
+                "values": [
+                  1905000,
+                  1740000,
+                  1580000,
+                  1420000,
+                  1240000,
+                  1100000,
+                  960000,
+                  810000,
+                  640000,
+                  480000,
+                  310000,
+                  120000
+                ]
+              }
+            ],
+            "horizontal": true,
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
       "example": "chart_mixed",
       "role": "guest",
       "view": {
@@ -10894,7 +11134,7 @@
         },
         "blocks": [
           {
-            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
             "type": "chart",
             "kind": "doughnut",
             "labels": [
@@ -10935,7 +11175,7 @@
         },
         "blocks": [
           {
-            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
             "type": "chart",
             "kind": "doughnut",
             "labels": [
@@ -10976,7 +11216,7 @@
         },
         "blocks": [
           {
-            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
             "type": "chart",
             "kind": "doughnut",
             "labels": [
@@ -11017,7 +11257,7 @@
         },
         "blocks": [
           {
-            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "alt": "Direct: 52 %\nChannels: 33 %\nOther: 15 %",
             "type": "chart",
             "kind": "doughnut",
             "labels": [

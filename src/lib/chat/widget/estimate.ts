@@ -3,8 +3,11 @@ import type { UnknownBlock, WidgetBlock, WidgetViewData } from './types'
 
 const count = (list: unknown) => (Array.isArray(list) ? list.length : 0)
 
-/** The server writes a line of `alt` per label of a chart: about 45 characters fit a line of a phone card. */
-const altHeight = (alt: unknown) => Math.max(40, 20 * Math.ceil((typeof alt === 'string' ? alt.length : 0) / 45))
+/** The server writes a line of `alt` per label of a chart, and each stays a line: about 45 characters fit one of a phone card. */
+function altHeight(alt: unknown): number {
+  const lines = typeof alt === 'string' ? alt.split('\n') : []
+  return Math.max(40, 20 * lines.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 45)), 0))
+}
 
 /** Rough height of one block in px for the feed's cold-open estimate; an unknown block draws its alt like text. */
 function blockHeight(block: WidgetBlock | UnknownBlock, charts: boolean): number {

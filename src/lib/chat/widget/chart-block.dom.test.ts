@@ -53,6 +53,14 @@ describe('chart block', () => {
     expect(q('widget-block-alt')!.textContent).toBe('Jan: 10 KZT')
   })
 
+  it('не подключён: строки alt остаются строками, оценка считает каждую', () => {
+    const alt = ['Jan: 10 KZT', 'Feb: 20 KZT', 'Mar: 30 KZT'].join('\n')
+    render([{ ...bar, alt }], {})
+    expect(q('widget-block-alt')!.textContent).toBe(alt)
+    expect(q('widget-block-alt')!.classList.contains('whitespace-pre-line')).toBe(true)
+    expect(estimateWidgetHeight(view([{ ...bar, alt }]))).toBe(56 + 60)
+  })
+
   it('подключён: график своего вида, у холста подпись alt', () => {
     render([bar], { chart: ChartRenderer, locale: 'de' })
     expect(q('widget-block-chart')!.dataset.kind).toBe('bar')
@@ -91,6 +99,8 @@ describe('chart block', () => {
       [{ ...bar, series: two }, 208],
       // Six long names slant on a phone: 20 px more.
       [{ ...bar, labels: Array.from({ length: 6 }, (_, i) => `Apartment ${i}`), series: [{ label: 'A', values: [1, 2, 3, 4, 5, 6] }] }, 200],
+      // Twelve rows of horizontal bars, 20 px each.
+      [{ ...bar, horizontal: true, labels: Array.from({ length: 12 }, (_, i) => `Item ${i}`), series: [{ label: 'A', values: Array.from({ length: 12 }, () => 1) }] }, 270],
       [{ ...bar, kind: 'pie' }, 248],
       [{ ...bar, kind: 'radar' }, 220],
       [{ ...bar, kind: 'radar', series: two }, 248],

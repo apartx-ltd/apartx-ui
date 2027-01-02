@@ -28,9 +28,20 @@ const slantsLabels = ({ kind, horizontal, labels }: ChartBlock): boolean =>
   ['bar', 'line'].includes(kind) && !horizontal && Array.isArray(labels) && labels.length > 4
   && labels.length <= MAX_SLANTED_LABELS && labels.some((text) => typeof text === 'string' && text.length > 8)
 
+export const isHorizontal = ({ kind, horizontal }: ChartBlock): boolean => kind === 'bar' && horizontal === true
+
+/** Height of the plot with its axes. Horizontal bars get a row per name, taller when several bars stand side by side in it. */
+function plotHeight(block: ChartBlock): number {
+  if ([...ROUND_CHARTS, 'radar'].includes(block.kind)) return 220
+  if (!isHorizontal(block) || !Array.isArray(block.labels) || !Array.isArray(block.series)) return 180
+  const bars = block.stacked === true ? 1 : block.series.filter((s) => s?.kind !== 'line').length
+  // 30 px is the value axis under the bars.
+  return Math.max(180, 30 + block.labels.length * (16 + 4 * Math.max(bars, 1)))
+}
+
 /** Height (px) of a chart block with a legend of one row; the feed's estimate uses the same figure. */
 export const chartHeight = (block: ChartBlock): number =>
-  ([...ROUND_CHARTS, 'radar'].includes(block.kind) ? 220 : 180) + (chartHasLegend(block) ? 28 : 0) + (slantsLabels(block) ? 20 : 0)
+  plotHeight(block) + (chartHasLegend(block) ? 28 : 0) + (slantsLabels(block) ? 20 : 0)
 
 const SAFE_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:']
 

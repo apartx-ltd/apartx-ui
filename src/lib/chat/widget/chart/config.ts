@@ -1,5 +1,5 @@
 import type { ChartData, ChartDataset, ChartOptions, ChartType, TooltipItem } from 'chart.js'
-import { MAX_SLANTED_LABELS, ROUND_CHARTS, chartHasLegend } from '../helpers'
+import { MAX_SLANTED_LABELS, ROUND_CHARTS, chartHasLegend, isHorizontal } from '../helpers'
 import type { ChartBlock } from '../types'
 import { LEGEND } from './legend'
 
@@ -71,8 +71,6 @@ function datasets(block: ChartBlock, theme: ChartTheme): ChartDataset[] {
     return { ...layer, label, data, ...line, backgroundColor: fill ? translucent(color(i)) : color(i), fill } as ChartDataset
   })
 }
-
-const isHorizontal = (block: ChartBlock) => block.kind === 'bar' && block.horizontal === true
 
 const isLongRow = (block: ChartBlock) => (block.labels?.length ?? 0) > MAX_SLANTED_LABELS
 
@@ -149,7 +147,13 @@ function scales(block: ChartBlock, theme: ChartTheme, locale: string): ChartOpti
   const beginAtZero = isArea(block) || block.series.some((s) => (s.kind ?? kind) === 'bar')
   const value = { ...category, beginAtZero, ticks: valueAxisTicks }
   // Under the bars the value labels share one line: slanted they would take the height of the bars.
-  if (isHorizontal(block)) return { x: { ...value, ticks: { ...valueAxisTicks, maxRotation: 0, maxTicksLimit: 5 } }, y: category }
+  // Beside them every name is drawn: `chartHeight` gives each a row.
+  if (isHorizontal(block)) {
+    return {
+      x: { ...value, ticks: { ...valueAxisTicks, maxRotation: 0, maxTicksLimit: 5 } },
+      y: { ...category, ticks: { ...ticks, autoSkip: false } },
+    }
+  }
   return { x: isLongRow(block) ? { ...category, ticks: { ...ticks, maxRotation: 0 } } : category, y: value }
 }
 

@@ -162,6 +162,18 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     series: [{ label: 'Revenue', values: [1905000, 1420000, 1240000, 310000] }],
     unit: 'KZT'
   }),
+  chart_horizontal12: withBlock('chart_horizontal12', {
+    type: 'chart',
+    alt: 'Revenue of twelve items: from 1,905,000 KZT (North building, 1) to 120,000 KZT (South building, 12)',
+    kind: 'bar',
+    horizontal: true,
+    labels: [
+      'North building, 1', 'North building, 2', 'North building, 3', 'North building, 4', 'West building, no. 5', 'West building, no. 6',
+      'West building, no. 7', 'East building, no. 8', 'East building, no. 9', 'East building, 10', 'South building, 11', 'South building, 12'
+    ],
+    series: [{ label: 'Revenue', values: [1905000, 1740000, 1580000, 1420000, 1240000, 1100000, 960000, 810000, 640000, 480000, 310000, 120000] }],
+    unit: 'KZT'
+  }),
   chart_mixed: withBlock('chart_mixed', {
     type: 'chart',
     alt: 'Revenue by quarter: 120,000, 90,000, 160,000, 210,000 KZT; the average grows from 100,000 to 145,000 KZT',
