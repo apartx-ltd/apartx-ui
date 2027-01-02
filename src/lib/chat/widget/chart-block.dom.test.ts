@@ -24,6 +24,9 @@ const style = document.createElement('style')
 beforeEach(() => {
   style.textContent = '.text-primary{color:#112233} .dark .text-primary{color:#aabbcc}'
   document.head.append(style)
+  // jsdom has neither; the width stays 0, so the legend counts as one row (legend.test.ts checks the wrapping).
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 })
 afterEach(() => {
   if (comp) unmount(comp)
@@ -31,6 +34,8 @@ afterEach(() => {
   target?.remove()
   style.remove()
   document.documentElement.className = ''
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 function render(blocks: WidgetBlock[], props: Record<string, unknown> = { chart: ChartRenderer }) {
@@ -84,6 +89,8 @@ describe('chart block', () => {
     const cases: [ChartBlock, number][] = [
       [bar, 180],
       [{ ...bar, series: two }, 208],
+      // Six long names slant on a phone: 20 px more.
+      [{ ...bar, labels: Array.from({ length: 6 }, (_, i) => `Apartment ${i}`), series: [{ label: 'A', values: [1, 2, 3, 4, 5, 6] }] }, 200],
       [{ ...bar, kind: 'pie' }, 248],
       [{ ...bar, kind: 'radar' }, 220],
       [{ ...bar, kind: 'radar', series: two }, 248],
@@ -92,7 +99,26 @@ describe('chart block', () => {
     for (const [block, height] of cases) {
       render([block])
       expect(q('widget-block-chart')!.style.height).toBe(`${height}px`)
-      expect(estimateWidgetHeight(view([block]))).toBe(56 + height)
+      expect(estimateWidgetHeight(view([block]), { charts: true })).toBe(56 + height)
+      unmount(comp)
+      comp = null
+      target.remove()
+    }
+  })
+
+  it('оценка без подключённого графика — по тексту alt, и внутри section', () => {
+    expect(estimateWidgetHeight(view([bar]))).toBe(56 + 40)
+    const long = { ...bar, alt: 'x'.repeat(450) }
+    expect(estimateWidgetHeight(view([long]))).toBe(56 + 200)
+    const section: WidgetBlock = { type: 'section', alt: 'S', title: 'S', blocks: [bar] }
+    expect(estimateWidgetHeight(view([section]))).toBe(56 + 40 + 40)
+    expect(estimateWidgetHeight(view([section]), { charts: true })).toBe(56 + 40 + 180)
+  })
+
+  it('битый блок (пустые элементы в рядах и подписях): alt, без исключения', () => {
+    for (const patch of [{ series: [null] }, { labels: [null, 'Feb'] }, { series: [{ label: 'A' }] }, { series: null }]) {
+      render([{ ...bar, ...patch } as unknown as ChartBlock])
+      expect(q('widget-block-alt')!.textContent).toBe('Jan: 10 KZT')
       unmount(comp)
       comp = null
       target.remove()

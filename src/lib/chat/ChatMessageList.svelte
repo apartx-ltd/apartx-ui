@@ -10,6 +10,7 @@
   import { isOwnMessage, countUnread, createReadFlusher, estimateMessageHeight } from './helpers';
   import { resolveComponents } from './registry.svelte';
   import { isReadByMe } from './replication/read-state';
+  import { getWidgetChartOptional } from './widget/chart-context';
   import type { ChatSession } from './session.svelte';
   import type { Message as ChatMessage } from './types';
 
@@ -68,6 +69,8 @@
   // last scroll position (MessagesList positionKey).
   const chatKey = $derived(`chat:${session.chatId}`);
 
+  const charts = getWidgetChartOptional() !== null;
+
   // Cold-open row-height estimates (no measured cache yet): near-final heights kill the visible
   // estimate→measured correction cascade on first entry. Registered card types supply their own
   // bubble height via SlotSet.estimateHeight (app knowledge); text/media fall back to kit math.
@@ -76,7 +79,7 @@
       unreadAnchorId: unreadId,
       isLast: i === messages.length - 1,
       mine: !!meUserId && isOwnMessage(m, meUserId, meIds),
-      bubble: resolveComponents(m.type).estimateHeight?.(m),
+      bubble: resolveComponents(m.type).estimateHeight?.(m, { charts }),
     });
   }
 

@@ -575,7 +575,7 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
 
 const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter'];
 /** Kinds and flags shown only by the gallery. */
-const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_doughnut', 'chart_polar', 'chart_bubble'];
+const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_doughnut', 'chart_polar', 'chart_bubble', 'chart_names', 'chart_names_pie'];
 const chartOf = (scope: Locator) => scope.getByTestId('widget-block-chart').locator('canvas');
 
 /** Share of the canvas pixels that are not transparent: 0 — nothing was drawn. */
@@ -584,6 +584,21 @@ const inked = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
   let painted = 0;
   for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
   return painted / (data.length / 4);
+});
+
+/** Charts with value lines across the plot. */
+const UPRIGHT = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_scatter', 'chart_mixed', 'chart_month', 'chart_bubble', 'chart_names'];
+
+/** Height (css px) between the top and the bottom value line: the rows painted over most of the canvas width. */
+const plotHeight = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => {
+  const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+  const lines: number[] = [];
+  for (let y = 0; y < el.height; y++) {
+    let painted = 0;
+    for (let x = 0; x < el.width; x++) if (data[(y * el.width + x) * 4 + 3] > 0) painted++;
+    if (painted > el.width * 0.6) lines.push(y);
+  }
+  return lines.length < 2 ? 0 : ((lines[lines.length - 1] - lines[0]) * el.clientHeight) / el.height;
 });
 
 /** Alpha and channels of the most frequent half-transparent colour: the fill of an area. */
@@ -621,6 +636,8 @@ test('графики: холст нарисован, высота блока т�
           expect(Math.abs(canvas.height - outer.height)).toBeLessThanOrEqual(1);
           expect(Math.abs(canvas.width - outer.width)).toBeLessThanOrEqual(1);
           expect(await inked(chartOf(scope))).toBeGreaterThan(0.02);
+          // Labels and legend may not squeeze the plot, whatever their length.
+          if (UPRIGHT.includes(fixture)) expect(await plotHeight(chartOf(scope))).toBeGreaterThanOrEqual(110);
         }).toPass({ timeout: 5_000 });
         await shootCard(page, fixture, `${fixture}-${viewport}-${theme}`);
       }

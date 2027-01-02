@@ -90,6 +90,10 @@ describe('chartConfig: bar and line', () => {
     expect(text('en')).toEqual(['0 KZT', '50K KZT', '100K KZT', '125.5K KZT'])
     expect(text('ru')[1].replace(/\s/g, ' ')).toBe('50 тыс. KZT')
     expect(text('en', [{ value: 0 }, { value: 2500 }])).toEqual(['0 KZT', '2,500 KZT'])
+    // A narrow range: no tick is rounded, so no two are alike.
+    const range = (from: number, step: number) => Array.from({ length: 5 }, (_, i) => ({ value: from + i * step }))
+    expect(text('en', range(1_240_000, 5000))).toEqual(['1.24M KZT', '1.245M KZT', '1.25M KZT', '1.255M KZT', '1.26M KZT'])
+    expect(text('en', range(1_240_000, 10))[1]).toBe('1,240,010 KZT')
   })
 })
 
@@ -172,6 +176,28 @@ describe('chartConfig: legend, tooltip, theme', () => {
     expect(build({ kind: 'scatter', series: [{ label: 'P', points: [{ x: 1, y: 2 }] }] }).options.plugins.tooltip.callbacks.title([{ dataIndex: 0 }])).toBe('')
   })
 
+  it('labels that differ only at the end stay different when shortened', () => {
+    const shown = (names: string[], over: Partial<ChartBlock> = {}) =>
+      build({ labels: names, series: [{ label: 'A', values: names.map(() => 1) }], ...over }).data.labels
+    const flats = ['Абая 12, кв. 45', 'Абая 12, кв. 46', 'Абая 12, кв. 47']
+    expect(shown(flats)).toEqual(['Абая…кв. 45', 'Абая…кв. 46', 'Абая…кв. 47'])
+    const homes = ['Apartment on Abay 12', 'Apartment on Abay 14']
+    expect(shown(homes)).toEqual(['Apart…bay 12', 'Apart…bay 14'])
+    expect(shown(homes, { kind: 'pie' })).toEqual(['Apartme…Abay 12', 'Apartme…Abay 14'])
+    // Different only in the middle: neither cut keeps it, so they stay whole.
+    const middle = ['Abay street 1 apt 45', 'Abay street 2 apt 45']
+    expect(shown(middle)).toEqual(middle)
+  })
+
+  it('slanted names up to a dozen, a longer row is straight', () => {
+    const ticks = (count: number) => {
+      const names = Array.from({ length: count }, (_, i) => `${i + 1} September 2026`)
+      return build({ labels: names, series: [{ label: 'A', values: names.map(() => 1) }] }).options.scales.x.ticks
+    }
+    expect(ticks(12).maxRotation).toBeUndefined()
+    expect(ticks(13).maxRotation).toBe(0)
+  })
+
   it('tooltip of a point: both coordinates, the unit belongs to y', () => {
     const series = (r?: number) => [{ label: 'P', points: [{ x: 1000, y: 2000, r }] }]
     expect(tooltip(build({ kind: 'scatter', unit: 'KZT', series: series() }))).toBe('P: (1,000, 2,000 KZT)')
@@ -197,6 +223,11 @@ describe('chartConfig: a block that cannot be drawn', () => {
     ['no series', { series: [] }],
     ['no labels', { labels: undefined }],
     ['empty labels', { labels: [], series: [{ label: 'A', values: [] }] }],
+    ['a null series', { series: [revenue, null] as unknown as ChartBlock['series'] }],
+    ['a null label', { labels: ['Jan', null] as unknown as string[] }],
+    ['a null value', { series: [{ label: 'A', values: [1, null] as unknown as number[] }] }],
+    ['a null point', { kind: 'scatter', series: [{ label: 'A', points: [null] as unknown as { x: number, y: number }[] }] }],
+    ['a series without a name', { series: [{ values: [1, 2] }] as unknown as ChartBlock['series'] }],
     ['no values', { series: [{ label: 'A' }] }],
     ['no points', { kind: 'scatter', series: [{ label: 'A' }] }],
     ['empty points', { kind: 'bubble', series: [{ label: 'A', points: [] }] }],

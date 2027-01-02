@@ -20,9 +20,17 @@ export const ROUND_CHARTS = ['pie', 'doughnut', 'polarArea']
 export const chartHasLegend = ({ kind, series }: ChartBlock): boolean =>
   ROUND_CHARTS.includes(kind) || (Array.isArray(series) && series.length > 1)
 
-/** Height (px) of a chart block, its legend included; the feed's estimate uses the same figure. */
+/** Up to a dozen names under a chart may slant, so that each is there; a longer row is days or the like: some are skipped, none slants. */
+export const MAX_SLANTED_LABELS = 12
+
+/** Long names that will slant under the plot on a phone: the block gives them room, so the plot keeps its height. */
+const slantsLabels = ({ kind, horizontal, labels }: ChartBlock): boolean =>
+  ['bar', 'line'].includes(kind) && !horizontal && Array.isArray(labels) && labels.length > 4
+  && labels.length <= MAX_SLANTED_LABELS && labels.some((text) => typeof text === 'string' && text.length > 8)
+
+/** Height (px) of a chart block with a legend of one row; the feed's estimate uses the same figure. */
 export const chartHeight = (block: ChartBlock): number =>
-  ([...ROUND_CHARTS, 'radar'].includes(block.kind) ? 220 : 180) + (chartHasLegend(block) ? 28 : 0)
+  ([...ROUND_CHARTS, 'radar'].includes(block.kind) ? 220 : 180) + (chartHasLegend(block) ? 28 : 0) + (slantsLabels(block) ? 20 : 0)
 
 const SAFE_SCHEMES = ['http:', 'https:', 'mailto:', 'tel:']
 

@@ -3,8 +3,11 @@ import type { UnknownBlock, WidgetBlock, WidgetViewData } from './types'
 
 const count = (list: unknown) => (Array.isArray(list) ? list.length : 0)
 
+/** The server writes a line of `alt` per label of a chart: about 45 characters fit a line of a phone card. */
+const altHeight = (alt: unknown) => Math.max(40, 20 * Math.ceil((typeof alt === 'string' ? alt.length : 0) / 45))
+
 /** Rough height of one block in px for the feed's cold-open estimate; an unknown block draws its alt like text. */
-function blockHeight(block: WidgetBlock | UnknownBlock): number {
+function blockHeight(block: WidgetBlock | UnknownBlock, charts: boolean): number {
   const b = block as WidgetBlock
   switch (b.type) {
     case 'text': return 40
@@ -24,19 +27,20 @@ function blockHeight(block: WidgetBlock | UnknownBlock): number {
     case 'person': return 48
     case 'media': return 180
     case 'map': return MAP_PREVIEW_HEIGHT
-    case 'chart': return chartHeight(b)
-    case 'section': return 40 + (b.collapsed || !Array.isArray(b.blocks) ? 0 : b.blocks.reduce((sum, inner) => sum + blockHeight(inner), 0))
+    case 'chart': return charts ? chartHeight(b) : altHeight(b.alt)
+    case 'section': return 40 + (b.collapsed || !Array.isArray(b.blocks) ? 0 : b.blocks.reduce((sum, inner) => sum + blockHeight(inner, charts), 0))
     default: return 40
   }
 }
 
 /** Estimated rendered height of a widget view (px): a pure function of the view, used before the row is measured.
+ *  `charts` — the host plugged the chart in (`setWidgetChart`); without it a `chart` block is counted as its `alt` text.
  *  Missing arrays count as empty; a block that is not an object throws (the feed's slot catches it). */
-export function estimateWidgetHeight(view: WidgetViewData): number {
+export function estimateWidgetHeight(view: WidgetViewData, { charts = false }: { charts?: boolean } = {}): number {
   if (view.layout === 'line') return 32
   // The card frame and header allowance — counted for every card, with or without a header.
   let h = 56
-  for (const block of Array.isArray(view.blocks) ? view.blocks : []) h += blockHeight(block)
+  for (const block of Array.isArray(view.blocks) ? view.blocks : []) h += blockHeight(block, charts)
   if (count(view.actions) > 0) h += 56
   if (view.timer) h += 28
   if (view.result) h += 28

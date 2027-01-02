@@ -1,6 +1,7 @@
 import type { ChartData, ChartDataset, ChartOptions, ChartType, TooltipItem } from 'chart.js'
-import { ROUND_CHARTS, chartHasLegend } from '../helpers'
+import { MAX_SLANTED_LABELS, ROUND_CHARTS, chartHasLegend } from '../helpers'
 import type { ChartBlock } from '../types'
+import { LEGEND } from './legend'
 
 // chart.js is imported as types only: a client that does not draw charts must not bundle it.
 
@@ -18,13 +19,18 @@ function translucent(color: string): string {
   return channels.includes(',') ? `rgba(${channels}, 0.2)` : `rgb(${channels} / 0.2)`
 }
 
+const filled = (list: unknown): list is unknown[] => Array.isArray(list) && list.length > 0
+
+/** The block comes off the wire: a hole anywhere in its lists makes it undrawable, never an exception. */
 function drawable(block: ChartBlock): boolean {
   const { kind, labels, series } = block
-  if (!Array.isArray(series) || series.length === 0) return false
-  if (POINTS.includes(kind)) return series.every((s) => Array.isArray(s.points) && s.points.length > 0)
+  if (!filled(series) || !series.every((s) => typeof s?.label === 'string')) return false
+  if (POINTS.includes(kind)) {
+    return series.every((s) => filled(s.points) && s.points.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)))
+  }
   if (![...CARTESIAN, ...ROUND_CHARTS, 'radar'].includes(kind)) return false
-  if (!Array.isArray(labels) || labels.length === 0) return false
-  return series.every((s) => Array.isArray(s.values) && s.values.length === labels.length)
+  if (!filled(labels) || !labels.every((text) => typeof text === 'string')) return false
+  return series.every((s) => filled(s.values) && s.values.length === labels.length && s.values.every(Number.isFinite))
 }
 
 /** `area` belongs to a line chart; a line drawn over bars stays a line. */
@@ -66,21 +72,48 @@ function datasets(block: ChartBlock, theme: ChartTheme): ChartDataset[] {
 
 const isHorizontal = (block: ChartBlock) => block.kind === 'bar' && block.horizontal === true
 
-/** Labels as drawn: slanted under the bars or beside a pie a long one takes the chart's own room. The tooltip has it whole. */
+const isLongRow = (block: ChartBlock) => (block.labels?.length ?? 0) > MAX_SLANTED_LABELS
+
+/** Characters a label may take: beside a pie, in a straight row (the shorter, the fewer are skipped), slanted or around a radar. */
+function labelLimit(block: ChartBlock): number {
+  if (ROUND_CHARTS.includes(block.kind)) return 16
+  return isLongRow(block) ? 8 : 12
+}
+
+/**
+ * Labels as drawn: slanted under the bars or beside a pie a long one takes the chart's own room. Names that differ only
+ * at the end ("Abay 12, apt 45", "… 46") lose their middle instead, and stay whole when that does not tell them apart
+ * either. The tooltip has every label whole.
+ */
 function shownLabels(block: ChartBlock): string[] {
   if (POINTS.includes(block.kind)) return []
   const labels = [...(block.labels ?? [])]
   if (isHorizontal(block)) return labels
-  const limit = ROUND_CHARTS.includes(block.kind) ? 16 : 12
-  return labels.map((text) => (text.length > limit ? `${text.slice(0, limit - 1).trimEnd()}…` : text))
+  const limit = labelLimit(block)
+  const tail = Math.floor(limit / 2)
+  const cuts = [
+    (text: string) => `${text.slice(0, limit - 1).trimEnd()}…`,
+    (text: string) => `${text.slice(0, limit - 1 - tail).trimEnd()}…${text.slice(-tail).trimStart()}`,
+  ]
+  const distinct = new Set(labels).size
+  for (const cut of cuts) {
+    const shown = labels.map((text) => (text.length > limit ? cut(text) : text))
+    if (new Set(shown).size === distinct) return shown
+  }
+  return labels
 }
 
-/** Axis labels of values. From 10,000 up the whole axis is compact ("120K KZT"): full numbers would take half a phone card. */
+/**
+ * Axis labels of values. From 10,000 up the whole axis is compact ("120K KZT"): full numbers would take half a phone
+ * card. On a narrow range, where four fraction digits would round a tick, the axis keeps the full numbers.
+ */
 function valueTicks(locale: string, unit: string | undefined) {
   const full = new Intl.NumberFormat(locale)
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 2 })
+  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 4 })
+  const exact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 8 })
   return (value: string | number, _index?: number, ticks: { value: number }[] = []) => {
-    const number = ticks.some((tick) => Math.abs(tick.value) >= 10_000) ? compact : full
+    const large = ticks.some((tick) => Math.abs(tick.value) >= 10_000)
+    const number = large && ticks.every((tick) => compact.format(tick.value) === exact.format(tick.value)) ? compact : full
     return unit ? `${number.format(Number(value))} ${unit}` : number.format(Number(value))
   }
 }
@@ -115,7 +148,7 @@ function scales(block: ChartBlock, theme: ChartTheme, locale: string): ChartOpti
   const value = { ...category, beginAtZero, ticks: valueAxisTicks }
   // Under the bars the value labels share one line: slanted they would take the height of the bars.
   if (isHorizontal(block)) return { x: { ...value, ticks: { ...valueAxisTicks, maxRotation: 0, maxTicksLimit: 5 } }, y: category }
-  return { x: category, y: value }
+  return { x: isLongRow(block) ? { ...category, ticks: { ...ticks, maxRotation: 0 } } : category, y: value }
 }
 
 /** The chart.js configuration of a `chart` block; null when the block cannot be drawn — the caller shows its `alt`. */
@@ -149,7 +182,7 @@ export function chartConfig(
         display: chartHasLegend(block),
         // Twelve slice names fit only in a column beside the chart; a few series fit in a line under it.
         position: ROUND_CHARTS.includes(kind) ? 'right' : 'bottom',
-        labels: { color: theme.text, font: { size: 11 }, boxWidth: 10, boxHeight: 10, padding: 8 },
+        labels: { color: theme.text, font: { size: LEGEND.font }, boxWidth: LEGEND.box, boxHeight: LEGEND.box, padding: LEGEND.padding },
       },
       tooltip: { callbacks: { title, label } },
     },

@@ -48,6 +48,11 @@
       series: ['A series name of forty characters, full.', 'Second series of the month', 'Third'].map((label, s) => (
         { label, values: Array.from({ length: 31 }, (_, i) => 20000 + ((i * 7919 + s * 31337) % 90000)) })),
     }),
+    // Names that differ only at the end.
+    ...(['bar', 'pie'] as const).map((kind) => chartCard(kind === 'bar' ? 'chart_names' : 'chart_names_pie', {
+      kind, unit: 'KZT', labels: Array.from({ length: 10 }, (_, i) => `Абая 12, кв. ${i + 41}`),
+      series: [{ label: 'Revenue', values: [310000, 280000, 265000, 240000, 225000, 190000, 170000, 165000, 120000, 95000] }],
+    })),
     chartCard('chart_doughnut', { kind: 'doughnut', unit: '%', labels: ['Direct', 'Channels', 'Other'], series: [{ label: 'Share', values: [52, 33, 15] }] }),
     chartCard('chart_polar', { kind: 'polarArea', labels: quarters, series: [{ label: 'Nights', values: [120, 180, 240, 150] }] }),
     chartCard('chart_bubble', {
