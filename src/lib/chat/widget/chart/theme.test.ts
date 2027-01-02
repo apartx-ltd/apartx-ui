@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateTokens } from '../../../theme/tokens'
 import { readChartTheme } from './theme'
 
-const TOKENS = ['primary', 'warning', 'success', 'info', 'error', 'secondary', 'surface', 'on-surface-variant', 'outline-variant']
+const TOKENS = ['primary', 'warning', 'success', 'info', 'error', 'tertiary', 'surface', 'on-surface', 'on-surface-variant', 'outline-variant']
 const RGB = /^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/
 
 let probe: HTMLElement
@@ -42,7 +42,31 @@ function distance(a: string, b: string): number {
   return 100 * Math.hypot(...x.map((v, i) => v - y[i]))
 }
 
+/** WCAG contrast of two `rgb(…)` colors. */
+function contrast(a: string, b: string): number {
+  const luminance = (color: string) => {
+    const [r, g, bl] = color.match(/\d+/g)!.map(Number).map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+  return (high + 0.05) / (low + 0.05)
+}
+
 describe('readChartTheme', () => {
+  it.each(['light', 'dark'] as const)('%s: every color stands out against the surface', (mode) => {
+    for (const seed of ['#1976d2', '#000000']) {
+      const tokens = generateTokens(seed)[mode]
+      paint((token) => tokens[`--theme-${token}`])
+      const { series, surface } = readChartTheme(probe)
+      // The `warning` token itself is 2.96:1 on the light surface; the series keep the tokens as they are.
+      series.forEach((color, i) => expect(contrast(color, surface), `${seed} ${i}`).toBeGreaterThanOrEqual(i === 1 ? 2.95 : 3))
+      expect(series.slice(0, 3)).toEqual(['primary', 'warning', 'success'].map((token) => {
+        const channels = tokens[`--theme-${token}`].slice(1).match(/../g)!.map((hex) => parseInt(hex, 16))
+        return `rgb(${channels.join(', ')})`
+      }))
+    }
+  })
+
   it.each(['light', 'dark'] as const)('%s: twelve colors, every two distinct, neighbours far apart', (mode) => {
     // The brand seeds of the consumers: blue and black.
     for (const seed of ['#1976d2', '#000000']) {

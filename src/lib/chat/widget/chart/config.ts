@@ -59,14 +59,16 @@ function datasets(block: ChartBlock, theme: ChartTheme): ChartDataset[] {
     if (ROUND_CHARTS.includes(kind)) {
       return { label, data, backgroundColor: data.map((_, slice) => color(slice)), borderColor: theme.surface, borderWidth: 2 }
     }
-    if (kind === 'radar') return { label, data, borderColor: color(i), backgroundColor: translucent(color(i)), fill: true }
+    // A mitred corner, chart.js's default, sticks out past the point of a sharp turn: the peak would read higher than it is.
+    const line = { borderColor: color(i), borderJoinStyle: 'round' as const }
+    if (kind === 'radar') return { label, data, ...line, backgroundColor: translucent(color(i)), fill: true }
 
     const type = mixed ? (series.kind ?? kind) : kind
     // A lower `order` is drawn on top: the line goes over the bars.
     const layer = mixed ? { type, order: type === 'line' ? 0 : 1 } : {}
     if (type === 'bar') return { ...layer, label, data, backgroundColor: color(i) } as ChartDataset
     const fill = lineFill(block, i)
-    return { ...layer, label, data, borderColor: color(i), backgroundColor: fill ? translucent(color(i)) : color(i), fill } as ChartDataset
+    return { ...layer, label, data, ...line, backgroundColor: fill ? translucent(color(i)) : color(i), fill } as ChartDataset
   })
 }
 

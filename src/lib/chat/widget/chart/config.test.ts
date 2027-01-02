@@ -66,6 +66,13 @@ describe('chartConfig: bar and line', () => {
     expect(datasets.map((d: any) => d.backgroundColor)).toEqual(['#11223333', 'rgba(40, 50, 60, 0.2)', 'rgb(70 80 90 / 0.2)'])
   })
 
+  it('sharp turns are round: a mitred corner sticks out past its point and reads as a higher value', () => {
+    const corners = (over: Partial<ChartBlock>) => build(over).data.datasets.map((d: any) => d.borderJoinStyle)
+    expect(corners({ kind: 'line', series: [revenue, costs] })).toEqual(['round', 'round'])
+    expect(corners({ series: [revenue, { ...costs, kind: 'line' }] })).toEqual([undefined, 'round'])
+    expect(corners({ kind: 'radar', labels: ['a', 'b', 'c'], series: [{ label: 'A', values: [1, 9, 1] }] })).toEqual(['round'])
+  })
+
   it('stacked area: each band fills down to the line below it, not to zero', () => {
     const three = [revenue, costs, { label: 'Net', values: [1, 2] }]
     const fills = (over: Partial<ChartBlock>) => build({ kind: 'line', area: true, stacked: true, ...over }).data.datasets.map((d: any) => d.fill)

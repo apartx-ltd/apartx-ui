@@ -2,26 +2,42 @@ import type { ChartTheme } from './config'
 
 type Rgb = [number, number, number]
 
+/** Text utility of a token; mixed with a second one, the first one's share in the color. */
+type Swatch = [string] | [string, string, number]
+
+/** The first three color the series, and so are the plain tokens in both themes. */
+const SERIES: Swatch[] = [['text-primary'], ['text-warning'], ['text-success']]
+
 /**
- * Text utility of a token and the token's share in the color, the rest being the surface. The first three color the
- * series, all twelve the slices. The theme's own accents (primary, secondary, tertiary) are too close to each other to
- * tell slices apart, so the semantic colors join them, in an order that keeps neighbours far apart in both themes
- * (theme.test.ts measures it). Utilities, not variables: Tailwind drops the variables no utility uses.
+ * The other nine slices. The theme's own accents (primary, secondary, tertiary) are too close to each other to tell
+ * slices apart, so the semantic colors join them. A list per theme: the tint that reads on a light surface vanishes on
+ * a dark one. Every color is at least 3:1 against the surface, neighbours are far apart (theme.test.ts measures both).
+ * Utilities, not variables: Tailwind drops the variables no utility uses.
  */
-const PALETTE: [string, number][] = [
-  ['text-primary', 1],
-  ['text-warning', 1],
-  ['text-success', 1],
-  ['text-info', 0.35],
-  ['text-warning', 0.7],
-  ['text-info', 0.7],
-  ['text-error', 0.7],
-  ['text-warning', 0.45],
-  ['text-info', 1],
-  ['text-success', 0.45],
-  ['text-error', 1],
-  ['text-secondary', 0.55],
-]
+const SLICES: { light: Swatch[], dark: Swatch[] } = {
+  light: [
+    ['text-error'],
+    ['text-success', 'text-on-surface', 0.5],
+    ['text-tertiary', 'text-surface', 0.8],
+    ['text-info', 'text-on-surface', 0.4],
+    ['text-error', 'text-surface', 0.7],
+    ['text-info', 'text-success', 0.5],
+    ['text-error', 'text-on-surface', 0.7],
+    ['text-info'],
+    ['text-error', 'text-success', 0.5],
+  ],
+  dark: [
+    ['text-error', 'text-surface', 0.7],
+    ['text-info'],
+    ['text-success', 'text-warning', 0.5],
+    ['text-error'],
+    ['text-success', 'text-on-surface', 0.7],
+    ['text-primary', 'text-on-surface', 0.2],
+    ['text-info', 'text-success', 0.6],
+    ['text-warning', 'text-on-surface', 0.6],
+    ['text-error', 'text-surface', 0.5],
+  ],
+}
 
 /** Channels of a computed color. A host may keep its tokens in oklch and the like: the canvas turns any into rgb. */
 function channels(color: string): Rgb {
@@ -46,9 +62,15 @@ export function readChartTheme(probe: HTMLElement): ChartTheme {
   }
   const css = (rgb: Rgb) => `rgb(${rgb.join(', ')})`
   const surface = read('text-surface')
-  const blend = (color: Rgb, share: number) => color.map((c, i) => Math.round(c * share + surface[i] * (1 - share))) as Rgb
+  const swatch = ([utility, mixed = utility, share = 1]: Swatch) => {
+    const [color, other] = [read(utility), read(mixed)]
+    return css(color.map((c, i) => Math.round(c * share + other[i] * (1 - share))) as Rgb)
+  }
+  // By the colors themselves, not by the `dark` class: a host may set dark tokens without it.
+  const sum = (rgb: Rgb) => rgb[0] + rgb[1] + rgb[2]
+  const mode = sum(surface) < sum(read('text-on-surface')) ? 'dark' : 'light'
   return {
-    series: PALETTE.map(([utility, share]) => css(blend(read(utility), share))),
+    series: [...SERIES, ...SLICES[mode]].map(swatch),
     text: css(read('text-on-surface-variant')),
     grid: css(read('text-outline-variant')),
     surface: css(surface),
