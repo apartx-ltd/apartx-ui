@@ -178,7 +178,32 @@ export const widgetFixtures: Record<string, WidgetViewData> = {
     ],
     unit: 'KZT'
   }),
-  choice_chips: withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
+  chart_doughnut: withBlock('chart_doughnut', {
+    type: 'chart',
+    alt: 'Direct: 52 %, Channels: 33 %, Other: 15 %',
+    kind: 'doughnut',
+    labels: ['Direct', 'Channels', 'Other'],
+    series: [{ label: 'Share', values: [52, 33, 15] }],
+    unit: '%'
+  }),
+  chart_polar: withBlock('chart_polar', {
+    type: 'chart',
+    alt: 'Nights by quarter: 120, 180, 240, 150',
+    kind: 'polarArea',
+    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+    series: [{ label: 'Nights', values: [120, 180, 240, 150] }]
+  }),
+  chart_bubble: withBlock('chart_bubble', {
+    type: 'chart',
+    alt: 'Item A: 2 points; Item B: 2 points',
+    kind: 'bubble',
+    series: [
+      { label: 'Item A', points: [{ x: 1, y: 42000, r: 6 }, { x: 4, y: 30000, r: 14 }] },
+      { label: 'Item B', points: [{ x: 2, y: 25000, r: 10 }, { x: 5, y: 38000, r: 8 }] }
+    ],
+    unit: 'KZT'
+  }),
+  choice_chips:withBlock('choice_chips', { type: 'choice', alt: 'Choice', key: 'pick', variant: 'chips', options: choiceOptions, selected: ['a'] }),
   choice_list: withBlock('choice_list', {
     type: 'choice',
     alt: 'Choice',

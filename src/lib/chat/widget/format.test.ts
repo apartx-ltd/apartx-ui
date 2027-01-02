@@ -74,6 +74,11 @@ describe('widget format', () => {
     expect(widgetFixtures.state_cancelled.actions).toEqual([])
   })
 
+  it('в примерах есть график каждого вида', () => {
+    const kinds = Object.values(widgetFixtures).flatMap((view) => view.blocks.flatMap((b: any) => b.type === 'chart' ? [b.kind] : []))
+    expect([...new Set(kinds)].sort()).toEqual(['bar', 'bubble', 'doughnut', 'line', 'pie', 'polarArea', 'radar', 'scatter'])
+  })
+
   it('примеры укладываются в лимит сервера: в блоке fields не больше 5 полей', () => {
     const walk = (name: string, blocks: any[]) => {
       for (const block of blocks) {

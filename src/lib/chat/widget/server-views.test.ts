@@ -41,9 +41,9 @@ describe('server views', () => {
     expect(items.length).toBeGreaterThan(0)
   })
 
-  it('the dump has a chart of every data shape', () => {
+  it('the dump has a chart of every kind', () => {
     const kinds = items.flatMap((item) => item.view.blocks.flatMap((b) => b.type === 'chart' ? [(b as ChartBlock).kind] : []))
-    expect([...new Set(kinds)].sort()).toEqual(['bar', 'line', 'pie', 'scatter'])
+    expect([...new Set(kinds)].sort()).toEqual(['bar', 'bubble', 'doughnut', 'line', 'pie', 'polarArea', 'radar', 'scatter'])
   })
 
   items.forEach((item, i) => {

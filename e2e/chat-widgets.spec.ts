@@ -573,9 +573,9 @@ test('снимки галереи 1280 и 375, светлая и тёмная', 
   await page.getByTestId('gallery-feed').screenshot({ path: `${SHOTS}/feed-375-light.png` });
 });
 
-const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter'];
-/** Kinds and flags shown only by the gallery. */
-const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_doughnut', 'chart_polar', 'chart_bubble', 'chart_names', 'chart_names_pie'];
+const CHARTS = ['chart_bar', 'chart_line_area', 'chart_stacked', 'chart_pie', 'chart_radar', 'chart_scatter', 'chart_doughnut', 'chart_polar', 'chart_bubble'];
+/** Flags and long labels shown only by the gallery. */
+const MORE_CHARTS = ['chart_horizontal', 'chart_mixed', 'chart_month', 'chart_names', 'chart_names_pie'];
 const chartOf = (scope: Locator) => scope.getByTestId('widget-block-chart').locator('canvas');
 
 /** Share of the canvas pixels that are not transparent: 0 — nothing was drawn. */

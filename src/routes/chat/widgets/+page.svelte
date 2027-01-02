@@ -30,17 +30,16 @@
       ...structuredClone(widgetFixtures.state_active.blocks.slice(1)),
     ],
   };
-  // The chart kinds and flags the kit fixtures do not show.
+  // The chart flags and long labels the kit fixtures do not show.
   const chartCard = (name: string, block: Omit<ChartBlock, 'type' | 'alt'>): [string, WidgetViewData] =>
     [name, { ...structuredClone(widgetFixtures.chart_bar), name, blocks: [{ type: 'chart', alt: `Chart ${name}`, ...block }] }];
-  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
   const charts = [
     chartCard('chart_horizontal', {
       kind: 'bar', horizontal: true, unit: 'KZT', labels: ['A label of 20 chars.', 'Item B', 'Item C', 'Item D'],
       series: [{ label: 'Revenue', values: [1905000, 1420000, 1240000, 310000] }],
     }),
     chartCard('chart_mixed', {
-      kind: 'bar', area: true, unit: 'KZT', labels: quarters,
+      kind: 'bar', area: true, unit: 'KZT', labels: ['Q1', 'Q2', 'Q3', 'Q4'],
       series: [{ label: 'Revenue', values: [120000, 90000, 160000, 210000] }, { label: 'Average', kind: 'line', values: [100000, 110000, 125000, 145000] }],
     }),
     chartCard('chart_month', {
@@ -53,15 +52,6 @@
       kind, unit: 'KZT', labels: Array.from({ length: 10 }, (_, i) => `Абая 12, кв. ${i + 41}`),
       series: [{ label: 'Revenue', values: [310000, 280000, 265000, 240000, 225000, 190000, 170000, 165000, 120000, 95000] }],
     })),
-    chartCard('chart_doughnut', { kind: 'doughnut', unit: '%', labels: ['Direct', 'Channels', 'Other'], series: [{ label: 'Share', values: [52, 33, 15] }] }),
-    chartCard('chart_polar', { kind: 'polarArea', labels: quarters, series: [{ label: 'Nights', values: [120, 180, 240, 150] }] }),
-    chartCard('chart_bubble', {
-      kind: 'bubble', unit: 'KZT',
-      series: [
-        { label: 'Item A', points: [{ x: 1, y: 42000, r: 6 }, { x: 4, y: 30000, r: 14 }] },
-        { label: 'Item B', points: [{ x: 2, y: 25000, r: 10 }, { x: 5, y: 38000, r: 8 }] },
-      ],
-    }),
   ];
   const items: [string, WidgetViewData][] = [...Object.entries(widgetFixtures), ['stale', stale], ...charts];
 

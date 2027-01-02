@@ -10497,6 +10497,790 @@
         "actions": [],
         "pin": true
       }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_doughnut",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Revenue by source"
+        },
+        "blocks": [
+          {
+            "alt": "Direct: 52 % (52%)\nChannels: 33 % (33%)\nOther: 15 % (15%)",
+            "type": "chart",
+            "kind": "doughnut",
+            "labels": [
+              "Direct",
+              "Channels",
+              "Other"
+            ],
+            "series": [
+              {
+                "label": "Share",
+                "values": [
+                  52,
+                  33,
+                  15
+                ]
+              }
+            ],
+            "unit": "%"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_polar",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Nights by quarter"
+        },
+        "blocks": [
+          {
+            "alt": "Q1: 120 nights (17%)\nQ2: 180 nights (26%)\nQ3: 240 nights (35%)\nQ4: 150 nights (22%)",
+            "type": "chart",
+            "kind": "polarArea",
+            "labels": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "label": "Nights",
+                "values": [
+                  120,
+                  180,
+                  240,
+                  150
+                ]
+              }
+            ],
+            "unit": "nights"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_radar",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Ratings by criteria"
+        },
+        "blocks": [
+          {
+            "alt": "Cleanliness: Studio 9, Two rooms 6\nLocation: Studio 7, Two rooms 9\nComfort: Studio 8, Two rooms 7\nPrice: Studio 6, Two rooms 8\nService: Studio 9, Two rooms 5",
+            "type": "chart",
+            "kind": "radar",
+            "labels": [
+              "Cleanliness",
+              "Location",
+              "Comfort",
+              "Price",
+              "Service"
+            ],
+            "series": [
+              {
+                "label": "Studio",
+                "values": [
+                  9,
+                  7,
+                  8,
+                  6,
+                  9
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "values": [
+                  6,
+                  9,
+                  7,
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "guest",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "host",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "support",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
+    },
+    {
+      "name": "custom",
+      "example": "chart_bubble",
+      "role": "agent",
+      "view": {
+        "schema": 2,
+        "name": "custom",
+        "layout": "card",
+        "provenance": "agent",
+        "state": "active",
+        "version": 1,
+        "header": {
+          "title": "Price, nights and bookings"
+        },
+        "blocks": [
+          {
+            "alt": "Studio: points 2, X 1–7, Y 21,000–28,000\nTwo rooms: points 2, X 2–14, Y 30,000–39,000",
+            "type": "chart",
+            "kind": "bubble",
+            "series": [
+              {
+                "label": "Studio",
+                "points": [
+                  {
+                    "x": 1,
+                    "y": 28000,
+                    "r": 12
+                  },
+                  {
+                    "x": 7,
+                    "y": 21000,
+                    "r": 5
+                  }
+                ]
+              },
+              {
+                "label": "Two rooms",
+                "points": [
+                  {
+                    "x": 2,
+                    "y": 39000,
+                    "r": 8.5
+                  },
+                  {
+                    "x": 14,
+                    "y": 30000,
+                    "r": 4
+                  }
+                ]
+              }
+            ],
+            "unit": "KZT"
+          }
+        ],
+        "actions": [],
+        "pin": true
+      }
     }
   ]
 }
