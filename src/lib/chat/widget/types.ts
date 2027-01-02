@@ -38,8 +38,26 @@ export type MediaBlock = Base & { type: 'media', url: string, caption?: string }
 /** One point on a map: a static preview, the live map on tap. No `key`: an old client keeps its buttons and shows `alt`. */
 export type MapBlock = Base & { type: 'map', lat: number, lng: number, title?: string, zoom?: number }
 
+/** A chart in the author's own terms, not a chart.js config: `chart/config.ts` builds that one. */
+export type ChartBlock = Base & {
+  type: 'chart'
+  kind: 'bar' | 'line' | 'pie' | 'doughnut' | 'radar' | 'polarArea' | 'scatter' | 'bubble'
+  /** X axis, slices or rays; absent for scatter and bubble. */
+  labels?: string[]
+  /** `values` — one per label; `points` — scatter and bubble (`r` only for bubble); `kind` mixes bars and lines. */
+  series: { label: string, values?: number[], points?: { x: number, y: number, r?: number }[], kind?: 'bar' | 'line' }[]
+  /** bar and line. */
+  stacked?: boolean
+  /** bar. */
+  horizontal?: boolean
+  /** line: filled. */
+  area?: boolean
+  /** Written after the values: "KZT", "%". */
+  unit?: string
+}
+
 export type DisplayBlock = TextBlock | RowsBlock | TableBlock | StepsBlock | MetricsBlock | FilesBlock | CodeBlock
-  | PersonBlock | MediaBlock | MapBlock
+  | PersonBlock | MediaBlock | MapBlock | ChartBlock
 
 export type ChoiceOption = {
   id: string
@@ -108,7 +126,7 @@ export type SectionBlock = Base & {
 }
 
 export type WidgetBlock = TextBlock | RowsBlock | TableBlock | StepsBlock | MetricsBlock | FilesBlock | CodeBlock
-  | PersonBlock | MediaBlock | MapBlock | ChoiceBlock | FieldsBlock | UploadBlock | SectionBlock
+  | PersonBlock | MediaBlock | MapBlock | ChartBlock | ChoiceBlock | FieldsBlock | UploadBlock | SectionBlock
 export type UnknownBlock = { type: string, alt: string, key?: string }
 
 export type WidgetAction = {

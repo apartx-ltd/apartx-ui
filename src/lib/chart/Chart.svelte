@@ -6,6 +6,7 @@
     type ChartData,
     type ChartOptions,
     BarController, LineController, DoughnutController, PieController, RadarController, PolarAreaController,
+    ScatterController, BubbleController,
     ArcElement, LineElement, BarElement, PointElement,
     CategoryScale, LinearScale, RadialLinearScale, TimeScale,
     Title, Tooltip, Legend, Filler,
@@ -16,6 +17,7 @@
   // imported here; consumers needing exotic chart types can register more.
   ChartJS.register(
     BarController, LineController, DoughnutController, PieController, RadarController, PolarAreaController,
+    ScatterController, BubbleController,
     ArcElement, LineElement, BarElement, PointElement,
     CategoryScale, LinearScale, RadialLinearScale, TimeScale,
     Title, Tooltip, Legend, Filler,
